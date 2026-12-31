@@ -1968,6 +1968,10 @@ var cf_last_skill := ""
 
 var cf_telegraphs: Dictionary = {}
 
+var h04_rings: Dictionary = {} # H04 ground rings by monster instance id
+
+var h04_hero_ring: Line2D
+
 var cf_lock_marker: Polygon2D
 
 var cf_skill_fx: Array = []

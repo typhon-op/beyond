@@ -219,6 +219,8 @@ func _hud_label(layer: CanvasLayer, pos: Vector2, size: Vector2, px: int, color 
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	l.add_theme_font_size_override("font_size", px)
 	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95)) # H04 readable over dusk
+	l.add_theme_constant_override("outline_size", 6)
 	layer.add_child(l)
 	return l
 

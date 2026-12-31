@@ -1280,6 +1280,50 @@ func _cf_has_telegraph(m: Dictionary) -> bool:
 	return cf_telegraphs.has((m["poly"] as Node).get_instance_id())
 
 
+func _h04_ground_ring(radius: float, color: Color) -> Line2D:
+	# H04: thin ellipse ring so hero/enemies separate from dusk ground.
+	var ring := Line2D.new()
+	var pts := PackedVector2Array()
+	for i in range(33):
+		var a := TAU * float(i) / 32.0
+		pts.append(Vector2(cos(a), sin(a) * 0.42) * radius)
+	ring.points = pts
+	ring.width = 3.0
+	ring.default_color = color
+	ring.antialiased = true
+	add_child(ring)
+	return ring
+
+
+func _h04_tick_rings() -> void:
+	if h04_hero_ring == null or not is_instance_valid(h04_hero_ring):
+		h04_hero_ring = _h04_ground_ring(30.0, Color(1.0, 0.85, 0.45, 0.85))
+	h04_hero_ring.position = progression.player_pos + Vector2(0, 6)
+	h04_hero_ring.z_index = _depth_z(progression.player_pos.y) - 1
+	h04_hero_ring.visible = game_started and not hero_dead
+	var seen := {}
+	if game_started and not hero_dead:
+		for m in monsters:
+			if not m["alive"] or progression.player_pos.distance_to(m["pos"]) > 1100.0:
+				continue
+			var mid := (m["poly"] as Node).get_instance_id()
+			seen[mid] = true
+			var ring: Line2D = h04_rings.get(mid)
+			if ring == null or not is_instance_valid(ring):
+				var t: Dictionary = MONSTER_TYPES[m["type"]]
+				ring = _h04_ground_ring(maxf(float((t["size"] as Vector2).x) * 0.72, 26.0), Color(1.0, 0.45, 0.35, 0.75))
+				h04_rings[mid] = ring
+			ring.position = m["pos"] + Vector2(0, 6)
+			ring.z_index = _depth_z(m["pos"].y) - 1
+			ring.visible = true
+	for key in h04_rings.keys():
+		if not seen.has(key):
+			var ring = h04_rings[key]
+			if is_instance_valid(ring):
+				(ring as Line2D).queue_free()
+			h04_rings.erase(key)
+
+
 func _cf_telegraph_decal(key: int, pos: Vector2, radius: float, color: Color) -> void:
 	var decal: Polygon2D = cf_telegraphs.get(key)
 	if decal == null or not is_instance_valid(decal):
@@ -1290,6 +1334,14 @@ func _cf_telegraph_decal(key: int, pos: Vector2, radius: float, color: Color) ->
 			pts.append(Vector2(cos(a), sin(a) * 0.42) * radius)
 		decal.polygon = pts
 		add_child(decal)
+		var edge := Line2D.new() # H04 bright rim: warning survives dusk tint
+		var epts := PackedVector2Array(pts)
+		epts.append(pts[0])
+		edge.points = epts
+		edge.width = 4.0
+		edge.default_color = Color(1.0, 0.30, 0.18, 0.95)
+		edge.antialiased = true
+		decal.add_child(edge)
 		cf_telegraphs[key] = decal
 	decal.position = pos + Vector2(0, 6)
 	decal.color = color
@@ -1312,6 +1364,7 @@ func _cf_ring_fx(pos: Vector2, radius: float, color: Color) -> void:
 
 
 func _cf_tick(delta: float) -> void:
+	_h04_tick_rings()
 	if cf_combo_window > 0.0:
 		cf_combo_window -= delta
 		if cf_combo_window <= 0.0:
@@ -1341,7 +1394,7 @@ func _cf_tick(delta: float) -> void:
 			seen[mid] = true
 			var t: Dictionary = MONSTER_TYPES[m["type"]]
 			var radius := maxf(float((t["size"] as Vector2).x), 44.0)
-			var pulse := 0.30 + 0.18 * sin(Time.get_ticks_msec() / 70.0)
+			var pulse := 0.42 + 0.16 * sin(Time.get_ticks_msec() / 70.0) # H04 floor raised
 			_cf_telegraph_decal(mid, m["pos"], radius, Color(0.85, 0.16, 0.10, pulse))
 		if heavy_windup >= 0.0: # hero AoE wind-up footprint
 			seen[-1] = true

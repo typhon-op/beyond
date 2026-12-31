@@ -917,13 +917,13 @@ func _fr_update_daynight(delta: float) -> void:
 		progression.day_time = fmod(progression.day_time + delta * 24.0 / 720.0, 24.0)
 	var h = progression.day_time
 	# v2.5 perpetual dusk: indigo/ember wash never lifts to daylight.
-	# Brightest is a grey dawn (alpha 0.16); deepest dusk 0.44.
+	# Brightest is a grey dawn (alpha 0.16); deepest dusk 0.34 (H04: tint must never hide telegraphs/enemies).
 	var alpha = 0.26
-	if h < 5.0 or h >= 20.0: alpha = 0.44
-	elif h < 7.0: alpha = lerpf(0.44, 0.20, (h - 5.0) / 2.0)
+	if h < 5.0 or h >= 20.0: alpha = 0.34
+	elif h < 7.0: alpha = lerpf(0.34, 0.20, (h - 5.0) / 2.0)
 	elif h < 12.0: alpha = lerpf(0.20, 0.16, (h - 7.0) / 5.0)
 	elif h < 17.0: alpha = lerpf(0.16, 0.28, (h - 12.0) / 5.0)
-	elif h < 20.0: alpha = lerpf(0.28, 0.44, (h - 17.0) / 3.0)
+	elif h < 20.0: alpha = lerpf(0.28, 0.34, (h - 17.0) / 3.0)
 	if fr_day_overlay:
 		var ember := clampf(1.0 - absf(h - 18.0) / 6.0, 0.0, 1.0)
 		fr_day_overlay.color = Color(0.05 + 0.10 * ember, 0.04, 0.16 - 0.06 * ember, alpha * (0.55 if lantern_on else 1.0))
