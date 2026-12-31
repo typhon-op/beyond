@@ -550,7 +550,7 @@ func _run() -> void:
 	check(hard.skill_level("melee") == 60 and hard.xp_progress("melee") == Vector2i(0, 0), "skill cap 60")
 	check(hard.count("mat_cold_iron_ore") == 0 and not hard.inventory.has("unknown_item"), "inventory clamped/unknown dropped")
 	check(hard.player_pos.x <= 9580.0 and hard.player_pos.y >= -5380.0 and hard.endgame_path == "NONE" and hard.rebirth_cycle == 99 and hard.last_shrine == "hub", "pos/path/cycle/shrine clamped")
-	check(int(hard.upgrades["wpn_cold_hammer"]) == 5, "upgrade tier clamped")
+	check(int(hard.upgrades["wpn_cold_hammer"]) == 10, "upgrade tier clamped +10 S01")
 	main.progression.equipped_weapon = "wpn_bogus"
 	check(main.weapon()["name_ar"] != "" and main.progression.equipped_weapon == "wpn_cold_hammer", "weapon() sanitizes corrupt id")
 	main.progression.lit_shrines = ["hub", "forest", "marsh", "desert", "heights", "ruins", "throne", "waste"]
