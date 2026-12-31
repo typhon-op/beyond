@@ -471,6 +471,11 @@ func _hero_screen() -> void:
 		progression.stat_value("strength"), progression.stat_value("marksmanship"), progression.stat_value("vitality"), progression.stat_value("agility"),
 		progression.stat_value("spirit"), progression.stat_value("fortune"),
 		progression.hero_hp, progression.max_hp(), hero_damage(), progression.defence()]
+	# H03: stats/seals live here, not on the combat HUD.
+	body += "\nالسلاح: %s\nقتال: %d · سحر: %d · تعدين: %d · حدادة: %d\nالأختام: %s" % [
+		String(weapon()["name_ar"]), progression.skill_level("melee"), progression.skill_level("magic"),
+		progression.skill_level("mining"), progression.skill_level("smithing"),
+		ProgressionData.format_seals_ar(progression.seal_total())]
 	var pet := progression.active_pet
 	if pet != "" and P2_PETS.has(pet):
 		body += "\nرفيقك: %s — %s" % [String(P2_PETS[pet]["name_ar"]), String(P2_PETS[pet]["role_ar"])]

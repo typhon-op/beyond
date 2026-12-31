@@ -33,6 +33,7 @@ func _sync_boss_portrait() -> void:
 	_fxc_tick() # town houses/collision + doorsteps (once)
 	_p21_tick() # P2-1 rebuilt towns: buildings/services/guards/safe zones
 	_cf_tick(get_process_delta_time()) # P1-5 combat feel
+	_h03_tick() # H03: combat HUD = health/meter/potions/boss/buttons only
 	if not boss_portrait or not boss_bar:
 		return
 	var show := boss_bar.visible and game_started

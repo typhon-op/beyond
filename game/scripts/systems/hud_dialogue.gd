@@ -50,6 +50,39 @@ func _update_hud(status := "") -> void:
 		hud_status.text = status
 
 
+# H03: in combat show only health, meter, potions, boss bar and buttons.
+# Stats/seals live on the hero screen. Runs last each frame (after _p14_tick)
+# so other HUD ticks cannot re-show what combat hides.
+func _h03_tick() -> void:
+	var combat: bool = game_started and fx_in_combat and not paused and not service_open
+	if combat:
+		h03_combat_hud = true
+		if pol2_status_vbox: pol2_status_vbox.visible = false # weapon/skill stats/seals/resources
+		if ctl_hud_backing: ctl_hud_backing.size.y = 64.0 # backing shrinks to HP+meter; _mo_tick restores
+		if idea_bonus_label: idea_bonus_label.visible = false
+		if hubfix_bonus_pill: hubfix_bonus_pill.visible = false
+		if ui_drawer_toggle: ui_drawer_toggle.visible = false
+		if ui_drawer_panel: ui_drawer_panel.visible = false
+		if p24_tracker_panel: p24_tracker_panel.visible = false
+		if p24_tracker_label: p24_tracker_label.visible = false
+		if hud_region: hud_region.visible = false
+		if hud_region_bg: hud_region_bg.visible = false
+		if stat_badge: stat_badge.visible = false
+		if name_hud_pill: name_hud_pill.visible = false
+		if name_hud_label: name_hud_label.visible = false
+		if ui_clock_pill: ui_clock_pill.visible = false
+		if fr_clock_label: fr_clock_label.visible = false
+		_apply_minimap_visibility(false)
+		if sc2_minimap_overlay: sc2_minimap_overlay.visible = false
+		if sc2_minimap_frame: sc2_minimap_frame.visible = false
+		if sc2_minimap_pill: sc2_minimap_pill.visible = false
+	elif h03_combat_hud:
+		h03_combat_hud = false
+		if pol2_status_vbox: pol2_status_vbox.visible = game_started
+		_apply_minimap_visibility(game_started)
+		# bonus pill/drawer/tracker/region/badge: their own ticks re-show as needed.
+
+
 func _gain_meter(amount: float) -> void:
 	var was_full := meter >= 100.0
 	meter = clampf(meter + amount, 0.0, 100.0)

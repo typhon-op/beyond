@@ -1698,6 +1698,8 @@ var fx_scan_t := 0.0
 
 var fx_in_combat := false
 
+var h03_combat_hud := false # H03: stats/seals/etc hidden while in combat
+
 var fx_interact_locked := true
 
 var fx_lock: Control
