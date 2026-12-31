@@ -52,6 +52,7 @@ func _physics_process(delta: float) -> void:
 	if service_open:
 		return
 	_p05_tick(delta) # P0-5 heavy tutorial approach trigger + card expiry
+	_v01_tick(delta) # V01 first ten minutes, by doing
 	_vs_physics(delta)
 	_ra_physics(delta)
 	_rb_physics(delta)

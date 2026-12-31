@@ -236,6 +236,13 @@ var heavy_tutorial_card: Panel
 
 var heavy_tutorial_timer := 0.0
 
+var v01_step := -1 # V01 first-ten-minutes: -1 off, 0..5 steps, 6 done
+var v01_chip: Panel
+var v01_label: Label
+var v01_move_acc := 0.0
+var v01_last_pos := Vector2.ZERO
+var v01_step_t := 0.0
+
 var dodge_timer := 0.0
 
 var dodge_cooldown := 0.0

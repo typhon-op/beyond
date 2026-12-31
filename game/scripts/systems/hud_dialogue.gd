@@ -438,6 +438,7 @@ func _idea_perfect_dodge() -> void:
 	if idea_perfect_done:
 		return
 	idea_perfect_done = true
+	_v01_event("perfect")
 	_slowmo(0.35, 220) # perfect-dodge, K02-safe
 	_gain_meter(10.0)
 	heat_marks = mini(3, heat_marks + 1) # K05

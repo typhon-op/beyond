@@ -82,6 +82,7 @@ func try_dodge() -> bool:
 	dodge_dir = stick_vector.normalized() if stick_active and stick_vector.length() > 0.15 else hero_facing # dodge toward stick
 	_fa_start_dodge()
 	idea_perfect_done = false
+	_v01_event("dodge")
 	return true
 
 
@@ -94,6 +95,7 @@ func try_heavy() -> bool:
 		return false
 	heavy_windup = 0.35
 	_fa_start_heavy_windup()
+	_v01_event("heavy")
 	return true
 
 
@@ -139,6 +141,67 @@ func _p05_tick(delta: float) -> void:
 			_p05_show_heavy_tutorial()
 			return
 
+
+# ---------- V01 first ten minutes: teach by doing, one short chip ----------
+const V01_TEXTS := ["حرّك العصا للمشي", "اضرب عدوًّا بزر الهجوم", "تفادَ بزر التفادي", "تفادَ لحظة وصول الضربة: تفادٍ مثالي", "املأ عداد الحديد واضغط ضربة الحديد", "رقِّ سلاحك عند السندان"]
+const V01_EVENTS := ["move", "attack", "dodge", "perfect", "heavy", "upgrade"]
+
+func _v01_reset() -> void:
+	v01_step = -1; v01_move_acc = 0.0; v01_step_t = 0.0
+	if v01_chip: v01_chip.visible = false
+
+func _v01_start() -> void:
+	# Fresh hero only; returning players are never re-taught.
+	var total_kills := 0
+	for k in progression.kills: total_kills += int(progression.kills[k])
+	if total_kills > 0 or int(progression.upgrades.get(progression.equipped_weapon, 0)) > 0:
+		v01_step = 6; return
+	v01_step = 0; v01_move_acc = 0.0; v01_step_t = 0.0
+	v01_last_pos = progression.player_pos
+	_v01_show()
+
+func _v01_show() -> void:
+	if v01_step < 0 or v01_step >= 6:
+		if v01_chip: v01_chip.visible = false
+		return
+	if v01_chip == null or not is_instance_valid(v01_chip):
+		v01_chip = _make_panel(hud_layer, Vector2(500, 790), Vector2(600, 64))
+		v01_label = Label.new()
+		v01_label.position = Vector2(110, 12); v01_label.size = Vector2(470, 42)
+		v01_label.layout_direction = Control.LAYOUT_DIRECTION_LTR
+		v01_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		v01_label.add_theme_font_size_override("font_size", 24)
+		v01_label.add_theme_color_override("font_color", Color("#F2E8D5"))
+		v01_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v01_chip.add_child(v01_label)
+		var skip := Button.new()
+		skip.text = "تخطّي"; skip.position = Vector2(12, 10); skip.size = Vector2(86, 44)
+		_style_btn(skip, 20)
+		skip.pressed.connect(func() -> void: v01_step = 6; _v01_show())
+		v01_chip.add_child(skip)
+	v01_label.text = "%d/6 · %s" % [v01_step + 1, V01_TEXTS[v01_step]]
+	v01_chip.visible = true
+	hud_layer.move_child(v01_chip, -1)
+
+func _v01_event(ev: String) -> void:
+	if v01_step >= 0 and v01_step < 6 and V01_EVENTS[v01_step] == ev:
+		v01_step += 1; v01_step_t = 0.0; v01_move_acc = 0.0
+		play_sfx("ui_click")
+		_v01_show()
+
+func _v01_tick(delta: float) -> void:
+	if v01_step < 0 or v01_step >= 6:
+		return
+	v01_step_t += delta
+	if v01_step == 0:
+		var d := progression.player_pos.distance_to(v01_last_pos)
+		if d < 60.0: v01_move_acc += d # ignore respawn teleports
+		v01_last_pos = progression.player_pos
+		if v01_move_acc >= 140.0:
+			_v01_event("move"); return
+	# Never a gate: a step the player ignores fades on its own.
+	if v01_step_t > 150.0:
+		v01_step += 1; v01_step_t = 0.0; _v01_show()
 
 func _ra_build_world() -> void:
 	# forest tiles north

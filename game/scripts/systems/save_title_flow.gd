@@ -463,6 +463,7 @@ func _reset_world_state() -> void:
 	heavy_windup = -1.0; hero_dead = false; shield_hint_shown = false
 	heavy_tutorial_shown = false; heavy_tutorial_timer = 0.0 # P0-5 fresh game re-teaches
 	if heavy_tutorial_card: heavy_tutorial_card.visible = false
+	_v01_reset()
 	p2_mounted = false
 	if vt_active:
 		_p2_tower_cleanup_floor()
@@ -488,6 +489,7 @@ func start_new_game(hero_name := "") -> void:
 	_fr_on_load()
 	_hide_title()
 	game_started = true
+	_v01_start()
 	_set_hud_visible(true)
 	_set_ambience("hub", true)
 	_show_region("عَتَبَة الرَّماد")

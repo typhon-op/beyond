@@ -386,7 +386,7 @@ func _vs_upgrade_weapon(force_roll := -1.0) -> bool:
 		play_sfx("ui_click"); autosave(); return false
 	progression.upgrades[w] = tier + 1
 	progression.upgrade_fails[w] = 0
-	play_sfx("craft"); _gain_xp("smithing", 15)
+	play_sfx("craft"); _gain_xp("smithing", 15); _v01_event("upgrade")
 	_update_hud("رُقّي %s إلى +%d! (فرصة %d%%)" % [WEAPONS[w]["name_ar"], tier + 1, int(odds*100)])
 	autosave(); return true
 

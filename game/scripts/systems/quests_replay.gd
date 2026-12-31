@@ -135,6 +135,7 @@ func try_attack() -> bool:
 		landed = true
 	# Playtest fix: every swing whiffs on cadence too (anim/sound/timer),
 	# so hold-attack cannot hit instantly when a target enters the arc.
+	if landed: _v01_event("attack")
 	cf_swing_mult = 1.0
 	if landed and bool(cf_prof["finisher"]):
 		_cf_hitstop(true, false)
