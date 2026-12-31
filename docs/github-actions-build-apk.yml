@@ -1,0 +1,132 @@
+name: Build APK
+
+# Builds the full Beyond the Veil APK (art, audio, fonts, intro included)
+# from this repository alone. Binary assets are stored as base64 chunks in
+# assets-archive/ and reassembled before export.
+#
+# Signing: by default the APK is debug-signed (installable for testing).
+# For a release-signed APK, add these repository secrets:
+#   RELEASE_KEYSTORE_BASE64  - base64 of the release .keystore file
+#   RELEASE_KEYSTORE_USER    - key alias
+#   RELEASE_KEYSTORE_PASSWORD- keystore/key password
+# The keystore itself is never committed to this repository.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: 4.8-stable
+  GODOT_TEMPLATES_DIR: 4.8.stable
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK tools Godot needs
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" "build-tools;35.0.0" "platforms;android-35"
+
+      - name: Reassemble binary assets
+        run: bash scripts/reassemble-assets.sh
+
+      - name: Download Godot 4.8 and export templates
+        run: |
+          curl -fL -o godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}_linux.x86_64" godot
+          chmod +x godot
+          curl -fL -o templates.tpz \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATES_DIR}"
+          unzip -q templates.tpz -d templates
+          cp templates/templates/* "$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATES_DIR}/"
+          ./godot --version
+
+      - name: Configure Godot editor settings (JDK, Android SDK, debug keystore)
+        run: |
+          mkdir -p "$HOME/.android" "$HOME/.config/godot"
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" \
+            -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+          cat > "$HOME/.config/godot/editor_settings-4.8.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_pass = "android"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          EOF
+
+      - name: Import project
+        run: |
+          ./godot --headless --editor --path game --quit || true
+          ls game/.godot/imported | wc -l
+
+      - name: Export APK
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_USER: ${{ secrets.RELEASE_KEYSTORE_USER }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p builds
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
+            echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > /tmp/release.keystore
+            # Inject signing into the CI copy of the preset only.
+            python3 - <<'PY'
+          import os
+          p = 'game/export_presets.cfg'
+          s = open(p).read()
+          inject = (
+              'keystore/release="/tmp/release.keystore"\n'
+              f'keystore/release_user="{os.environ["RELEASE_KEYSTORE_USER"]}"\n'
+              f'keystore/release_password="{os.environ["RELEASE_KEYSTORE_PASSWORD"]}"\n'
+          )
+          s = s.replace('gradle_build/use_gradle_build=false',
+                        inject + 'gradle_build/use_gradle_build=false', 1)
+          open(p, 'w').write(s)
+          PY
+            ./godot --headless --path game --export-release "Android" \
+              "$GITHUB_WORKSPACE/builds/beyond-the-veil.apk"
+          else
+            echo "No release keystore secret: exporting debug-signed APK."
+            ./godot --headless --path game --export-debug "Android" \
+              "$GITHUB_WORKSPACE/builds/beyond-the-veil.apk"
+          fi
+          ls -lh builds/
+          sha256sum builds/beyond-the-veil.apk | tee builds/SHA256SUMS.txt
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: beyond-the-veil-apk
+          path: |
+            builds/beyond-the-veil.apk
+            builds/SHA256SUMS.txt
+          retention-days: 30
+
+      - name: Publish release (tag builds only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            builds/beyond-the-veil.apk
+            builds/SHA256SUMS.txt

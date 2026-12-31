@@ -1,0 +1,41 @@
+Beyond the Veil (ما وراء الحِجاب)
+Copyright (c) 2026 Lucas / TYPHON.
+
+This product includes third-party software and assets:
+
+1. Godot Engine 4.8
+   Copyright (c) 2014-present Godot Engine contributors.
+   Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+   Licensed under the MIT license. Godot is free and open source
+   software; see https://godotengine.org/license/ for the full text
+   and third-party copyright notices of its components.
+
+2. Noto Sans (assets/fonts/NotoSans-Regular.ttf)
+   Copyright 2015 Google LLC. All Rights Reserved.
+   Noto is a trademark of Google LLC.
+   Licensed under the SIL Open Font License, Version 1.1.
+   Full text: licenses/OFL-1.1.txt
+
+3. Noto Sans Arabic (assets/fonts/NotoSansArabic-Regular.ttf)
+   Copyright 2015-2020 Google LLC. All Rights Reserved.
+   Noto is a trademark of Google LLC.
+   Licensed under the SIL Open Font License, Version 1.1.
+   Full text: licenses/OFL-1.1.txt
+
+4. Jinn world art (v2.5, processed derivatives in assets/sprites/btv_jinn_*.png)
+   - 2D game assets by vinish.dev (https://vinish.dev/free-2d-game-assets),
+     CC BY 4.0, recoloured/resized (ash/basalt ground tiles).
+   - VFX by vinish.dev (https://vinish.dev/free-vfx), CC BY 4.0,
+     recoloured (ash-fall and fog overlays).
+   - Icons made by Delapouite. Available on https://game-icons.net
+     (CC BY 3.0); two-coins motif inside the seal-dirham/seal-coins art.
+   - "Trees and Bushes" by chabull, licensed CC-BY 3.0:
+     https://opengameart.org/content/trees-and-bushes (ash canopies).
+   - VFX textures by Kenney (kenney.nl), CC0 (smoke puffs, light masks
+     under flame auras and light pools).
+   No CraftPix or Sova assets are included, raw or otherwise.
+
+All other game content (code, art, audio, writing) is original to
+this project and proprietary; see LICENSE.txt. Reference games
+studied during development (systems/feel only) contributed no code,
+art, text, or data to this product.

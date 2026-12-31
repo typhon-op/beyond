@@ -1,0 +1,18 @@
+# Secrets / signing — never commit
+*.keystore
+*.jks
+*.pem
+*.key
+.env
+credentials*
+
+# Builds / backups / reference
+builds/
+backups/
+*.apk
+*.aab
+reference/
+
+# Godot cache
+.godot/
+game/android/build/

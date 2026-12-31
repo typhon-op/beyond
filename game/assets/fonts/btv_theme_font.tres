@@ -1,0 +1,10 @@
+[gd_resource type="FontVariation" load_steps=3 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/NotoSansArabic-Regular.ttf" id="1_arabic"]
+[ext_resource type="FontFile" path="res://assets/fonts/NotoSans-Regular.ttf" id="2_latin"]
+
+[resource]
+base_font = ExtResource("1_arabic")
+spacing_top = -5
+spacing_bottom = -5
+fallbacks = [ExtResource("2_latin")]
