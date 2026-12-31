@@ -29,6 +29,14 @@ func _run() -> void:
 	check(p.spend_stat("strength") and p.stat_value("strength") == 1, "stats spend strength")
 	p.hero_stats["fortune"] = 25
 	check(not p.spend_stat("fortune"), "stats fortune cap 25")
+	check(p.STAT_CAPS.has("marksmanship"), "stats archer stat exists")
+	var c := p.get_script().new() as RefCounted
+	check(c.class_name_ar() == "لم يُحدَّد بعد", "class none at start")
+	for spec in [["strength", "محارب"], ["spirit", "ساحر"], ["marksmanship", "رامٍ"]]:
+		c.respec_stats()
+		c.stat_points = 1
+		c.hero_stats[spec[0]] = 1
+		check(c.class_name_ar() == spec[1], "class " + spec[0])
 	var refund := p.respec_stats()
 	check(refund == 27 and p.stat_points == 25 + 27 - 0 or refund > 0, "stats respec refunds")
 	var q := ProgressionData.new()

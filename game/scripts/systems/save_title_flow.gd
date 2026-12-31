@@ -897,7 +897,7 @@ func _name_build() -> void:
 	name_panel.set_meta("cancel", cancel_btn)
 	# HUD name pill under the status card (top-right, RTL side).
 	name_hud_pill = Panel.new()
-	name_hud_pill.position = Vector2(1246, 150); name_hud_pill.size = Vector2(342, 38)
+	name_hud_pill.position = Vector2(1316, 188); name_hud_pill.size = Vector2(256, 34)
 	name_hud_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var psb := StyleBoxFlat.new()
 	psb.bg_color = Color(0.05, 0.06, 0.09, 0.72)
@@ -905,7 +905,7 @@ func _name_build() -> void:
 	name_hud_pill.add_theme_stylebox_override("panel", psb)
 	name_hud_pill.visible = false
 	hud_layer.add_child(name_hud_pill)
-	name_hud_label = _hud_label(hud_layer, Vector2(1262, 154), Vector2(310, 32), 21, Color("#F2D8A0"))
+	name_hud_label = _hud_label(hud_layer, Vector2(1328, 190), Vector2(232, 30), 19, Color("#F2D8A0"))
 	name_hud_label.visible = false
 	# Rename entry in pause/settings (in-game only).
 	name_rename_btn = _style_btn(Button.new(), 16)

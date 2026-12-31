@@ -32,8 +32,10 @@ func _run() -> void:
 			check(ResourceLoader.exists("res://assets/sprites/btv_hero_%s_%s_idle_down_v04.png" % [layer, look]), "art hero layer " + layer + " " + look)
 	main.progression.add_item("armor_void", 1); main.progression.equip_gear("armor_void")
 	main.progression.add_item("crown_void", 1); main.progression.equip_gear("crown_void")
+	main.progression.equipped_weapon = "wpn_storm_sword" # hammers are drawn in the hero frames
 	main._apply_hero_look()
-	check(main.hero_armor_spr.visible and main.hero_helm_spr.visible and main.hero_weapon_spr.visible, "art hero look changes on equip")
+	var mat := main.hero.material as ShaderMaterial
+	check(mat != null and mat.get_shader_parameter("armor_on") == 1.0 and mat.get_shader_parameter("accent_on") == 1.0 and main.hero_weapon_spr.visible, "art hero look changes on equip")
 
 	print("DONE failures=", failures)
 	quit(1 if failures > 0 else 0)

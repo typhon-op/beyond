@@ -2630,8 +2630,8 @@ func _p24_setup_tracker() -> void:
 		return
 	p24_tracker_done = true
 	p24_tracker_panel = Panel.new()
-	p24_tracker_panel.position = Vector2(952, 254)
-	p24_tracker_panel.size = Vector2(588, 44)
+	p24_tracker_panel.position = Vector2(1112, 228)
+	p24_tracker_panel.size = Vector2(460, 38)
 	p24_tracker_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.07, 0.08, 0.10, 0.82)
@@ -2640,10 +2640,12 @@ func _p24_setup_tracker() -> void:
 	sb.set_corner_radius_all(12)
 	p24_tracker_panel.add_theme_stylebox_override("panel", sb)
 	hud_layer.add_child(p24_tracker_panel)
-	p24_tracker_label = _hud_label(hud_layer, Vector2(966, 261), Vector2(560, 32), 19, Color("#F2D8A0"))
+	p24_tracker_label = _hud_label(hud_layer, Vector2(1122, 233), Vector2(440, 28), 16, Color("#F2D8A0"))
 	p24_tracker_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	p24_tracker_label.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	p24_tracker_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p24_tracker_label.clip_text = true
+	p24_tracker_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	p24_tracker_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
 	p24_tracker_label.add_theme_constant_override("outline_size", 5)
 
@@ -2658,7 +2660,7 @@ func _p24_refresh_tracker() -> void:
 	_p24_setup_tracker()
 	if p24_tracker_label and is_instance_valid(p24_tracker_label):
 		p24_tracker_label.text = _p24_tracker_text()
-	var show: bool = game_started and not paused and not service_open and not map_full_open and not (title_panel and title_panel.visible)
+	var show: bool = game_started and not paused and not service_open and not map_full_open and not (title_panel and title_panel.visible) and not (boss_bar and boss_bar.visible)
 	if p24_tracker_panel and is_instance_valid(p24_tracker_panel):
 		p24_tracker_panel.visible = show
 	if p24_tracker_label and is_instance_valid(p24_tracker_label):

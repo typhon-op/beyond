@@ -172,7 +172,7 @@ var daily_date: String = "" # device date the daily goals belong to (YYYY-MM-DD)
 var daily_goals: Array = [] # {id,kind,target,need,have,reward,claimed}
 var daily_done_total: int = 0
 # v2.3 save v11: hero stats, lairs, quest sync logs
-var hero_stats: Dictionary = {"strength": 0, "vitality": 0, "agility": 0, "spirit": 0, "fortune": 0}
+var hero_stats: Dictionary = {"strength": 0, "marksmanship": 0, "spirit": 0, "vitality": 0, "agility": 0, "fortune": 0}
 var stat_points: int = 0
 var hero_level_seen: int = 1
 var respec_count: int = 0
@@ -185,7 +185,7 @@ var lair_key_pity: Dictionary = {}
 var visited_regions: Array = []
 var crafted_once: Array = []
 const PET_IDS := ["pet_ash_pup", "pet_shadow_owl", "pet_copper_crab", "pet_sahd_falcon", "pet_frost_pup", "pet_ink_wisp", "pet_throne_hound", "pet_root_sprout", "pet_lantern_moth", "pet_salt_gecko", "pet_reed_heron", "pet_ember_fox", "pet_well_toad", "pet_veil_cat", "pet_storm_eel", "pet_ash_beetle", "pet_mirror_wisp", "pet_cinder_imp"]
-const STAT_CAPS := {"strength": 60, "vitality": 60, "agility": 60, "spirit": 60, "fortune": 25}
+const STAT_CAPS := {"strength": 60, "marksmanship": 60, "vitality": 60, "agility": 60, "spirit": 60, "fortune": 25}
 
 const LEGACY_IDS := {"iron_ore": "mat_cold_iron_ore", "ash_wood": "mat_ash_wood",
 	"cold_iron_sword": "wpn_cold_sword", "heart_ashgrasper": "heart_qabid",
@@ -279,6 +279,23 @@ func hero_level() -> int:
 
 func stat_value(stat: String) -> int:
 	return clampi(int(hero_stats.get(stat, 0)), 0, int(STAT_CAPS.get(stat, 0)))
+
+# Three classes, never locked: the stat holding the most points names the class.
+const CLASS_STATS := {"strength": "محارب", "spirit": "ساحر", "marksmanship": "رامٍ"}
+
+func class_name_ar() -> String:
+	var best := 0
+	var names: Array = []
+	for stat in CLASS_STATS:
+		var v := stat_value(stat)
+		if v > best:
+			best = v
+			names = [CLASS_STATS[stat]]
+		elif v == best and v > 0:
+			names.append(CLASS_STATS[stat])
+	if names.is_empty():
+		return "لم يُحدَّد بعد"
+	return " و".join(names)
 
 func sync_stat_points() -> int:
 	var lvl := hero_level()
@@ -765,7 +782,7 @@ func from_dict(d: Dictionary) -> void:
 					"claimed": bool(g.get("claimed", false)), "text_ar": String(g.get("text_ar", ""))})
 	daily_done_total = clampi(int(d.get("daily_done_total", 0)), 0, 99999)
 	# v11 sanitize/migrate
-	hero_stats = {"strength": 0, "vitality": 0, "agility": 0, "spirit": 0, "fortune": 0}
+	hero_stats = {"strength": 0, "marksmanship": 0, "spirit": 0, "vitality": 0, "agility": 0, "fortune": 0}
 	if d.get("hero_stats") is Dictionary:
 		for k in STAT_CAPS:
 			hero_stats[k] = clampi(int(d["hero_stats"].get(k, 0)), 0, int(STAT_CAPS[k]))

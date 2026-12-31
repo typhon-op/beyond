@@ -464,11 +464,11 @@ func _gain_combat_xp(amount: int) -> void:
 
 func _hero_screen() -> void:
 	progression.sync_stat_points()
-	var stat_ar := {"strength": "القوة", "vitality": "الحيوية", "agility": "الرشاقة", "spirit": "الروح", "fortune": "الحظ"}
-	var stat_fx := {"strength": "ضرر قتال +٠٫٥ لكل نقطة", "vitality": "صحة قصوى +٣ لكل نقطة", "agility": "تفادٍ +٠٫٥٪ وسرعة هجوم +٠٫٢٥٪", "spirit": "ضرر سحر +٠٫٥ وحفظ صفحات", "fortune": "فرصة غنيمة ورفيق +٠٫١٪"}
-	var body := "مستوى البطل %d · نقاط متاحة %d\nقوة %d · حيوية %d · رشاقة %d · روح %d · حظ %d\nالصحة %d/%d · ضرر السلاح %d · الدفاع %d" % [
-		progression.hero_level(), progression.stat_points,
-		progression.stat_value("strength"), progression.stat_value("vitality"), progression.stat_value("agility"),
+	var stat_ar := {"marksmanship": "الرماية", "strength": "القوة", "vitality": "الحيوية", "agility": "الرشاقة", "spirit": "الروح", "fortune": "الحظ"}
+	var stat_fx := {"marksmanship": "ضرر القوس +٠٫٥ لكل نقطة", "strength": "ضرر قتال +٠٫٥ لكل نقطة", "vitality": "صحة قصوى +٣ لكل نقطة", "agility": "تفادٍ +٠٫٥٪ وسرعة هجوم +٠٫٢٥٪", "spirit": "ضرر سحر +٠٫٥ وحفظ صفحات", "fortune": "فرصة غنيمة ورفيق +٠٫١٪"}
+	var body := "الصنف: %s\nمستوى البطل %d · نقاط متاحة %d\nقوة %d · رماية %d · حيوية %d · رشاقة %d · روح %d · حظ %d\nالصحة %d/%d · ضرر السلاح %d · الدفاع %d" % [
+		progression.class_name_ar(), progression.hero_level(), progression.stat_points,
+		progression.stat_value("strength"), progression.stat_value("marksmanship"), progression.stat_value("vitality"), progression.stat_value("agility"),
 		progression.stat_value("spirit"), progression.stat_value("fortune"),
 		progression.hero_hp, progression.max_hp(), hero_damage(), progression.defence()]
 	var pet := progression.active_pet
@@ -480,7 +480,7 @@ func _hero_screen() -> void:
 	if pending_total > 0:
 		body += "\nتوزيع غير مؤكّد: %d نقطة — أكّد أو ألغِ قبل أن تُحسب." % pending_total
 	var acts: Array = []
-	for stat in ["strength", "vitality", "agility", "spirit", "fortune"]:
+	for stat in ["strength", "marksmanship", "spirit", "vitality", "agility", "fortune"]:
 		var st := String(stat)
 		acts.append(["+ %s (%d%s) — %s" % [stat_ar[st], progression.stat_value(st), (" +%d" % int(hero_pending_stats.get(st, 0))) if int(hero_pending_stats.get(st, 0)) > 0 else "", stat_fx[st]], func() -> void:
 			progression.sync_stat_points()
@@ -504,12 +504,11 @@ func _hero_screen() -> void:
 		acts.append(["إلغاء التوزيع غير المؤكّد", func() -> void:
 			hero_pending_stats.clear()
 			_hero_screen()])
-	var respec_cost := 0 if progression.hero_level() < 10 else 500
-	acts.append(["إعادة توزيع النقاط (%s)" % ("مجاني" if respec_cost == 0 else "٥٠٠ فلس"), func() -> void:
-		if progression.count("seal_fals") >= respec_cost:
-			progression.add_item("seal_fals", -respec_cost)
-			progression.respec_stats()
-			call("autosave")
+	acts.append(["إعادة توزيع النقاط (مجاني)", func() -> void:
+		hero_pending_stats.clear()
+		progression.respec_stats()
+		call("autosave")
+		_refresh_stat_badge()
 		_hero_screen()])
 	acts.append(["رجوع", func() -> void: _vs_close_service()])
 	_vs_open_service("البطل — %s" % progression.hero_name, body, acts)
@@ -809,51 +808,54 @@ func _fix_remaining_tick(delta: float) -> void:
 	if lantern_light and lantern_on:
 		lantern_light.texture_scale = 4.0 * (1.0 + _pet_bonus("lantern")) # lantern moth radius
 
+const HERO_GEAR_SHADER := preload("res://scripts/hero_gear.gdshader")
+const HERO_LOOK_COLORS := {
+	"ash_smith": Color("#C4542C"), "marsh": Color("#3F9A6A"), "desert": Color("#E0A83C"),
+	"frost": Color("#8FD0F0"), "archive": Color("#A8324A"), "void": Color("#8A5CE0"),
+}
+
+
+func _hero_look_color(gid: String) -> Variant:
+	if gid == "":
+		return null
+	return HERO_LOOK_COLORS.get(String(ProgressionData.GEAR_DEF.get(gid, {}).get("look", "")))
+
+
+func _apply_hero_gear_colors() -> void:
+	var armor: Variant = _hero_look_color(progression.equipped_armor)
+	var helm: Variant = _hero_look_color(progression.equipped_helm)
+	if armor == null and helm == null:
+		hero.material = null
+		return
+	var mat := hero.material as ShaderMaterial
+	if mat == null:
+		mat = ShaderMaterial.new()
+		mat.shader = HERO_GEAR_SHADER
+		hero.material = mat
+	mat.set_shader_parameter("armor_on", 0.0 if armor == null else 1.0)
+	mat.set_shader_parameter("accent_on", 0.0 if helm == null else 1.0)
+	if armor != null:
+		mat.set_shader_parameter("armor_color", armor)
+	if helm != null:
+		mat.set_shader_parameter("accent_color", helm)
+
+
 func _apply_hero_look() -> void:
-	# Layered armor/helm overlays + held weapon with upgrade/gem glow (P6).
+	# Dyed clothes for worn gear + held weapon with upgrade/gem glow (P6).
 	if hero == null:
 		return
-	if hero_armor_spr == null or not is_instance_valid(hero_armor_spr):
-		hero_armor_spr = Sprite2D.new(); hero_armor_spr.centered = false; add_child(hero_armor_spr)
-		hero_helm_spr = Sprite2D.new(); hero_helm_spr.centered = false; add_child(hero_helm_spr)
+	if hero_weapon_spr == null or not is_instance_valid(hero_weapon_spr):
 		hero_weapon_spr = Sprite2D.new(); hero_weapon_spr.centered = true; add_child(hero_weapon_spr)
-	var facing_name := "down"
-	if absf(hero_facing.x) > absf(hero_facing.y):
-		facing_name = "right" if hero_facing.x > 0 else "left"
-	elif hero_facing.y < 0:
-		facing_name = "up"
-	var frame := "idle"
-	if hero_moving:
-		frame = "walk_%d" % [1, 2, 3, 4][int(hero_anim * 8.0) % 4]
-	elif attack_flash > 0.0:
-		frame = "atk1_strike"
-	for pair in [[hero_armor_spr, progression.equipped_armor], [hero_helm_spr, progression.equipped_helm]]:
-		var spr: Sprite2D = pair[0]
-		var gid := String(pair[1])
-		var look := String(ProgressionData.GEAR_DEF.get(gid, {}).get("look", "")) if gid != "" else ""
-		if look == "":
-			spr.visible = false
-			continue
-		var layer := "armor" if spr == hero_armor_spr else "helm"
-		var path := "res://assets/sprites/btv_hero_%s_%s_%s_%s_v04.png" % [layer, look, frame, facing_name]
-		if not ResourceLoader.exists(path):
-			path = "res://assets/sprites/btv_hero_%s_%s_idle_%s_v04.png" % [layer, look, facing_name]
-		if ResourceLoader.exists(path):
-			spr.texture = _tex(path)
-			spr.visible = hero.visible
-			spr.position = hero.position
-			spr.scale = hero.scale
-			spr.z_index = hero.z_index + 1
-			var tier := clampi(int(progression.upgrades.get(gid, 0)), 0, 5)
-			spr.modulate = Color(1.25, 1.1, 0.85) if tier >= 5 else (Color(1.12, 1.08, 1.0) if tier >= 3 else Color.WHITE)
-		else:
-			spr.visible = false
+	_apply_hero_gear_colors()
 	var wid := progression.equipped_weapon
 	var held := "res://assets/sprites/btv_held_%s_v04.png" % wid.replace("wpn_", "")
 	if not ResourceLoader.exists(held):
 		held = _weapon_icon_path(wid)
 	hero_weapon_spr.texture = _tex(held)
-	hero_weapon_spr.visible = hero.visible and game_started
+	# The hero frames already draw a hammer in his hand, so a second hammer
+	# pasted on top would double it. Other weapons still use the held sprite.
+	var drawn_in_frames := wid.ends_with("_hammer") or wid.ends_with("_maul")
+	hero_weapon_spr.visible = hero.visible and game_started and not drawn_in_frames
 	hero_weapon_spr.position = progression.player_pos + hero_facing * 34.0 + Vector2(0, -34)
 	hero_weapon_spr.rotation = hero_facing.angle() + PI * 0.25
 	hero_weapon_spr.scale = Vector2(0.55, 0.55)

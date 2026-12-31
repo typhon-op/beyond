@@ -849,6 +849,7 @@ func _vs_physics(delta: float) -> void:
 		if fishing_timer <= 0.0:
 			fishing_state = ""
 			_update_hud("هربت السمكة...")
+	_vs_tele_sync()
 	# boss trigger / retreat reset
 	if boss.get("alive", false) and not boss_active and progression.player_pos.x > BOSS_DECK.position.x + 110.0 and absf(progression.player_pos.y - 450.0) < 140.0:
 		_vs_boss_start()
@@ -868,6 +869,39 @@ func _vs_boss_cd(name: String, cd: float) -> bool:
 		return false
 	cds[name] = cd * (0.8 if int(boss["phase"]) == 3 else 1.0)
 	return true
+
+
+const BossTelegraph := preload("res://scripts/boss_telegraph.gd")
+var vs_tele: Node2D = null
+
+
+func _vs_tele_sync() -> void:
+	var state := String(boss.get("state", ""))
+	var show: bool = boss_active and boss.get("alive", false) and float(boss.get("stagger", 0.0)) <= 0.0 \
+		and state in ["tele_sweep", "tele_slam", "tele_charge"]
+	if not show:
+		if vs_tele:
+			vs_tele.visible = false
+		return
+	if not vs_tele:
+		vs_tele = BossTelegraph.new()
+		vs_tele.z_index = -50 # above the deck, under every actor
+		add_child(vs_tele)
+	var pos: Vector2 = boss["pos"]
+	vs_tele.visible = true
+	vs_tele.progress = clampf(1.0 - float(boss["timer"]) / maxf(0.01, float(boss.get("tele_dur", 1.0))), 0.0, 1.0)
+	if state == "tele_charge":
+		vs_tele.kind = "lane"
+		vs_tele.position = Vector2(0, pos.y)
+		vs_tele.from_left = (boss["charge_dir"] as Vector2).x >= 0.0
+		var x0 := pos.x if vs_tele.from_left else BOSS_DECK.position.x
+		var x1 := BOSS_DECK.end.x if vs_tele.from_left else pos.x
+		vs_tele.lane = Rect2(x0, -52.0, x1 - x0, 104.0)
+	else:
+		vs_tele.kind = "circle"
+		vs_tele.position = boss["slam_pos"] if state == "tele_slam" else pos
+		vs_tele.radius = 56.0 if state == "tele_slam" else 100.0
+	vs_tele.queue_redraw()
 
 
 func _vs_boss_update(delta: float) -> void:
@@ -899,14 +933,14 @@ func _vs_boss_update(delta: float) -> void:
 				boss["pos"].y = clampf(boss["pos"].y, BOSS_DECK.position.y + 30, BOSS_DECK.position.y + BOSS_DECK.size.y - 30)
 			# pick attack
 			if dist < 100.0 and _vs_boss_cd("sweep", 2.4):
-				boss["state"] = "tele_sweep"; boss["timer"] = 0.6
+				boss["state"] = "tele_sweep"; boss["timer"] = 0.8; boss["tele_dur"] = 0.8
 			elif phase >= 2 and absf(progression.player_pos.y - boss["pos"].y) < 28.0 and dist > 160.0 and _vs_boss_cd("charge", 9.0):
-				boss["state"] = "tele_charge"; boss["timer"] = 0.8
+				boss["state"] = "tele_charge"; boss["timer"] = 0.9; boss["tele_dur"] = 0.9
 				boss["charge_dir"] = Vector2(signf(progression.player_pos.x - boss["pos"].x), 0)
 			elif dist > 140.0 and phase >= 2 and _vs_boss_cd("toll", 6.0):
 				boss["state"] = "tele_toll"; boss["timer"] = 0.6
 			elif dist > 110.0 and _vs_boss_cd("slam", 5.0):
-				boss["state"] = "tele_slam"; boss["timer"] = 0.7
+				boss["state"] = "tele_slam"; boss["timer"] = 0.9; boss["tele_dur"] = 0.9
 				boss["slam_pos"] = progression.player_pos
 			elif phase == 3 and _vs_boss_cd("rain", 11.0):
 				boss["state"] = "rain"; boss["timer"] = 0.1; boss["rain_left"] = 6
@@ -2372,7 +2406,7 @@ func _mo_fixes(layer: CanvasLayer) -> void:
 				((touch_buttons[id] as Button).get_meta("ctl_label") as Label).add_theme_color_override("font_color", Color("#FFF8E6"))
 	# --- slim status/equipment card top-right, clear hierarchy ---
 	if ctl_hud_backing:
-		ctl_hud_backing.position = Vector2(1046, 12); ctl_hud_backing.size = Vector2(542, 118)
+		ctl_hud_backing.position = Vector2(1046, 12); ctl_hud_backing.size = Vector2(542, 168)
 		ctl_hud_backing.add_theme_stylebox_override("panel", _ctl_style(14, Color(0.05, 0.06, 0.09, 0.72), Color(0.77, 0.50, 0.26, 0.55), 1))
 	if ctl_hero_portrait:
 		ctl_hero_portrait.position = Vector2(1516, 20); ctl_hero_portrait.size = Vector2(60, 60)
@@ -2519,7 +2553,7 @@ func _mo_tick() -> void:
 					if pg.color.r < 0.05 and pg.color.g < 0.05 and pg.color.b < 0.05 and pg.color.a > 0.28:
 						pg.color.a = 0.26 # contact shadow: attached, not detached oval
 		if ctl_hud_backing: # _vr_tick resets card; master geometry wins
-			ctl_hud_backing.position = Vector2(1046, 12); ctl_hud_backing.size = Vector2(542, 118)
+			ctl_hud_backing.position = Vector2(1046, 12); ctl_hud_backing.size = Vector2(542, 168)
 		if ctl_hero_portrait:
 			ctl_hero_portrait.position = Vector2(1516, 20); ctl_hero_portrait.size = Vector2(60, 60)
 		if pol2_status_vbox:

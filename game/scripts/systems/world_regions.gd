@@ -1186,7 +1186,7 @@ func _vf2_tick() -> void:
 			w.position = Vector2(gx * 384, gy * 384)
 			w.scale = Vector2(0.75, 0.75)
 			w.z_index = -84
-			w.modulate = Color(0.94, 0.90, 0.86, [0.36, 0.36, 0.36, 0.36, 0.24, 0.13][gx + 1]) # softer wash, east fade
+			w.modulate = Color(1.0, 1.0, 1.0, [0.90, 0.90, 0.90, 0.82, 0.55, 0.25][gx + 1]) # courtyard paving, east fade
 			w.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 			_ui_ground_add(w)
 			vf2_wash += 1
@@ -1687,8 +1687,8 @@ func _hubfix_once() -> void:
 		"res://assets/sprites/btv_prop_merchant_stall_v04.png",
 		"res://assets/sprites/btv_prop_merchant_stall_v05.png",
 		"res://assets/sprites/btv_prop_merchant_stall_v04.png"]
-	var stall_tint := [Color(0.74, 0.68, 0.60), Color(0.60, 0.56, 0.60),
-		Color(0.80, 0.70, 0.54), Color(0.62, 0.66, 0.60)]
+	var stall_tint := [Color(1.0, 0.98, 0.95), Color(0.90, 0.92, 1.0),
+		Color(1.0, 0.94, 0.86), Color(0.92, 1.0, 0.96)]
 	var stack: Array = [self]
 	var stall_i := 0
 	var shadow_specs: Array = []

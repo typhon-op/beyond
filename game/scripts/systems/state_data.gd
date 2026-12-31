@@ -82,16 +82,16 @@ const WEAPONS := {
 }
 
 const MONSTER_TYPES := {
-	"crawler": {"name_ar": "جمرة زاحفة", "hp": 30, "dmg": 6, "speed": 55.0, "acc": 8, "eva": 6, "def": 2, "aggro": 160.0, "respawn": 45.0, "xp": 12, "shield": 0, "color": Color("#E86A2C"), "size": Vector2(34, 30), "trick": "charger", "weak": {"weapon": "blunt", "mult": 1.25, "hint_ar": "يضعف أمام الضربات الثقيلة"}},
-	"dancer": {"name_ar": "راقص الدخان", "hp": 48, "dmg": 9, "speed": 85.0, "acc": 12, "eva": 11, "def": 4, "aggro": 200.0, "respawn": 60.0, "xp": 22, "shield": 0, "color": Color("#5A4A44"), "size": Vector2(30, 46), "trick": "ambusher", "weak": {"weapon": "slashing", "mult": 1.25, "hint_ar": "يضعف أمام الضربات القاطعة"}},
-	"blower": {"name_ar": "نافخ الجمر", "hp": 85, "dmg": 13, "speed": 45.0, "acc": 11, "eva": 7, "def": 6, "aggro": 240.0, "respawn": 90.0, "xp": 45, "shield": 30, "color": Color("#7A2E22"), "size": Vector2(46, 54), "trick": "shielded", "weak": {"weapon": "blunt", "mult": 1.25, "hint_ar": "يضعف أمام الضربات الثقيلة"}},
+	"crawler": {"name_ar": "عفريت الجمر", "hp": 30, "dmg": 6, "speed": 55.0, "acc": 8, "eva": 6, "def": 2, "aggro": 160.0, "respawn": 45.0, "xp": 12, "shield": 0, "color": Color("#E86A2C"), "size": Vector2(34, 30), "trick": "charger", "weak": {"weapon": "blunt", "mult": 1.25, "hint_ar": "يضعف أمام الضربات الثقيلة"}},
+	"dancer": {"name_ar": "سِعلاة الدخان", "hp": 48, "dmg": 9, "speed": 85.0, "acc": 12, "eva": 11, "def": 4, "aggro": 200.0, "respawn": 60.0, "xp": 22, "shield": 0, "color": Color("#5A4A44"), "size": Vector2(30, 46), "trick": "ambusher", "weak": {"weapon": "slashing", "mult": 1.25, "hint_ar": "يضعف أمام الضربات القاطعة"}},
+	"blower": {"name_ar": "مارد الجمر", "hp": 85, "dmg": 13, "speed": 45.0, "acc": 11, "eva": 7, "def": 6, "aggro": 240.0, "respawn": 90.0, "xp": 45, "shield": 30, "color": Color("#7A2E22"), "size": Vector2(46, 54), "trick": "shielded", "weak": {"weapon": "blunt", "mult": 1.25, "hint_ar": "يضعف أمام الضربات الثقيلة"}},
 	# RA forest Lv10-20 / marsh Lv20-30
-	"ayn_alzill": {"name_ar": "عين الظلّ", "hp": 55, "dmg": 10, "speed": 95.0, "acc": 15, "eva": 14, "def": 4, "aggro": 260.0, "respawn": 60.0, "xp": 55, "shield": 0, "color": Color("#3B2E4F"), "size": Vector2(34, 40), "trick": "kiter", "weak": {"cond": "hero_in_light", "mult": 1.5, "hint_ar": "يضعف في ضوء المواقد"}},
+	"ayn_alzill": {"name_ar": "غول الظلّ", "hp": 55, "dmg": 10, "speed": 95.0, "acc": 15, "eva": 14, "def": 4, "aggro": 260.0, "respawn": 60.0, "xp": 55, "shield": 0, "color": Color("#3B2E4F"), "size": Vector2(34, 40), "trick": "kiter", "weak": {"cond": "hero_in_light", "mult": 1.5, "hint_ar": "يضعف في ضوء المواقد"}},
 	"nasij_saghir": {"name_ar": "ناسج صغير", "hp": 70, "dmg": 12, "speed": 70.0, "acc": 14, "eva": 10, "def": 6, "aggro": 230.0, "respawn": 70.0, "xp": 70, "shield": 0, "color": Color("#2E3B2E"), "size": Vector2(40, 36), "trick": "summoner", "weak": {"weapon": "slashing", "mult": 1.25, "hint_ar": "يضعف أمام الضربات القاطعة"}},
 	"difdaa_alatma": {"name_ar": "ضفدع العتمة", "hp": 85, "dmg": 14, "speed": 65.0, "acc": 14, "eva": 9, "def": 7, "aggro": 240.0, "respawn": 80.0, "xp": 85, "shield": 0, "color": Color("#3E5C3A"), "size": Vector2(42, 36), "trick": "poisoner", "weak": {"weapon": "piercing", "mult": 1.4, "hint_ar": "جلده الرخو تخترقه الضربات الثاقبة"}},
 	"haris_alsitar": {"name_ar": "حارس الستار", "hp": 180, "dmg": 18, "speed": 100.0, "acc": 18, "eva": 15, "def": 10, "aggro": 300.0, "respawn": 180.0, "xp": 180, "shield": 40, "color": Color("#241E33"), "size": Vector2(36, 54), "trick": "shielded", "weak": {"weapon": "blunt", "mult": 1.25, "hint_ar": "يضعف أمام الضربات الثقيلة"}},
 	"ghatis_saghir": {"name_ar": "غاطس صغير", "hp": 110, "dmg": 16, "speed": 85.0, "acc": 17, "eva": 12, "def": 8, "aggro": 260.0, "respawn": 70.0, "xp": 120, "shield": 0, "color": Color("#1F3A3D"), "size": Vector2(40, 40), "trick": "ambusher", "weak": {"cond": "telegraph", "mult": 1.5, "hint_ar": "اضربه حين يطفو قبل انقضاضه"}},
-	"saratan_alnuhas": {"name_ar": "سرطان النحاس", "hp": 160, "dmg": 19, "speed": 48.0, "acc": 15, "eva": 6, "def": 16, "aggro": 230.0, "respawn": 90.0, "xp": 150, "shield": 0, "color": Color("#8A5A33"), "size": Vector2(52, 40), "trick": "charger", "weak": {"weapon": "blunt", "def": 4, "hint_ar": "قشرته النحاسية تتشقق بالضربات الثقيلة"}},
+	"saratan_alnuhas": {"name_ar": "نسناس النحاس", "hp": 160, "dmg": 19, "speed": 48.0, "acc": 15, "eva": 6, "def": 16, "aggro": 230.0, "respawn": 90.0, "xp": 150, "shield": 0, "color": Color("#8A5A33"), "size": Vector2(52, 40), "trick": "charger", "weak": {"weapon": "blunt", "def": 4, "hint_ar": "درعه النحاسي يتشقق بالضربات الثقيلة"}},
 	"sayyad_alqasab": {"name_ar": "صيّاد القصب", "hp": 130, "dmg": 18, "speed": 80.0, "acc": 19, "eva": 13, "def": 9, "aggro": 300.0, "respawn": 90.0, "xp": 160, "shield": 0, "color": Color("#5E7A4A"), "size": Vector2(34, 52), "trick": "kiter", "weak": {"weapon": "blunt", "mult": 1.25, "hint_ar": "يضعف أمام الضربات الثقيلة"}},
 	"wahsh_altin": {"name_ar": "وحش الطين", "hp": 320, "dmg": 24, "speed": 52.0, "acc": 17, "eva": 7, "def": 14, "aggro": 300.0, "respawn": 240.0, "xp": 320, "shield": 60, "color": Color("#6B4A2F"), "size": Vector2(58, 58), "trick": "splitter", "weak": {"weapon": "slashing", "mult": 1.25, "hint_ar": "يضعف أمام الضربات القاطعة"}},
 	# RB desert Lv30-40 / heights Lv40-50
@@ -1107,8 +1107,6 @@ const RANK_AR := {1: "الرتبة الأولى", 2: "الرتبة الثاني�
 var lair_session: Dictionary = {} # active interior session (not saved)
 var lair_door_sprites: Dictionary = {}
 var lair_tool_ready := ""
-var hero_armor_spr: Sprite2D
-var hero_helm_spr: Sprite2D
 var hero_weapon_spr: Sprite2D
 var sig_hit_count := 0
 var sig_marks: Dictionary = {}
@@ -2015,7 +2013,7 @@ const P27_TOWER_MODS := {
 
 const P27_DAILY_POOL := [
 	{"id": "hunt_crawler", "kind": "hunt", "target": "crawler", "need": 8, "reward": 120, "text_ar": "اصطد ٨ جمرات زاحفة"},
-	{"id": "hunt_dancer", "kind": "hunt", "target": "dancer", "need": 6, "reward": 150, "text_ar": "اصطد ٦ من راقصي الدخان"},
+	{"id": "hunt_dancer", "kind": "hunt", "target": "dancer", "need": 6, "reward": 150, "text_ar": "اصطد ٦ من سعالي الدخان"},
 	{"id": "hunt_any", "kind": "hunt", "target": "", "need": 15, "reward": 200, "text_ar": "اهزم ١٥ وحشًا أيًّا كان"},
 	{"id": "fish_any", "kind": "fish", "target": "", "need": 4, "reward": 140, "text_ar": "اصطد ٤ سمكات"},
 	{"id": "gather_any", "kind": "gather", "target": "", "need": 10, "reward": 130, "text_ar": "اجمع ١٠ موارد من العقد"},
