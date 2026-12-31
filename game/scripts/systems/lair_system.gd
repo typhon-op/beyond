@@ -1,0 +1,870 @@
+extends "res://scripts/systems/hud_dialogue.gd"
+
+## Beyond the Veil — v2.3 boss lairs, hero stats, signature loot, pets.
+## Chain: ... hud_dialogue -> lair_system -> economy_inventory -> ...
+
+# ---------- v2.3 boss lairs / hero stats / signature loot / pets ----------
+func _lair_lore(key: String) -> Dictionary:
+	for e in narrative_json.get("boss_lore", []):
+		if e is Dictionary and String(e.get("boss_id", "")) == key:
+			return e
+	return {}
+
+func _lair_door_pos(key: String) -> Vector2:
+	var arena: Rect2 = BOSS_LAIR[key]["arena"]
+	return Vector2(arena.position.x + arena.size.x * 0.5, arena.position.y + arena.size.y + 90.0)
+
+func _lair_is_open(key: String) -> bool:
+	return String(BOSS_LAIR[key]["key"]) == "" or key in progression.lair_opened
+
+func _lair_boss_defeated(key: String) -> bool:
+	var bid: String = {"bridge":"boss_bridge_keeper","proud":"boss_proud","qabid":"boss_qabid"}.get(key,"")
+	if bid == "":
+		for d in [RA_BOSS_DEFS,RB_BOSS_DEFS,RC_BOSS_DEFS,FR_WARDENS]:
+			if d.has(key): bid = String(d[key]["id"])
+	return bid in progression.defeated_bosses or int((progression.boss_log.get(key,{}) as Dictionary).get("kills",0)) > 0
+
+func _lair_build_doors() -> void:
+	for key in BOSS_LAIR:
+		if key in ["proud", "qabid"]:
+			continue # tower floors keep their rooms/gates
+		var pos := _lair_door_pos(key)
+		var spr := _sprite("res://assets/sprites/btv_prop_lair_door_%s_v04.png" % String(BOSS_LAIR[key]["family"]), pos - Vector2(64, 120), 2.0)
+		if not ResourceLoader.exists("res://assets/sprites/btv_prop_lair_door_%s_v04.png" % String(BOSS_LAIR[key]["family"])):
+			spr.texture = _tex("res://assets/sprites/btv_prop_bridge_gate_v01.png")
+		spr.z_index = _depth_z(pos.y)
+		spr.modulate = Color(1.15, 1.05, 0.85) if _lair_is_open(key) else Color(0.75, 0.72, 0.8)
+		lair_door_sprites[key] = spr
+		var def: Dictionary = BOSS_LAIR[key]
+		var l := _label("وكر %s · مستوى %d · %s" % [def["name_ar"], int(def["level"]), RANK_AR[int(def["rank"])]], pos + Vector2(-200, -175), 20, Color("#F2B544"))
+		l.z_index = 3900
+
+func _lair_door_text(key: String) -> String:
+	var def: Dictionary = BOSS_LAIR[key]
+	var lore := _lair_lore(key)
+	var lines: Array = []
+	lines.append("%s — %s" % [def["name_ar"], String(lore.get("title_ar", ""))])
+	lines.append(String(lore.get("inscription_ar", "")))
+	lines.append("مستوى الزعيم %d · %s · مستواك %d" % [int(def["level"]), RANK_AR[int(def["rank"])], progression.hero_level()])
+	if progression.hero_level() <= int(def["level"]) - 8:
+		lines.append("خطر: مستوى الزعيم %d — مستواك %d" % [int(def["level"]), progression.hero_level()])
+	lines.append("نقطة الضعف: %s" % String(def["weak_ar"]))
+	lines.append(String(lore.get("weakness_reason_ar", "")))
+	if String(def["key"]) != "" and not (key in progression.lair_opened):
+		lines.append("يحتاج: %s (عندك %d). مصدره: أقوياء المنطقة، صندوق زنزانتها، أو تاجر عند الباب بـ٨٠٠ فلس." % [ITEM_AR[String(def["key"])], progression.count(String(def["key"]))])
+	elif key in progression.lair_opened:
+		lines.append("الباب مفتوح منذ زيارتك الأولى. الدخول مجاني.")
+	return "\n".join(lines)
+
+func _lair_try_door(key: String) -> String:
+	if not (key in progression.lair_discovered):
+		progression.lair_discovered.append(key)
+	var def: Dictionary = BOSS_LAIR[key]
+	if String(def["key"]) != "" and not (key in progression.lair_opened):
+		if progression.count(String(def["key"])) > 0:
+			progression.add_item(String(def["key"]), -1)
+			progression.lair_opened.append(key)
+			_popup("فتحتَ وكر %s!" % String(def["name_ar"]))
+			play_sfx("shard_pickup")
+			if lair_door_sprites.has(key):
+				(lair_door_sprites[key] as Sprite2D).modulate = Color(1.15, 1.05, 0.85)
+			_lair_enter(key)
+			return "lair_open_" + key
+		var acts: Array = []
+		if progression.count("seal_fals") >= 800:
+			acts.append(["اشترِ %s بـ٨٠٠ فلس من تاجر الباب" % ITEM_AR[String(def["key"])], func() -> void:
+				progression.add_item("seal_fals", -800)
+				progression.add_item(String(def["key"]), 1)
+				_vs_close_service()
+				_lair_try_door(key)])
+		acts.append(["رجوع", func() -> void: _vs_close_service()])
+		_vs_open_service("باب وكر %s" % String(def["name_ar"]), _lair_door_text(key), acts)
+		return "lair_locked_" + key
+	_lair_enter(key)
+	return "lair_enter_" + key
+
+func _lair_layout(key: String) -> Dictionary:
+	# Interior rooms live far from the overworld (like dungeons); the door is at
+	# the real arena, a portal in the gate room leads into the real arena.
+	var idx := BOSS_LAIR.keys().find(key)
+	var o := Vector2(14000.0 + float(idx) * 1400.0, 14000.0)
+	var gate := Rect2(o.x, o.y - 360, 560, 360)
+	var ante := Rect2(o.x, o.y, 560, 360)
+	var side := Rect2(o.x + 560, o.y, 220, 360)
+	return {"arena": BOSS_LAIR[key]["arena"], "gate": gate, "ante": ante, "side": side,
+		"total": Rect2(o.x, o.y - 360, 780, 720),
+		"entry": Vector2(ante.position.x + 280, ante.position.y + 300),
+		"mural": Vector2(ante.position.x + 280, ante.position.y + 70),
+		"tool": Vector2(gate.position.x + 280, gate.position.y + 300),
+		"portal": Vector2(gate.position.x + 280, gate.position.y + 60),
+		"side_chest": Vector2(side.position.x + 110, side.position.y + 180)}
+
+func _lair_cleanup() -> void:
+	if lair_session.is_empty():
+		return
+	for m in lair_session.get("monsters", []):
+		if m is Dictionary and m.get("alive", false):
+			m["alive"] = false
+			if m.get("poly") and is_instance_valid(m["poly"]): (m["poly"] as Node).queue_free()
+			if m.get("bar") and is_instance_valid(m["bar"]): (m["bar"] as Node).queue_free()
+			if m.get("bar_bg") and is_instance_valid(m["bar_bg"]): (m["bar_bg"] as Node).queue_free()
+	var node = lair_session.get("node")
+	if node and is_instance_valid(node):
+		(node as Node).queue_free()
+	lair_session = {}
+	lair_tool_ready = ""
+
+func _lair_enter(key: String) -> void:
+	_lair_cleanup()
+	_p22_cleanup()
+	var def: Dictionary = BOSS_LAIR[key]
+	var lay := _lair_layout(key)
+	var quiet: bool = _lair_boss_defeated(key)
+	var node := Node2D.new()
+	node.name = "Lair_" + key
+	add_child(node)
+	var fam_colors := {"foundry": Color(0.16, 0.10, 0.07, 0.97), "cave_forest": Color(0.08, 0.12, 0.09, 0.97), "cave_marsh": Color(0.07, 0.13, 0.12, 0.97), "ruin_desert": Color(0.17, 0.13, 0.08, 0.97), "ruin": Color(0.12, 0.11, 0.10, 0.97), "ruin_void": Color(0.10, 0.08, 0.16, 0.97), "cave_ash": Color(0.13, 0.11, 0.10, 0.97), "cave_east": Color(0.08, 0.10, 0.16, 0.97), "ruin_white": Color(0.20, 0.19, 0.16, 0.97), "ruin_drowned": Color(0.07, 0.12, 0.14, 0.97), "tower": Color(0.12, 0.10, 0.14, 0.97)}
+	var floor_c: Color = fam_colors.get(String(def["family"]), Color(0.12, 0.11, 0.10, 0.97))
+	for room in ["gate", "ante", "side"]:
+		_rect(lay[room].position, lay[room].size, floor_c, node).z_index = -40
+	# floor tiles (family variant art, derived)
+	var tile := "res://assets/sprites/btv_tile_lair_%s_v04.png" % String(def["family"])
+	if not ResourceLoader.exists(tile):
+		var fam_map := {"foundry": "foundry", "ruin_void": "void", "tower": "void", "cave_east": "void"}
+		tile = "res://assets/sprites/btv_tile_lair_floor_%s_v04.png" % String(fam_map.get(String(def["family"]), "cave" if String(def["family"]).begins_with("cave") else "ruin"))
+	if ResourceLoader.exists(tile):
+		for room in ["gate", "ante"]:
+			var r: Rect2 = lay[room]
+			for tx in range(int(r.position.x), int(r.position.x + r.size.x), 128):
+				for ty in range(int(r.position.y), int(r.position.y + r.size.y), 128):
+					var ft := _sprite(tile, Vector2(tx, ty), 2.0, -38)
+					ft.modulate = Color(0.7, 0.68, 0.72)
+					ft.reparent(node)
+	# walls: perimeter + partitions with gaps (gate gap blocked until gatekeeper falls)
+	var total: Rect2 = lay["total"]
+	var arena: Rect2 = lay["arena"]
+	var o: Vector2 = lay["ante"].position
+	var walls: Array = [
+		Rect2(total.position.x, total.position.y, 780, 30),
+		Rect2(total.position.x, total.position.y + total.size.y - 30, 780, 30),
+		Rect2(total.position.x, total.position.y, 30, total.size.y),
+		Rect2(total.position.x + 750, total.position.y, 30, total.size.y),
+		Rect2(o.x, o.y - 15, 220, 30),
+		Rect2(o.x + 340, o.y - 15, 220, 30),
+		Rect2(o.x + 545, o.y - 360, 30, 490),
+		Rect2(o.x + 545, o.y + 250, 30, 110),
+	]
+	for w in walls:
+		_rect(w.position, w.size, Color("#2E2620"), node).z_index = _depth_z(w.position.y + w.size.y)
+		_rect(w.position, Vector2(w.size.x, 7), Color("#C47F42"), node).z_index = _depth_z(w.position.y + w.size.y) + 1
+	# mural + signature prop + labels
+	var mframe := _sprite("res://assets/sprites/btv_prop_lair_mural_frame_v04.png", lay["mural"] - Vector2(82, 62), 0.64)
+	mframe.z_index = _depth_z(lay["mural"].y) - 1
+	mframe.modulate = Color(0.75, 0.68, 0.55, 0.8)
+	mframe.reparent(node)
+	var mural := _sprite("res://assets/sprites/btv_prop_lair_mural_v04.png", lay["mural"] - Vector2(96, 72), 1.5)
+	mural.z_index = _depth_z(lay["mural"].y)
+	mural.modulate = Color(1.3, 1.15, 0.8) if quiet else Color.WHITE
+	mural.reparent(node)
+	var prop := _sprite("res://assets/sprites/btv_prop_lair_%s_v04.png" % key, Vector2(lay["gate"].position.x + 90, lay["gate"].position.y + 90) - Vector2(48, 72), 1.5)
+	if not ResourceLoader.exists("res://assets/sprites/btv_prop_lair_%s_v04.png" % key):
+		prop.texture = _tex("res://assets/sprites/btv_prop_brazier_v05.png")
+	prop.z_index = _depth_z(lay["gate"].position.y + 90)
+	prop.reparent(node)
+	_label("جدارية %s" % String(def["name_ar"]), lay["mural"] + Vector2(-200, 30), 20, Color("#F2B544"), node)
+	_label(String(def["prop_ar"]), Vector2(lay["gate"].position.x + 90, lay["gate"].position.y + 100), 18, Color("#D8D2C4"), node)
+	_label("أداة الضعف" if not quiet else "تمثال حارس البوابة", lay["tool"] + Vector2(-200, -70), 20, Color("#6FC7E8"), node)
+	_label("الغرفة الجانبية", lay["side_chest"] + Vector2(-200, -90), 18, Color("#F2B544"), node)
+	lair_session = {"key": key, "node": node, "layout": lay, "walls": walls, "monsters": [],
+		"wave": 0, "in_arena": false, "gatekeeper": {}, "gate_cleared": quiet, "small_key": quiet, "tool_taken": false, "quiet": quiet}
+	progression.player_pos = lay["entry"]
+	hero.position = progression.player_pos - Vector2(32, 96)
+	camera.limit_left = int(lay["total"].position.x) - 400
+	camera.limit_top = int(lay["total"].position.y) - 400
+	camera.limit_right = int(lay["total"].position.x + lay["total"].size.x) + 400
+	camera.limit_bottom = int(lay["total"].position.y + lay["total"].size.y) + 400
+	camera.position = progression.player_pos
+	if quiet:
+		_update_hud("وكر هادئ بعد النصر. الجدارية تتوهّج، وحارس البوابة تمثال. تقدّم إلى الصدى.")
+	else:
+		_lair_spawn_wave(1)
+		_update_hud("وكر %s — مستوى %d. %s" % [def["name_ar"], int(def["level"]), String(_lair_lore(key).get("inscription_ar", ""))])
+	_show_region("وكر %s" % String(def["name_ar"]))
+	_boss_splash(key, quiet)
+	call("autosave")
+
+func _lair_spawn_wave(wave: int) -> void:
+	var key := String(lair_session["key"])
+	var def: Dictionary = BOSS_LAIR[key]
+	var lay: Dictionary = lair_session["layout"]
+	lair_session["wave"] = wave
+	var mobs: Array = def["mobs"]
+	for i in range(2):
+		var typ := String(mobs[(wave * 2 + i) % mobs.size()])
+		var p: Vector2 = lay["ante"].position + Vector2(150.0 + 260.0 * float(i), 130.0 + 60.0 * float(wave))
+		_add_monster(typ, p)
+		var m: Dictionary = monsters[monsters.size() - 1]
+		m["lair"] = key
+		lair_session["monsters"].append(m)
+	_popup("وكر %s — الموجة %d من ٢" % [def["name_ar"], wave])
+	_fr_refresh_spatial(); _fr_refresh_active(true)
+
+func _lair_spawn_gatekeeper() -> void:
+	var key := String(lair_session["key"])
+	var def: Dictionary = BOSS_LAIR[key]
+	var lay: Dictionary = lair_session["layout"]
+	var typ := String(def["mobs"][def["mobs"].size() - 1])
+	_add_monster(typ, lay["gate"].position + Vector2(280, 170))
+	var m: Dictionary = monsters[monsters.size() - 1]
+	m["lair"] = key
+	m["elite"] = true
+	m["gatekeeper"] = true
+	m["hp"] = int(m["hp"]) * 3
+	m["max_hp"] = m["hp"]
+	m["shield"] = int(m["shield"]) + 40
+	(m["poly"] as Sprite2D).scale *= 1.35
+	lair_session["gatekeeper"] = m
+	lair_session["monsters"].append(m)
+	_popup("حارس بوابة %s! اهزمه لتفتح الصالة وتأخذ أداة الضعف." % String(def["name_ar"]))
+	_fr_refresh_spatial(); _fr_refresh_active(true)
+
+func _lair_tick(_delta: float) -> void:
+	_fix_remaining_tick(_delta)
+	if not game_started:
+		return
+	if lair_session.is_empty():
+		# Locked lair: arena walk-in does not start the fight; door is the way.
+		for key in BOSS_LAIR:
+			if String(BOSS_LAIR[key]["key"]) != "" and not (key in progression.lair_opened):
+				var arena: Rect2 = BOSS_LAIR[key]["arena"]
+				if arena.has_point(progression.player_pos):
+					progression.player_pos = _lair_door_pos(key) + Vector2(0, 110)
+					_update_hud(_lair_door_text(key))
+					break
+		return
+	var lay: Dictionary = lair_session["layout"]
+	if bool(lair_session.get("in_arena", false)):
+		return
+	var total: Rect2 = lay["total"]
+	progression.player_pos = progression.player_pos.clamp(total.position + Vector2(45, 60), total.position + total.size - Vector2(45, 40))
+	# partition walls push-out
+	for w in lair_session["walls"]:
+		var grown: Rect2 = (w as Rect2).grow(14.0)
+		if grown.has_point(progression.player_pos):
+			var pos := progression.player_pos
+			var opts := [pos.x - grown.position.x, grown.position.x + grown.size.x - pos.x, pos.y - grown.position.y, grown.position.y + grown.size.y - pos.y]
+			var mi := opts.find(opts.min())
+			if mi == 0: pos.x = grown.position.x - 0.5
+			elif mi == 1: pos.x = grown.position.x + grown.size.x + 0.5
+			elif mi == 2: pos.y = grown.position.y - 0.5
+			else: pos.y = grown.position.y + grown.size.y + 0.5
+			progression.player_pos = pos
+	# gate partition gap stays shut until gatekeeper falls
+	if not bool(lair_session["gate_cleared"]):
+		var ante_r: Rect2 = lay["ante"]
+		if progression.player_pos.y < ante_r.position.y + 45.0 and progression.player_pos.x < ante_r.position.x + 560.0:
+			progression.player_pos.y = ante_r.position.y + 45.0
+	# side room needs small key
+	if not bool(lair_session["small_key"]):
+		var side: Rect2 = lay["side"]
+		if progression.player_pos.x > side.position.x + 20.0:
+			progression.player_pos.x = side.position.x + 20.0
+	var alive := 0
+	for m in lair_session["monsters"]:
+		if m.get("alive", false):
+			alive += 1
+			var r: Rect2 = lay["total"]
+			m["pos"] = (m["pos"] as Vector2).clamp(r.position + Vector2(50, 70), r.position + r.size - Vector2(50, 50))
+	if alive == 0 and not bool(lair_session["quiet"]):
+		if int(lair_session["wave"]) == 1:
+			_lair_spawn_wave(2)
+		elif int(lair_session["wave"]) == 2 and (lair_session["gatekeeper"] as Dictionary).is_empty():
+			lair_session["small_key"] = true
+			_popup("سقط مفتاح صغير! الغرفة الجانبية مفتوحة (اختيارية).")
+			_lair_spawn_gatekeeper()
+		elif not (lair_session["gatekeeper"] as Dictionary).is_empty() and not bool(lair_session["gate_cleared"]):
+			lair_session["gate_cleared"] = true
+			_popup("سقط حارس البوابة. خذ أداة الضعف ثم ادخل الصالة شمالًا.")
+			play_sfx("shard_pickup")
+
+func _lair_exit() -> String:
+	var key := String(lair_session.get("key", ""))
+	_lair_cleanup()
+	camera.limit_left = int(WORLD.position.x); camera.limit_top = int(WORLD.position.y)
+	camera.limit_right = int(WORLD.position.x + WORLD.size.x); camera.limit_bottom = int(WORLD.position.y + WORLD.size.y)
+	if key != "":
+		progression.player_pos = _lair_door_pos(key) + Vector2(0, 90)
+		hero.position = progression.player_pos - Vector2(32, 96)
+		camera.position = progression.player_pos
+		_update_hud("خرجتَ من الوكر. الباب يبقى مفتوحًا لك.")
+		call("autosave")
+	return "lair_exit"
+
+func _lair_interact(kind: String) -> String:
+	var key := String(lair_session.get("key", ""))
+	if key == "":
+		return ""
+	var def: Dictionary = BOSS_LAIR[key]
+	var lore := _lair_lore(key)
+	match kind:
+		"lair_mural":
+			if not (key in progression.boss_lore_seen):
+				progression.boss_lore_seen.append(key)
+			_vs_open_service("جدارية %s — %s" % [def["name_ar"], String(lore.get("title_ar", ""))],
+				String(lore.get("lore_ar", "")) + "\n\n" + String(lore.get("weakness_reason_ar", "")) + "\n" + String(lore.get("loot_reason_ar", "")),
+				[["رجوع", func() -> void: _vs_close_service()]])
+			return "lair_mural"
+		"lair_tool":
+			if bool(lair_session["quiet"]):
+				_update_hud("تمثال حارس البوابة صامت. الصدى لا يحتاج أداة.")
+				return "lair_statue"
+			if not bool(lair_session["gate_cleared"]):
+				_update_hud("أداة الضعف خلف حارس البوابة.")
+				return "lair_tool_locked"
+			if bool(lair_session["tool_taken"]):
+				_update_hud("أخذتَ أداة الضعف. استعملها في الصالة بالتفاعل.")
+				return "lair_tool_taken"
+			lair_session["tool_taken"] = true
+			lair_tool_ready = key
+			_popup("أداة الضعف جاهزة: %s" % String(def["weak_ar"]))
+			return "lair_tool"
+		"lair_side":
+			if key in progression.lair_side_looted:
+				_vs_open_service("لوح الغرفة الجانبية", String(lore.get("tablet_ar", "")), [["رجوع", func() -> void: _vs_close_service()]])
+				return "lair_tablet"
+			progression.lair_side_looted.append(key)
+			progression.add_item(String(def["heart"]), 2)
+			progression.add_item("item_pet_food", 2)
+			_popup("وجدتَ %s!" % ITEM_AR[String(def["heart"])])
+			_vs_open_service("لوح الغرفة الجانبية", String(lore.get("tablet_ar", "")) + "\n\nوجدتَ: " + ITEM_AR[String(def["heart"])] + " ×٢ وطعام رفيق ×٢",
+				[["رجوع", func() -> void: _vs_close_service()]])
+			call("autosave")
+			return "lair_side_loot"
+		"lair_portal":
+			if not bool(lair_session["gate_cleared"]):
+				_update_hud("بوابة الصالة مغلقة حتى يسقط حارس البوابة.")
+				return "lair_portal_locked"
+			lair_session["in_arena"] = true
+			camera.limit_left = int(WORLD.position.x); camera.limit_top = int(WORLD.position.y)
+			camera.limit_right = int(WORLD.position.x + WORLD.size.x); camera.limit_bottom = int(WORLD.position.y + WORLD.size.y)
+			var arena_r: Rect2 = BOSS_LAIR[key]["arena"]
+			progression.player_pos = Vector2(arena_r.position.x + arena_r.size.x * 0.5, arena_r.position.y + arena_r.size.y - 60.0)
+			hero.position = progression.player_pos - Vector2(32, 96)
+			camera.position = progression.player_pos
+			_fr_chunk_manager(true)
+			_update_hud("صالة %s — مستوى %d. %s" % [def["name_ar"], int(def["level"]), String(def["weak_ar"])])
+			return "lair_portal"
+		"lair_exit":
+			return _lair_exit()
+		"lair_use_tool":
+			return _lair_use_tool()
+	return ""
+
+func _lair_active_boss_dict() -> Dictionary:
+	if boss.get("alive", false): return boss
+	for d in [ra_bosses, rb_bosses, rc_bosses, fr_wardens]:
+		for k in d:
+			if d[k].get("alive", false) and (k == ra_boss_active or k == rb_boss_active or k == rc_boss_active or k == fr_warden_active):
+				return d[k]
+	if vt_boss.get("alive", false): return vt_boss
+	return {}
+
+func _lair_use_tool() -> String:
+	if lair_tool_ready == "":
+		return ""
+	var b := _lair_active_boss_dict()
+	if b.is_empty():
+		_update_hud("أداة الضعف تنتظر الزعيم في الصالة.")
+		return "lair_tool_wait"
+	b["shield"] = 0
+	b["stagger"] = maxf(float(b.get("stagger", 0.0)), 2.5)
+	if b.has("hp"):
+		b["hp"] = maxi(1, int(b["hp"]) - int(round(float(b.get("max_hp", b["hp"])) * 0.05)))
+	_floater("نقطة الضعف!", b["pos"], Color("#6FC7E8"))
+	_popup("انكسرت الأداة بعد أن كشفت ضعف %s!" % String(BOSS_LAIR[lair_tool_ready]["name_ar"]))
+	lair_tool_ready = ""
+	play_sfx("shard_pickup")
+	return "lair_tool_used"
+
+func _lair_boss_loot(key: String, first: bool) -> void:
+	if not BOSS_LAIR.has(key):
+		return
+	var def: Dictionary = BOSS_LAIR[key]
+	if not (key in progression.boss_lore_seen):
+		progression.boss_lore_seen.append(key)
+	# signature + heart go straight to inventory, never ground drops
+	var sig := String(def["signature"])
+	var sig_name := String(WEAPONS[sig]["name_ar"]) if WEAPONS.has(sig) else String(ITEM_AR.get(sig, sig))
+	if first:
+		if progression.count(sig) == 0:
+			progression.add_item(sig, 1)
+			_popup("غنيمة فريدة: %s!" % sig_name)
+		else:
+			progression.add_item(String(def["heart"]), 2)
+			progression.add_item("seal_fals", 300)
+			_popup("غنيمة مكررة تحوّلت إلى قلبين وأختام.")
+		progression.add_item(String(def["heart"]), 1)
+	else:
+		progression.add_item(String(def["heart"]), 1)
+		_popup("قلب الزعيم: %s" % ITEM_AR[String(def["heart"])])
+		if progression.count(sig) == 0 and rng.randf() < 0.10 + float(progression.stat_value("fortune")) * 0.001:
+			progression.add_item(sig, 1)
+			_popup("غنيمة فريدة من الصدى: %s!" % sig_name)
+	# rare boss pet with pity
+	var pet := String(def["pet"])
+	if not (pet in progression.pets_owned):
+		var pity := int(progression.pet_pity.get(key, 0)) + 1
+		progression.pet_pity[key] = pity
+		var chance := (0.02 if first else 0.04) + float(progression.stat_value("fortune")) * 0.001
+		if pity >= 50 or rng.randf() < chance:
+			progression.pets_owned.append(pet)
+			progression.pet_pity[key] = 0
+			progression.pet_loyalty[pet] = 0
+			if progression.active_pet == "":
+				progression.active_pet = pet
+			call("_p27_note", "pet", pet)
+			_popup("رفيق نادر من الزعيم: %s!" % String(P2_PETS[pet]["name_ar"]))
+			call("_p2_refresh_companions")
+	call("autosave")
+
+func _lair_key_for_region(region_id: String) -> String:
+	for key in BOSS_LAIR:
+		if String(BOSS_LAIR[key]["region"]) == region_id and String(BOSS_LAIR[key]["key"]) != "":
+			return key
+	return ""
+
+func _lair_maybe_key_drop(m: Dictionary) -> void:
+	# Elite kills in the boss's own region: ~12% + pity at 12. No story step.
+	if not bool(m.get("elite", false)) and String(m["type"]) not in ["haris_alsitar", "wahsh_altin", "bone_camel", "iron_bear", "haris_alarchive", "haris_alfaragh", "haris_albawwar"]:
+		return
+	var key := _lair_key_for_region(_mx_region_at(m["pos"]))
+	if key == "" or key in progression.lair_opened:
+		return
+	var key_id := String(BOSS_LAIR[key]["key"])
+	if progression.count(key_id) > 0:
+		return
+	var pity := int(progression.lair_key_pity.get(key, 0)) + 1
+	progression.lair_key_pity[key] = pity
+	if pity >= 12 or rng.randf() < 0.12:
+		progression.lair_key_pity[key] = 0
+		progression.add_item(key_id, 1)
+		_popup("مفتاح وكر: %s!" % ITEM_AR[key_id])
+
+func _pet_bonus(kind: String) -> float:
+	var pet := progression.active_pet
+	if pet == "" or not P2_PETS.has(pet):
+		return 0.0
+	if String(P2_PETS[pet].get("bonus_kind", "")) != kind:
+		return 0.0
+	return float(P2_PETS[pet].get("bonus_value", 0.0))
+
+func _gain_combat_xp(amount: int) -> void:
+	var skill := "magic" if progression.skill_level("magic") > progression.skill_level("melee") else "melee"
+	call("_gain_xp", skill, amount)
+
+func _hero_screen() -> void:
+	progression.sync_stat_points()
+	var stat_ar := {"strength": "القوة", "vitality": "الحيوية", "agility": "الرشاقة", "spirit": "الروح", "fortune": "الحظ"}
+	var stat_fx := {"strength": "ضرر قتال +٠٫٥ لكل نقطة", "vitality": "صحة قصوى +٣ لكل نقطة", "agility": "تفادٍ +٠٫٥٪ وسرعة هجوم +٠٫٢٥٪", "spirit": "ضرر سحر +٠٫٥ وحفظ صفحات", "fortune": "فرصة غنيمة ورفيق +٠٫١٪"}
+	var body := "مستوى البطل %d · نقاط متاحة %d\nقوة %d · حيوية %d · رشاقة %d · روح %d · حظ %d\nالصحة %d/%d · ضرر السلاح %d · الدفاع %d" % [
+		progression.hero_level(), progression.stat_points,
+		progression.stat_value("strength"), progression.stat_value("vitality"), progression.stat_value("agility"),
+		progression.stat_value("spirit"), progression.stat_value("fortune"),
+		progression.hero_hp, progression.max_hp(), hero_damage(), progression.defence()]
+	var pet := progression.active_pet
+	if pet != "" and P2_PETS.has(pet):
+		body += "\nرفيقك: %s — %s" % [String(P2_PETS[pet]["name_ar"]), String(P2_PETS[pet]["role_ar"])]
+	var pending_total := 0
+	for k in hero_pending_stats:
+		pending_total += int(hero_pending_stats[k])
+	if pending_total > 0:
+		body += "\nتوزيع غير مؤكّد: %d نقطة — أكّد أو ألغِ قبل أن تُحسب." % pending_total
+	var acts: Array = []
+	for stat in ["strength", "vitality", "agility", "spirit", "fortune"]:
+		var st := String(stat)
+		acts.append(["+ %s (%d%s) — %s" % [stat_ar[st], progression.stat_value(st), (" +%d" % int(hero_pending_stats.get(st, 0))) if int(hero_pending_stats.get(st, 0)) > 0 else "", stat_fx[st]], func() -> void:
+			progression.sync_stat_points()
+			var pend := 0
+			for kk in hero_pending_stats:
+				pend += int(hero_pending_stats[kk])
+			if pend < progression.stat_points and progression.stat_value(st) + int(hero_pending_stats.get(st, 0)) < int(progression.STAT_CAPS[st]):
+				hero_pending_stats[st] = int(hero_pending_stats.get(st, 0)) + 1
+				play_sfx("ui_click")
+			_hero_screen()])
+	if pending_total > 0:
+		acts.append(["تأكيد توزيع %d نقطة" % pending_total, func() -> void:
+			for kk in hero_pending_stats:
+				for _i in range(int(hero_pending_stats[kk])):
+					progression.spend_stat(String(kk))
+			hero_pending_stats.clear()
+			play_sfx("pickup")
+			call("autosave")
+			_refresh_stat_badge()
+			_hero_screen()])
+		acts.append(["إلغاء التوزيع غير المؤكّد", func() -> void:
+			hero_pending_stats.clear()
+			_hero_screen()])
+	var respec_cost := 0 if progression.hero_level() < 10 else 500
+	acts.append(["إعادة توزيع النقاط (%s)" % ("مجاني" if respec_cost == 0 else "٥٠٠ فلس"), func() -> void:
+		if progression.count("seal_fals") >= respec_cost:
+			progression.add_item("seal_fals", -respec_cost)
+			progression.respec_stats()
+			call("autosave")
+		_hero_screen()])
+	acts.append(["رجوع", func() -> void: _vs_close_service()])
+	_vs_open_service("البطل — %s" % progression.hero_name, body, acts)
+
+func _lair_journal_lines() -> Array:
+	var lines: Array = ["أوكار الزعماء (مرتبة بالرتبة):"]
+	var keys: Array = BOSS_LAIR.keys()
+	keys.sort_custom(func(a, b): return int(BOSS_LAIR[a]["level"]) < int(BOSS_LAIR[b]["level"]))
+	for key in keys:
+		var def: Dictionary = BOSS_LAIR[key]
+		var marks := ""
+		marks += "مفتوح " if _lair_is_open(key) and (key in progression.lair_opened or String(def["key"]) == "") else "مقفل "
+		marks += "· مهزوم " if _lair_boss_defeated(key) else "· حيّ "
+		marks += "· غنيمة " if progression.count(String(def["signature"])) > 0 else ""
+		marks += "· رفيق " if String(def["pet"]) in progression.pets_owned else ""
+		marks += "· صدى " if int((progression.boss_log.get(key, {}) as Dictionary).get("kills", 0)) > 1 else ""
+		var lore := _lair_lore(key)
+		var extra := ""
+		if key in progression.boss_lore_seen:
+			extra = "\n" + String(lore.get("lore_ar", ""))
+		lines.append("%s · مستوى %d · %s — %s%s" % [def["name_ar"], int(def["level"]), RANK_AR[int(def["rank"])], marks, extra])
+	return lines
+
+func _sig_on_hit(m: Dictionary, dmg: int) -> void:
+	# Unique signature effects on monster hits (boss hits share shield/stagger fields).
+	var wid := progression.equipped_weapon
+	sig_hit_count += 1
+	match wid:
+		"wpn_darkwood_bow":
+			m["stun"] = maxf(float(m.get("stun", 0.0)), 0.4)
+		"wpn_diver_spear":
+			m["shield"] = maxi(0, int(m.get("shield", 0)) - 20)
+		"wpn_shadow_dagger":
+			progression.hero_hp = mini(progression.max_hp(), progression.hero_hp + maxi(1, int(round(float(dmg) * 0.05))))
+		"wpn_builder_hammer":
+			m["shield"] = maxi(0, int(m.get("shield", 0)) - dmg)
+		"wpn_storm_pen":
+			sig_marks[str(m["pos"])] = 4.0
+			call("_apply_damage", m, maxi(1, int(round(float(dmg) * 0.10))))
+		"wpn_salt_sword":
+			if int(m.get("poison_stacks", 0)) > 0:
+				call("_apply_damage", m, maxi(1, int(round(float(dmg) * 0.15))))
+		"wpn_reed_spear":
+			var id := str(m["pos"])
+			sig_marks[id] = float(sig_marks.get(id, 0.0)) + 1.0
+			if float(sig_marks[id]) >= 3.0:
+				sig_marks[id] = 0.0
+				m["stun"] = maxf(float(m.get("stun", 0.0)), 1.0)
+		"wpn_heartroot_maul":
+			if sig_hit_count % 3 == 0:
+				m["stun"] = maxf(float(m.get("stun", 0.0)), 1.0)
+				_floater("جذور!", m["pos"], Color("#7FB069"))
+		"wpn_ruinroot_scythe":
+			if int(m["hp"]) <= 0:
+				progression.hero_hp = mini(progression.max_hp(), progression.hero_hp + int(round(float(progression.max_hp()) * 0.03)))
+		"wpn_mirror_kingslayer":
+			if sig_stored_damage > 0:
+				var extra := sig_stored_damage
+				sig_stored_damage = 0
+				call("_apply_damage", m, extra)
+		"wpn_ashgrip_greatsword":
+			m["poison_stacks"] = mini(5, int(m.get("poison_stacks", 0)) + 1)
+			m["poison_timer"] = 3.0
+
+
+# ---------- fix-remaining: signature forge, Z6, splash, marks, pins, pets ----------
+func _sig_boss_for_item(item_id: String) -> String:
+	for key in BOSS_LAIR:
+		if String(BOSS_LAIR[key]["signature"]) == item_id:
+			return key
+	return ""
+
+func _sig_upgrade_cost(tier: int) -> Array:
+	# [hearts, seals] to go tier -> tier+1, +0..+5 (plan 7.1)
+	return [[1, 20], [1, 40], [2, 80], [2, 150], [3, 300]][clampi(tier, 0, 4)]
+
+func _sig_upgradeable() -> Array:
+	var out: Array = []
+	for key in BOSS_LAIR:
+		var sig := String(BOSS_LAIR[key]["signature"])
+		if progression.count(sig) > 0:
+			out.append(sig)
+	return out
+
+func _upgrade_signature(item_id := "") -> bool:
+	var sig := item_id
+	if sig == "":
+		sig = progression.equipped_weapon if _sig_boss_for_item(progression.equipped_weapon) != "" else (String(_sig_upgradeable()[0]) if not _sig_upgradeable().is_empty() else "")
+	var key := _sig_boss_for_item(sig)
+	if key == "" or progression.count(sig) <= 0:
+		_update_hud("لا غنيمة فريدة معك لترقيتها بقلب زعيمها.")
+		return false
+	var tier := clampi(int(progression.upgrades.get(sig, 0)), 0, 5)
+	var name_ar := String(WEAPONS[sig]["name_ar"]) if WEAPONS.has(sig) else String(ITEM_AR.get(sig, sig))
+	if tier >= 5:
+		_update_hud("%s في أعلى ترقية +٥." % name_ar)
+		return false
+	var cost := _sig_upgrade_cost(tier)
+	var heart := String(BOSS_LAIR[key]["heart"])
+	if progression.count(heart) < int(cost[0]) or progression.count("seal_fals") < int(cost[1]):
+		_update_hud("ترقية %s إلى +%d تحتاج %d × %s و%d فلسًا (عندك %d قلبًا)." % [name_ar, tier + 1, int(cost[0]), ITEM_AR[heart], int(cost[1]), progression.count(heart)])
+		return false
+	progression.add_item(heart, -int(cost[0]))
+	progression.add_item("seal_fals", -int(cost[1]))
+	progression.upgrades[sig] = tier + 1
+	play_sfx("craft")
+	call("_gain_xp", "smithing", 20)
+	_update_hud("رُقّيت الغنيمة الفريدة %s إلى +%d بقلب زعيمها!" % [name_ar, tier + 1])
+	call("autosave")
+	return true
+
+func _sig_forge_label() -> String:
+	var sigs := _sig_upgradeable()
+	if sigs.is_empty():
+		return "ترقية غنيمة فريدة بقلب زعيمها (لا غنيمة بعد)"
+	var sig := progression.equipped_weapon if progression.equipped_weapon in sigs else String(sigs[0])
+	var tier := clampi(int(progression.upgrades.get(sig, 0)), 0, 5)
+	var name_ar := String(WEAPONS[sig]["name_ar"]) if WEAPONS.has(sig) else String(ITEM_AR.get(sig, sig))
+	if tier >= 5:
+		return "غنيمة فريدة %s +٥ (الأعلى)" % name_ar
+	var cost := _sig_upgrade_cost(tier)
+	return "رقِّ الغنيمة الفريدة %s +%d إلى +%d (%d قلب زعيم + %d فلسًا)" % [name_ar, tier, tier + 1, int(cost[0]), int(cost[1])]
+
+# Z6 cross-lair shortcuts: signature speeds another boss's weakness, never replaces it.
+func _z6_multiplier(target_boss: String, heavy := false) -> float:
+	var wid := progression.equipped_weapon
+	if target_boss == "canyon" and wid == "wpn_crossing_hammer" and heavy:
+		return 3.0 # heavy breaks a well desk in 1 hit instead of ~3
+	if target_boss == "balcony" and wid == "wpn_diver_spear":
+		return 3.0 # ring cracks a cold seat in 1 hit
+	return 1.0
+
+func _z6_rod_charge() -> bool:
+	# Anvil's Verdict: a frozen lightning rod charges on the next hit (drowned).
+	if progression.equipped_weapon != "wpn_anvil_hammer":
+		return false
+	_popup("حكم السندان: قضيب البرق المتجمّد شُحن بضربة واحدة!")
+	return true
+
+func _z6_light_brazier_from_range() -> bool:
+	# Verdict of the Tide: rod charge lights a root brazier from range (waste_deep).
+	if progression.equipped_weapon != "wpn_tide_hammer":
+		return false
+	for o in fr_weak_objects.get("waste_deep", []):
+		if not o["lit"] and progression.player_pos.distance_to(o["pos"]) <= 420.0:
+			_floater("أشعل حكم المدّ موقد الجذر من بعيد!", o["pos"], Color("#6FC7E8"))
+			_fr_trigger_weakness("waste_deep", o)
+			return true
+	return false
+
+func _boss_splash(key: String, echo := false) -> bool:
+	# 1s splash at boss door/arena: title, level, rank, weakness. Echo skips.
+	if echo or not BOSS_LAIR.has(key) or bool(boss_splash_seen.get(key, false)):
+		return false
+	boss_splash_seen[key] = true
+	var def: Dictionary = BOSS_LAIR[key]
+	var lore := _lair_lore(key)
+	if boss_splash_panel == null or not is_instance_valid(boss_splash_panel):
+		boss_splash_panel = Panel.new()
+		boss_splash_panel.position = Vector2(350, 300)
+		boss_splash_panel.size = Vector2(900, 230)
+		boss_splash_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.03, 0.02, 0.05, 0.88)
+		sb.border_color = Color("#F2B544"); sb.set_border_width_all(3); sb.set_corner_radius_all(18)
+		boss_splash_panel.add_theme_stylebox_override("panel", sb)
+		if hud_layer:
+			hud_layer.add_child(boss_splash_panel)
+		boss_splash_label = Label.new()
+		boss_splash_label.position = Vector2(30, 18)
+		boss_splash_label.size = Vector2(840, 200)
+		boss_splash_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		boss_splash_label.layout_direction = Control.LAYOUT_DIRECTION_LTR
+		boss_splash_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		boss_splash_label.add_theme_font_size_override("font_size", 30)
+		boss_splash_label.add_theme_color_override("font_color", Color("#F2D8A0"))
+		boss_splash_panel.add_child(boss_splash_label)
+	boss_splash_label.text = "%s — %s\nمستوى %d · %s\nنقطة الضعف: %s" % [def["name_ar"], String(lore.get("title_ar", "")), int(def["level"]), RANK_AR[int(def["rank"])], String(def["weak_ar"])]
+	boss_splash_panel.visible = true
+	if hud_layer:
+		hud_layer.move_child(boss_splash_panel, -1)
+	boss_splash_timer = 1.0
+	return true
+
+func _npc_quest_available(npc_id: String) -> bool:
+	for q in call("_qst_all"):
+		if String(q.get("npc", "")) == npc_id and String(call("_qst_state", String(q["id"]))) == "available":
+			return true
+	return false
+
+func _npc_mark_pos(npc_id: String) -> Vector2:
+	match npc_id:
+		"rasif": return npc_pos
+		"qatir": return qatir_pos
+		"barbour": return barbour_pos
+		"shuaa": return shuaa_pos
+		"salama": return rb_npc_desert
+		"hajar": return rb_npc_heights
+	if ":" in npc_id:
+		var parts := npc_id.split(":")
+		if FR_TOWNS.has(parts[0]):
+			return _fr_npc_pos(parts[0], int(parts[1]))
+	return Vector2.INF
+
+func _refresh_npc_quest_marks() -> void:
+	# "!" over an NPC with an available (unaccepted) quest; hidden otherwise.
+	var ids: Array = []
+	for q in call("_qst_all"):
+		var nid := String(q.get("npc", ""))
+		if nid != "" and not (nid in ids):
+			ids.append(nid)
+	for nid in ids:
+		var show: bool = game_started and _npc_quest_available(nid)
+		var pos := _npc_mark_pos(nid)
+		if pos == Vector2.INF:
+			show = false
+		if show:
+			if not npc_quest_marks.has(nid) or not is_instance_valid(npc_quest_marks[nid]):
+				var l := _label("!", pos + Vector2(-200, -205), 44, Color("#FFD94D"))
+				l.z_index = 3950
+				npc_quest_marks[nid] = l
+			var lab: Label = npc_quest_marks[nid]
+			lab.visible = true
+			lab.position = pos + Vector2(-200, -205)
+		elif npc_quest_marks.has(nid) and is_instance_valid(npc_quest_marks[nid]):
+			(npc_quest_marks[nid] as Label).visible = false
+
+func _map_lair_pin_keys() -> Array:
+	# Full-map lair pins: discovered only (opened or door found), never before.
+	var out: Array = []
+	for key in BOSS_LAIR:
+		if key in ["proud", "qabid"]:
+			continue
+		if key in progression.lair_discovered or key in progression.lair_opened:
+			out.append(key)
+	return out
+
+func _refresh_map_lair_pins() -> void:
+	if not map_full:
+		return
+	for p in map_lair_pins:
+		if is_instance_valid(p):
+			(p as Node).queue_free()
+	map_lair_pins.clear()
+	for key in _map_lair_pin_keys():
+		var dot := Polygon2D.new()
+		dot.polygon = PackedVector2Array([Vector2(0, -10), Vector2(10, 0), Vector2(0, 10), Vector2(-10, 0)])
+		dot.color = Color("#E86A2C") if not _lair_boss_defeated(key) else Color("#7FB069")
+		dot.position = MAP_FULL_INNER.position + ((_lair_door_pos(key) - WORLD.position) / WORLD.size) * MAP_FULL_INNER.size
+		map_full.add_child(dot)
+		map_lair_pins.append(dot)
+		var lab := Label.new()
+		lab.text = "وكر %s · %d" % [BOSS_LAIR[key]["name_ar"], int(BOSS_LAIR[key]["level"])]
+		lab.size = Vector2(240, 26)
+		lab.position = dot.position - Vector2(120, 34)
+		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lab.layout_direction = Control.LAYOUT_DIRECTION_LTR
+		lab.add_theme_font_size_override("font_size", 17)
+		lab.add_theme_color_override("font_color", Color("#FFC98A"))
+		lab.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+		lab.add_theme_constant_override("outline_size", 5)
+		map_full.add_child(lab)
+		map_lair_pins.append(lab)
+
+func _refresh_stat_badge() -> void:
+	progression.sync_stat_points()
+	if stat_badge == null or not is_instance_valid(stat_badge):
+		if not hud_layer:
+			return
+		stat_badge = _hud_label(hud_layer, Vector2(16, 356), Vector2(300, 40), 24, Color("#FFD94D"))
+		stat_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		stat_badge.layout_direction = Control.LAYOUT_DIRECTION_LTR
+		stat_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var n := progression.stat_points
+	stat_badge.text = "+ نقاط خصائص: %d" % n if n > 0 else ""
+	stat_badge.visible = game_started and n > 0 and not paused and not service_open and not map_full_open
+
+func _pet_flask_consume() -> bool:
+	# Well toad: +1 flask use — first drink after a well/shrine refill is free.
+	if _pet_bonus("flask") > 0.0 and pet_flask_ready:
+		pet_flask_ready = false
+		_popup("علجوم البئر: جرعة ماء إضافية دون استهلاك القارورة!")
+		return false # do not consume the item
+	return true
+
+func _fix_remaining_tick(delta: float) -> void:
+	if boss_splash_timer > 0.0:
+		boss_splash_timer -= delta
+		if boss_splash_timer <= 0.0 and boss_splash_panel and is_instance_valid(boss_splash_panel):
+			boss_splash_panel.visible = false
+	fix_tick_acc += delta
+	if fix_tick_acc < 0.5:
+		return
+	fix_tick_acc = 0.0
+	_refresh_stat_badge()
+	_refresh_npc_quest_marks()
+	if lantern_light and lantern_on:
+		lantern_light.texture_scale = 4.0 * (1.0 + _pet_bonus("lantern")) # lantern moth radius
+
+func _apply_hero_look() -> void:
+	# Layered armor/helm overlays + held weapon with upgrade/gem glow (P6).
+	if hero == null:
+		return
+	if hero_armor_spr == null or not is_instance_valid(hero_armor_spr):
+		hero_armor_spr = Sprite2D.new(); hero_armor_spr.centered = false; add_child(hero_armor_spr)
+		hero_helm_spr = Sprite2D.new(); hero_helm_spr.centered = false; add_child(hero_helm_spr)
+		hero_weapon_spr = Sprite2D.new(); hero_weapon_spr.centered = true; add_child(hero_weapon_spr)
+	var facing_name := "down"
+	if absf(hero_facing.x) > absf(hero_facing.y):
+		facing_name = "right" if hero_facing.x > 0 else "left"
+	elif hero_facing.y < 0:
+		facing_name = "up"
+	var frame := "idle"
+	if hero_moving:
+		frame = "walk_%d" % [1, 2, 3, 4][int(hero_anim * 8.0) % 4]
+	elif attack_flash > 0.0:
+		frame = "atk1_strike"
+	for pair in [[hero_armor_spr, progression.equipped_armor], [hero_helm_spr, progression.equipped_helm]]:
+		var spr: Sprite2D = pair[0]
+		var gid := String(pair[1])
+		var look := String(ProgressionData.GEAR_DEF.get(gid, {}).get("look", "")) if gid != "" else ""
+		if look == "":
+			spr.visible = false
+			continue
+		var layer := "armor" if spr == hero_armor_spr else "helm"
+		var path := "res://assets/sprites/btv_hero_%s_%s_%s_%s_v04.png" % [layer, look, frame, facing_name]
+		if not ResourceLoader.exists(path):
+			path = "res://assets/sprites/btv_hero_%s_%s_idle_%s_v04.png" % [layer, look, facing_name]
+		if ResourceLoader.exists(path):
+			spr.texture = _tex(path)
+			spr.visible = hero.visible
+			spr.position = hero.position
+			spr.scale = hero.scale
+			spr.z_index = hero.z_index + 1
+			var tier := clampi(int(progression.upgrades.get(gid, 0)), 0, 5)
+			spr.modulate = Color(1.25, 1.1, 0.85) if tier >= 5 else (Color(1.12, 1.08, 1.0) if tier >= 3 else Color.WHITE)
+		else:
+			spr.visible = false
+	var wid := progression.equipped_weapon
+	var held := "res://assets/sprites/btv_held_%s_v04.png" % wid.replace("wpn_", "")
+	if not ResourceLoader.exists(held):
+		held = _weapon_icon_path(wid)
+	hero_weapon_spr.texture = _tex(held)
+	hero_weapon_spr.visible = hero.visible and game_started
+	hero_weapon_spr.position = progression.player_pos + hero_facing * 34.0 + Vector2(0, -34)
+	hero_weapon_spr.rotation = hero_facing.angle() + PI * 0.25
+	hero_weapon_spr.scale = Vector2(0.55, 0.55)
+	hero_weapon_spr.z_index = hero.z_index + 2
+	var wtier := clampi(int(progression.upgrades.get(wid, 0)), 0, 5)
+	var gem := String(progression.sockets.get(wid, ""))
+	var glow := Color.WHITE
+	if gem != "":
+		glow = {"gem_ember": Color(1.4, 0.9, 0.6), "gem_shadow": Color(0.9, 0.8, 1.4), "gem_copper": Color(1.2, 1.0, 0.7), "gem_mirage": Color(1.3, 1.1, 0.7), "gem_frost": Color(0.8, 1.1, 1.4), "gem_storm": Color(1.3, 1.25, 0.8), "gem_void": Color(1.0, 0.85, 1.4)}.get(gem, Color.WHITE)
+	if wtier >= 5:
+		glow = glow * Color(1.35, 1.2, 1.0)
+	elif wtier >= 3:
+		glow = glow * Color(1.15, 1.1, 1.0)
+	hero_weapon_spr.modulate = glow

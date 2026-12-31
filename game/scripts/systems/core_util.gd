@@ -1,0 +1,662 @@
+extends "res://scripts/systems/state_data.gd"
+
+## Beyond the Veil — audio, textures, labels, style, narrative/item lookup.
+## P3-5 module split: part of one inheritance chain (state_data -> ... -> save_title_flow -> main.gd).
+## Shared state lives in state_data.gd; callees are always in this or an earlier file.
+
+
+
+
+
+# ---------- audio (Nour cycle1-audio.md: buses/volumes/pool/crossfade/duck) ----------
+func _ensure_bus(bus_name: String, volume_db: float) -> void:
+	var idx := AudioServer.get_bus_index(bus_name)
+	if idx == -1:
+		AudioServer.add_bus()
+		idx = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(idx, bus_name)
+	AudioServer.set_bus_send(idx, "Master")
+	AudioServer.set_bus_volume_db(idx, volume_db)
+
+
+func _setup_audio() -> void:
+	_ensure_bus("SFX", -2.0)
+	_ensure_bus("Ambience", -10.0)
+	_ensure_bus("UI", -6.0)
+	_ensure_bus("Music", -8.0)
+	for id in ["swing", "hit", "monster_death", "mine", "chop", "craft", "pickup", "ui_click", "dodge", "meter_full", "heavy_strike", "boss_intro", "shard_pickup", "shrine_rest", "region_title", "bank_deposit", "bank_withdraw", "board_open", "board_accept", "board_complete", "fishing_cast", "fishing_splash", "fishing_catch", "merchant_coin", "npc_blip_low", "npc_blip_bright", "npc_blip_soft", "boss_intro_forest", "boss_intro_marsh", "boss_intro_desert", "boss_intro_heights", "boss_defeat_forest", "boss_defeat_marsh", "boss_defeat_desert", "boss_defeat_heights", "boss_intro_ruins", "boss_intro_throne", "boss_intro_waste", "boss_defeat_ruins", "boss_defeat_throne", "boss_defeat_waste", "cast_ash", "cast_ember", "cast_shadow", "cast_poison", "cast_heat", "cast_frost", "cast_lightning", "cast_void", "nova_ash", "nova_ember", "nova_shadow", "nova_poison", "nova_heat", "nova_frost", "nova_lightning", "nova_void", "tome_saved", "tome_empty"]:
+		sfx_streams[id] = load("res://assets/audio/sfx_%s.wav" % id)
+	for i in range(12):
+		var pl := AudioStreamPlayer.new()
+		pl.bus = "SFX"
+		add_child(pl)
+		sfx_pool.append(pl)
+	for i in range(2):
+		var ap := AudioStreamPlayer.new()
+		ap.bus = "Ambience"
+		ap.volume_db = -40.0
+		add_child(ap)
+		amb_players.append(ap)
+	for i in range(2):
+		var mp := AudioStreamPlayer.new()
+		mp.bus = "Music"
+		mp.volume_db = -40.0
+		add_child(mp)
+		music_players.append(mp)
+	audio_ready = true
+
+
+func play_sfx(id: String, pitch_random := false) -> void:
+	if not audio_ready or not sfx_streams.has(id):
+		return
+	var pl: AudioStreamPlayer = sfx_pool[sfx_pool_i]
+	sfx_pool_i = (sfx_pool_i + 1) % sfx_pool.size()
+	pl.stream = sfx_streams[id]
+	pl.bus = "UI" if id == "ui_click" else "SFX"
+	pl.pitch_scale = rng.randf_range(0.94, 1.06) if pitch_random else 1.0
+	pl.play()
+
+
+func _duck_ambience() -> void:
+	if not audio_ready:
+		return
+	var idx := AudioServer.get_bus_index("Ambience")
+	var tw := create_tween()
+	tw.tween_method(func(v: float) -> void: AudioServer.set_bus_volume_db(idx, v), -14.0, -14.0, 0.05)
+	tw.tween_interval(0.8)
+	tw.tween_method(func(v: float) -> void: AudioServer.set_bus_volume_db(idx, v), -14.0, -10.0, 0.4)
+
+
+func _stream(path: String) -> AudioStream:
+	if not stream_cache.has(path):
+		stream_cache[path] = load(path)
+	return stream_cache[path]
+
+
+# ---------- P1-2: one narrative source ----------
+# Canonical text lives in res://data/narrative_data.json (root copy generated
+# byte-identical). Boss/item/tree/fragment/journal text is read here only;
+# narrative reacts to progression and never gates it.
+func _load_narrative_json() -> void:
+	var f := FileAccess.open("res://data/narrative_data.json", FileAccess.READ)
+	if f:
+		var parsed = JSON.parse_string(f.get_as_text())
+		if parsed is Dictionary:
+			narrative_json = parsed
+
+
+func _narrative_find(section: String, key: String, value: String) -> Dictionary:
+	for entry in narrative_json.get(section, []):
+		if entry is Dictionary and String(entry.get(key, "")) == value:
+			return entry
+	return {}
+
+
+func _npc_line(npc_id: String, stage: String) -> Dictionary:
+	for entry in narrative_json.get("npc_dialogue", []):
+		if entry is Dictionary and String(entry.get("npc_id", "")) == npc_id and String(entry.get("stage", "")) == stage:
+			return entry
+	return {}
+
+
+func rasif_line() -> String:
+	var stage := "first_visit"
+	if progression.endgame_path == "FALLEN":
+		stage = "post_rebirth_fallen"
+	elif progression.seal_shards.size() >= 1 or progression.defeated_bosses.size() >= 1:
+		stage = "mid_game"
+	var entry := _npc_line("rasif", stage)
+	if not entry.is_empty():
+		if String(entry.get("id", "")) in narrative.seen_dialogue and stage == "first_visit":
+			var repeat_entry := _npc_line("rasif", "repeat")
+			if not repeat_entry.is_empty():
+				return "رَاسِف: " + String(repeat_entry.get("text_ar", "")).replace("{hero}", progression.hero_name)
+		narrative.mark_seen(String(entry.get("id", "")))
+		return "رَاسِف: " + String(entry.get("text_ar", "")).replace("{hero}", progression.hero_name)
+	return "رَاسِف: «...»"
+
+
+func _item_entry(id: String) -> Dictionary:
+	return _narrative_find("item_descriptions", "id", id)
+
+
+func _item_description(id: String) -> String:
+	return String(_item_entry(id).get("description_ar", ""))
+
+
+func _item_source(id: String) -> String:
+	return String(_item_entry(id).get("source_ar", ""))
+
+
+# ---------- world (designer sprites, camera, depth) ----------
+func _rect(pos: Vector2, size: Vector2, color: Color, parent: Node = null) -> Polygon2D:
+	var p := Polygon2D.new()
+	p.polygon = PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)])
+	p.position = pos
+	p.color = color
+	(parent if parent else self).add_child(p)
+	return p
+
+
+func _tex(path: String) -> Texture2D:
+	# Premium v04: painted boss frames, seamless biome tiles, VFX, weapon icons.
+	if "_v01.png" in path and ("btv_boss_" in path or "btv_tile_" in path or "btv_vfx_" in path or "btv_fx_" in path or "btv_wpn_" in path or "btv_char_" in path or "btv_npc_" in path or "btv_mon_" in path or "btv_pet_" in path or "btv_mount_" in path or "btv_prop_" in path or "btv_icon_" in path):
+		var v04 := path.replace("_v01.png", "_v04.png")
+		if ResourceLoader.exists(v04): path = v04
+	if "_v02.png" in path and ("btv_char_" in path or "btv_npc_" in path or "btv_mon_" in path or "btv_pet_" in path or "btv_mount_" in path):
+		var v04b := path.replace("_v02.png", "_v04.png")
+		if ResourceLoader.exists(v04b): path = v04b
+	if "_v01.png" in path and ("btv_char_" in path or "btv_npc_" in path or "btv_mon_" in path or "btv_boss_" in path):
+		var v02 := path.replace("_v01.png", "_v02.png")
+		if ResourceLoader.exists(v02): path = v02
+	if texture_cache.has(path): # LRU touch: reinsert at back (dict order)
+		var hit: Texture2D = texture_cache[path]
+		texture_cache.erase(path); texture_cache[path] = hit
+		return hit
+	var tex: Texture2D = load(path)
+	if tex:
+		var bytes := int(tex.get_width()) * int(tex.get_height()) * 4
+		if bool(settings.get("mipmaps", true)): bytes = int(bytes * 1.34)
+		texture_cache[path] = tex; texture_cache_sizes[path] = bytes
+		texture_cache_bytes += bytes
+		_polish_tex_evict(path)
+	return tex
+
+
+func _weapon_icon_path(wid: String) -> String:
+	# Premium v04 weapon icons wired to inventory/HUD (fallbacks share a painted cousin).
+	var m := {"wpn_cold_hammer": "builder_hammer", "wpn_crossing_hammer": "builder_hammer",
+		"wpn_judge_hammer": "judge_hammer", "wpn_anvil_hammer": "builder_hammer",
+		"wpn_frost_hammer": "frost_hammer", "wpn_tide_hammer": "frost_hammer",
+		"wpn_builder_hammer": "builder_hammer", "wpn_cold_sword": "cold_sword",
+		"wpn_sandglass_sword": "storm_sword", "wpn_storm_sword": "storm_sword",
+		"wpn_void_blade": "void_blade", "wpn_salt_sword": "salt_sword",
+		"wpn_ash_spear": "mirage_spear", "wpn_diver_spear": "mirage_spear",
+		"wpn_mirage_spear": "mirage_spear", "wpn_reed_spear": "reed_spear",
+		"wpn_storm_pen": "mirage_spear", "wpn_well_quill": "mirage_spear",
+		"wpn_darkwood_bow": "shadow_bow", "wpn_shadow_dagger": "shadow_bow",
+		"wpn_staff_ash": "staff_ash", "wpn_staff_ember": "staff_ember",
+		"wpn_staff_frost": "staff_frost", "wpn_staff_lightning": "staff_lightning",
+		"wpn_staff_poison": "staff_poison", "wpn_staff_void": "staff_void",
+		"wpn_staff_shadow": "staff_shadow", "wpn_staff_heat": "staff_heat",
+		"wpn_staff_tower": "staff_tower", "wpn_staff_root": "staff_root", "wpn_heartroot_maul": "heartroot_maul", "wpn_ruinroot_scythe": "ruinroot_scythe", "wpn_mirror_kingslayer": "mirror_kingslayer", "wpn_ashgrip_greatsword": "ashgrip_greatsword"}
+	return "res://assets/sprites/btv_wpn_%s_v04.png" % String(m.get(wid, "builder_hammer"))
+
+
+func _tome_icon_path(tid: String) -> String:
+	return "res://assets/sprites/btv_wpn_tome_%s_v04.png" % tid.replace("tome_", "")
+
+
+func _depth_z(y: float) -> int:
+	# World y is negative in north regions; raw int(y) put hero/props UNDER ground
+	# tiles (z=-100) and darkness (z=900) -> invisible player. Offset into a
+	# always-above-ground band while preserving y-sort order.
+	return clampi(int((y + 5400.0) * 0.34) + 200, 200, 3900) # z_index hard limit is 4096
+
+
+func _label(text: String, pos: Vector2, size_px := 22, color := Color("#D8D2C4"), parent: Node = null) -> Label:
+	var l := Label.new()
+	l.z_index = 4000
+	l.text = text
+	l.position = pos
+	l.size = Vector2(400, 40)
+	l.add_theme_font_size_override("font_size", size_px)
+	l.add_theme_color_override("font_color", color)
+	l.layout_direction = Control.LAYOUT_DIRECTION_LTR # manual positions; Arabic text still shaped, right-aligned
+	l.clip_text = true # P0-1: theme font line-height must not expand HUD label rects
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	(parent if parent else self).add_child(l)
+	return l
+
+
+# ---------- HUD (Arabic RTL, palette-locked) ----------
+func _hud_label(layer: CanvasLayer, pos: Vector2, size: Vector2, px: int, color := Color("#D8D2C4")) -> Label:
+	var l := Label.new()
+	l.position = pos
+	l.size = size
+	l.layout_direction = Control.LAYOUT_DIRECTION_LTR # manual positions; Arabic text still shaped, right-aligned
+	l.clip_text = true # P0-1: theme font line-height must not expand HUD label rects
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	l.add_theme_font_size_override("font_size", px)
+	l.add_theme_color_override("font_color", color)
+	layer.add_child(l)
+	return l
+
+
+func _panel_style() -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.07, 0.08, 0.11, 0.96)
+	sb.border_color = Color("#C47F42")
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(16)
+	sb.shadow_color = Color(0,0,0,0.65); sb.shadow_size = 12; sb.shadow_offset = Vector2(0,4)
+	sb.set_content_margin_all(18)
+	return sb
+
+
+func _make_panel(layer: CanvasLayer, pos: Vector2, size: Vector2) -> Panel:
+	var pn := Panel.new()
+	pn.position = pos; pn.size = size
+	pn.add_theme_stylebox_override("panel", _panel_style())
+	layer.add_child(pn)
+	return pn
+
+
+func _style_btn(b: Button, px := 22) -> Button:
+	b.focus_mode = Control.FOCUS_NONE # Back/Escape must reach _unhandled_input
+	b.add_theme_font_size_override("font_size", px)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.10, 0.11, 0.14, 0.94)
+	sb.border_color = Color("#C47F42"); sb.set_border_width_all(2); sb.set_corner_radius_all(14)
+	sb.shadow_color = Color(0,0,0,0.55); sb.shadow_size = 8; sb.shadow_offset = Vector2(0,3)
+	b.add_theme_stylebox_override("normal", sb)
+	var sb2 := sb.duplicate() as StyleBoxFlat; sb2.bg_color = Color("#7A4A26")
+	b.add_theme_stylebox_override("pressed", sb2)
+	b.add_theme_stylebox_override("hover", sb2)
+	b.add_theme_stylebox_override("focus", sb)
+	var sbd := sb.duplicate() as StyleBoxFlat
+	sbd.bg_color = Color(0.10, 0.10, 0.11, 0.85)
+	sbd.border_color = Color("#8A5A30")
+	b.add_theme_stylebox_override("disabled", sbd)
+	b.add_theme_color_override("font_color", Color("#D8D2C4"))
+	b.add_theme_color_override("font_disabled_color", Color("#9A958A"))
+	b.add_theme_color_override("font_hover_color", Color("#FFFFFF"))
+	b.clip_text = false
+	return b
+
+
+func _checkbox_icon(checked: bool) -> ImageTexture:
+	var img := Image.create(30, 30, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0.10, 0.11, 0.13, 1.0))
+	for i in range(30):
+		for j in range(3):
+			img.set_pixel(i, j, Color("#F2B544")); img.set_pixel(i, 29 - j, Color("#F2B544"))
+			img.set_pixel(j, i, Color("#F2B544")); img.set_pixel(29 - j, i, Color("#F2B544"))
+	if checked:
+		for i in range(7, 24):
+			var y := 17 - int(abs(i - 13) * 0.7) if i < 14 else 20 - int((i - 13) * 1.1)
+			for j in range(-2, 3):
+				if y + j >= 0 and y + j < 30:
+					img.set_pixel(i, y + j, Color("#6FC7E8"))
+	return ImageTexture.create_from_image(img)
+
+
+func _fps_cap_value() -> int:
+	# Lucas: Settings offers exactly 30 or 60 FPS. Legacy unlimited/other
+	# values normalize to 60 so Engine.max_fps always matches the UI.
+	return 30 if int(settings.get("fps_cap", 60)) == 30 else 60
+
+
+func _fps_refresh_buttons() -> void:
+	var cap := _fps_cap_value()
+	settings["fps_cap"] = cap
+	for fps in [30, 60]:
+		var key := "fps_%d" % fps
+		if setting_controls.has(key):
+			(setting_controls[key] as Button).set_pressed_no_signal(cap == fps)
+
+
+func _touch_button(layer: CanvasLayer, text: String, pos: Vector2, setter: Callable) -> Button:
+	var b := _style_btn(Button.new()); b.text = text; b.position = pos; b.size = Vector2(144, 104)
+	b.button_down.connect(func() -> void: play_sfx("ui_click"); setter.call(true))
+	b.button_up.connect(func() -> void: setter.call(false))
+	layer.add_child(b)
+	return b
+
+
+func _circle_points(r: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in range(24):
+		var a := TAU * float(i) / 24.0
+		pts.append(Vector2(cos(a), sin(a)) * r)
+	return pts
+
+
+func _popup(text: String) -> void:
+	popup_label.text = text
+	popup_label.modulate.a = 1.0
+	popup_timer = 1.6
+
+
+# P3-4: pooled projectile sprite. Same v01->v04 remap/scale/filter rules as _sprite
+# for fx/vfx paths, but the node is reused from proj_sprite_pool when available.
+func _proj_sprite(path: String, pos: Vector2, scale2 := 1.0, z := 3950) -> Sprite2D:
+	if "_v01.png" in path and ("btv_fx_" in path or "btv_vfx_" in path):
+		var v04 := path.replace("_v01.png", "_v04.png")
+		if ResourceLoader.exists(v04):
+			path = v04; scale2 *= 0.25
+	var sp: Sprite2D
+	if not proj_sprite_pool.is_empty():
+		sp = proj_sprite_pool.pop_back()
+		perf_pool_reused += 1
+	else:
+		sp = Sprite2D.new()
+		add_child(sp)
+		perf_pool_created += 1
+	sp.texture = _tex(path)
+	sp.z_index = z
+	sp.centered = false
+	sp.scale = Vector2(scale2, scale2)
+	sp.position = pos
+	sp.rotation = 0.0
+	sp.modulate = Color.WHITE
+	sp.visible = true
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if "_v04" in path else CanvasItem.TEXTURE_FILTER_NEAREST
+	return sp
+
+
+func _release_proj_sprite(sp: Variant) -> void:
+	if not is_instance_valid(sp):
+		return
+	var spr := sp as Sprite2D
+	spr.visible = false
+	spr.rotation = 0.0
+	spr.modulate = Color.WHITE
+	if proj_sprite_pool.size() < 128:
+		proj_sprite_pool.append(spr)
+	else:
+		spr.queue_free()
+
+
+func _release_floater(l: Variant) -> void:
+	if not is_instance_valid(l):
+		return
+	var lab := l as Label
+	lab.visible = false
+	if floater_pool.size() < 64:
+		floater_pool.append(lab)
+	else:
+		lab.queue_free()
+
+
+func _floater(text: String, pos: Vector2, color := Color("#D8D2C4")) -> void:
+	if not bool(settings.get("damage_numbers", true)) and text.is_valid_int():
+		return
+	if not bool(settings.get("particles", true)) and text in ["!", "صعقة!"]:
+		return
+	var l: Label
+	if not floater_pool.is_empty():
+		l = floater_pool.pop_back()
+		perf_pool_reused += 1
+		l.text = text
+		l.position = pos + Vector2(-200, -20)
+		l.size = Vector2(400, 40)
+		l.add_theme_font_size_override("font_size", 19)
+		l.add_theme_color_override("font_color", color)
+		l.modulate = Color.WHITE
+		l.visible = true
+	else:
+		l = _label(text, pos + Vector2(-200, -20), 19, color)
+		perf_pool_created += 1
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	floaters.append({"label": l, "timer": 0.9})
+
+
+func _canonical_json(v) -> String:
+	# Stable across JSON round-trips: sorted keys, integral floats as ints.
+	if v is Dictionary:
+		var keys: Array = v.keys(); keys.sort()
+		var parts: Array = []
+		for k in keys:
+			parts.append(JSON.stringify(String(k)) + ":" + _canonical_json(v[k]))
+		return "{" + ",".join(parts) + "}"
+	if v is Array:
+		var parts2: Array = []
+		for e in v:
+			parts2.append(_canonical_json(e))
+		return "[" + ",".join(parts2) + "]"
+	if v is float and is_equal_approx(v, roundf(v)) and absf(v) < 9007199254740992.0:
+		return str(int(v))
+	return JSON.stringify(v)
+
+
+func _load_settings() -> void:
+	if FileAccess.file_exists(SETTINGS_PATH):
+		var f := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
+		if f:
+			var parsed = JSON.parse_string(f.get_as_text())
+			if parsed is Dictionary:
+				for k in settings:
+					if parsed.has(k):
+						settings[k] = parsed[k]
+	settings["fps_cap"] = _fps_cap_value()
+
+
+func _apply_depth() -> void:
+	if hero:
+		hero.z_index = _depth_z(progression.player_pos.y)
+		hero.visible = true
+	if not fr_depth_static_done:
+		fr_depth_static_done = true
+		for pr in prop_sprites:
+			(pr["spr"] as Sprite2D).z_index = _depth_z((pr["pos"] as Vector2).y)
+		for n in nodes:
+			(n["poly"] as Sprite2D).z_index = _depth_z((n["pos"] as Vector2).y)
+	if ash_pile_poly:
+		ash_pile_poly.z_index = _depth_z(progression.ash_pile_pos.y) - 1
+
+
+func _apply_minimap_visibility(hud_visible: bool) -> void:
+	var v := hud_visible and minimap_visible
+	if minimap_bg: minimap_bg.visible = v
+	if minimap_label: minimap_label.visible = v
+	if minimap_hero: minimap_hero.visible = v
+	if minimap_hero_ring: minimap_hero_ring.visible = v
+	if minimap_boss: minimap_boss.visible = v
+	if minimap_tower: minimap_tower.visible = v
+	for cell in minimap_cells:
+		(cell as Control).visible = v
+	for dot in mx_minimap_shrines:
+		(dot as Control).visible = v
+
+
+func _polish_tex_budget() -> int:
+	var q := String(settings.get("quality", "high"))
+	return (48 if q == "low" else (72 if q == "medium" else 112)) * 1024 * 1024
+
+
+func _polish_tex_evict(keep: String) -> void:
+	var budget := _polish_tex_budget()
+	var cap := 384 if String(settings.get("quality", "high")) == "low" else 640
+	while (texture_cache_bytes > budget or texture_cache.size() > cap) and texture_cache.size() > 1:
+		var oldest: String = texture_cache.keys()[0]
+		if oldest == keep:
+			break
+		texture_cache.erase(oldest)
+		texture_cache_bytes -= int(texture_cache_sizes.get(oldest, 0))
+		texture_cache_sizes.erase(oldest)
+
+
+# ---------- Premium control layout (Lucas: control layout basic) ----------
+# Ornate circular icon buttons in an arc cluster, ringed joystick, decluttered
+# HUD, boss bar framed + boss-only, service panel hidden at start. Safe margin
+# 28px on the 1600x900 canvas; touch-layout customization still applies on top.
+func _ctl_style(radius: int, bg: Color, border: Color, bw := 3) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(bw)
+	sb.set_corner_radius_all(radius)
+	sb.shadow_color = Color(0, 0, 0, 0.6); sb.shadow_size = 10; sb.shadow_offset = Vector2(0, 4)
+	sb.set_content_margin_all(0)
+	return sb
+
+
+func _ctl_ornate(b: Button, center: Vector2, sz: Vector2, icon_path: String, label_ar: String, accent := Color("#C47F42")) -> Button:
+	b.position = center - sz * 0.5
+	b.size = sz
+	b.text = "" # icon + child Arabic label carry it; text would inflate min size
+	b.tooltip_text = label_ar
+	b.focus_mode = Control.FOCUS_NONE
+	b.clip_text = true
+	b.custom_minimum_size = sz
+	var r := int(minf(sz.x, sz.y) * 0.5)
+	b.add_theme_stylebox_override("normal", _ctl_style(r, Color(0.07, 0.08, 0.11, 0.62), accent, 3))
+	b.add_theme_stylebox_override("hover", _ctl_style(r, Color(0.16, 0.12, 0.08, 0.78), Color("#F2B544"), 3))
+	b.add_theme_stylebox_override("pressed", _ctl_style(r, Color(0.48, 0.24, 0.10, 0.92), Color("#F2B544"), 4))
+	b.add_theme_stylebox_override("disabled", _ctl_style(r, Color(0.07, 0.08, 0.11, 0.38), Color(0.45, 0.36, 0.26, 0.6), 2))
+	b.add_theme_stylebox_override("focus", _ctl_style(r, Color(0.07, 0.08, 0.11, 0.62), accent, 3))
+	# outer gilt ring + inner hairline ring (children, scale with touch layout)
+	for ring_def in [[-7.0, Color(0.95, 0.71, 0.27, 0.55), 2], [6.0, Color(0.85, 0.78, 0.64, 0.35), 1]]:
+		var ring := Panel.new()
+		ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ring.set_anchors_preset(Control.PRESET_FULL_RECT)
+		var off := float(ring_def[0])
+		ring.offset_left = off; ring.offset_top = off; ring.offset_right = -off; ring.offset_bottom = -off
+		ring.add_theme_stylebox_override("panel", _ctl_style(r + int(-off), Color(0, 0, 0, 0), ring_def[1], int(ring_def[2])))
+		b.add_child(ring)
+	if icon_path != "" and ResourceLoader.exists(icon_path):
+		var ic := TextureRect.new()
+		ic.texture = _tex(icon_path)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		var isz := minf(sz.x, sz.y) * 0.46
+		ic.set_anchors_preset(Control.PRESET_CENTER)
+		ic.offset_left = -isz * 0.5; ic.offset_right = isz * 0.5
+		ic.offset_top = -isz * 0.62; ic.offset_bottom = isz * 0.38
+		b.add_child(ic)
+		b.set_meta("ctl_icon", ic)
+	var lb := Label.new()
+	lb.text = label_ar
+	lb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lb.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lb.add_theme_font_size_override("font_size", 17 if sz.x >= 110.0 else 15)
+	lb.add_theme_color_override("font_color", Color("#EDE3C8"))
+	lb.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+	lb.add_theme_constant_override("outline_size", 5)
+	lb.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	lb.offset_top = -30.0; lb.offset_bottom = -6.0
+	b.add_child(lb)
+	b.set_meta("ctl_label", lb)
+	b.position = center - sz * 0.5 # re-assert: old text min-size may have clamped
+	b.size = sz
+	return b
+
+
+func _p07_to_design(viewport_pos: Vector2) -> Vector2:
+	return (viewport_pos - p07_hud_offset) / maxf(p07_hud_scale, 0.001)
+
+
+func _p07_to_viewport(design_pos: Vector2) -> Vector2:
+	return p07_hud_offset + design_pos * p07_hud_scale
+
+
+func _p07_design_safe_rect() -> Rect2:
+	# Safe area expressed in HUD design coordinates, intersected with the
+	# design canvas. Touch-layout editing clamps against this, replacing
+	# the old fixed 8..1592 x 8..892 clamp.
+	var inv := Rect2(_p07_to_design(p07_safe_rect.position), p07_safe_rect.size / maxf(p07_hud_scale, 0.001))
+	var clipped := inv.intersection(Rect2(Vector2.ZERO, P07_DESIGN_SIZE))
+	return clipped if clipped.size.x > 0.0 and clipped.size.y > 0.0 else Rect2(Vector2.ZERO, P07_DESIGN_SIZE)
+
+
+func _p07_clamp_design_pos(pos: Vector2, size: Vector2) -> Vector2:
+	var safe := _p07_design_safe_rect()
+	var min_pos := safe.position + Vector2(8, 8)
+	var max_pos := safe.end - size - Vector2(8, 8)
+	if max_pos.x < min_pos.x:
+		max_pos.x = min_pos.x
+	if max_pos.y < min_pos.y:
+		max_pos.y = min_pos.y
+	return pos.clamp(min_pos, max_pos)
+
+
+func _p07_compute_safe_rect(viewport_rect: Rect2) -> Rect2:
+	# DisplayServer safe area is in physical display pixels. Intersect it
+	# with the actual window (desktop windows need not fill the display),
+	# then convert to logical viewport coordinates.
+	var win_size := DisplayServer.window_get_size()
+	var display_safe := DisplayServer.get_display_safe_area()
+	if win_size.x <= 0 or win_size.y <= 0 or display_safe.size.x <= 0 or display_safe.size.y <= 0:
+		return viewport_rect
+	var win_rect := Rect2(Vector2(DisplayServer.window_get_position()), Vector2(win_size))
+	var safe_px := Rect2(display_safe).intersection(win_rect)
+	if safe_px.size.x <= 0.0 or safe_px.size.y <= 0.0:
+		return viewport_rect
+	safe_px.position -= win_rect.position
+	var ratio := viewport_rect.size / Vector2(win_size)
+	var safe := Rect2(viewport_rect.position + safe_px.position * ratio, safe_px.size * ratio).intersection(viewport_rect)
+	return safe if safe.size.x > 0.0 and safe.size.y > 0.0 else viewport_rect
+
+
+func _p07_apply_safe_layout(force := false) -> void:
+	var viewport_rect := get_viewport().get_visible_rect()
+	var safe_rect := _p07_compute_safe_rect(viewport_rect)
+	# Child counts in the key: late-created full-screen overlays (boss
+	# ceremony bands, service buttons) get expanded on the next frame.
+	var key := "%s|%s|%d|%d" % [viewport_rect, safe_rect,
+		hud_layer.get_child_count() if hud_layer else 0,
+		vrisk_boot_layer.get_child_count() if vrisk_boot_layer else 0]
+	if not force and key == p07_last_key:
+		return
+	p07_last_key = key
+	_p07_apply_layout_for(viewport_rect, safe_rect)
+
+
+func _p07_apply_layout_for(viewport_rect: Rect2, safe_rect: Rect2) -> void:
+	if viewport_rect.size.x <= 0.0 or viewport_rect.size.y <= 0.0:
+		return
+	var safe := safe_rect.intersection(viewport_rect)
+	if safe.size.x <= 0.0 or safe.size.y <= 0.0:
+		safe = viewport_rect
+	p07_viewport_rect = viewport_rect
+	p07_safe_rect = safe
+	p07_hud_scale = minf(safe.size.x / P07_DESIGN_SIZE.x, safe.size.y / P07_DESIGN_SIZE.y)
+	p07_hud_offset = safe.position + (safe.size - P07_DESIGN_SIZE * p07_hud_scale) * 0.5
+	var xf := Transform2D(Vector2(p07_hud_scale, 0), Vector2(0, p07_hud_scale), p07_hud_offset)
+	if hud_layer:
+		hud_layer.transform = xf
+		_p07_expand_fullscreen(hud_layer)
+	if vrisk_boot_layer:
+		vrisk_boot_layer.transform = xf
+		_p07_expand_fullscreen(vrisk_boot_layer)
+
+
+func _p07_expand_fullscreen(layer: CanvasLayer) -> void:
+	# Design-space rect that covers the whole expanded viewport.
+	var design_vp := Rect2(_p07_to_design(p07_viewport_rect.position),
+		p07_viewport_rect.size / maxf(p07_hud_scale, 0.001))
+	for child in layer.get_children():
+		if not (child is Control):
+			continue
+		var c := child as Control
+		if c == intro_player or c == tf_logo:
+			continue # keep correct aspect, centred in safe area
+		if c == map_full:
+			# Container stays in design space (panel/labels centred); only
+			# its dim child counter-expands to cover the viewport.
+			if c.get_child_count() > 0 and c.get_child(0) is Control:
+				var dim := c.get_child(0) as Control
+				dim.set_meta("p07_fullscreen", true)
+				dim.position = design_vp.position - c.position
+				dim.size = design_vp.size
+			continue
+		var is_full := bool(c.get_meta("p07_fullscreen", false)) \
+			or (c.position.length() <= 1.0 and c.size.is_equal_approx(P07_DESIGN_SIZE))
+		if is_full:
+			c.set_meta("p07_fullscreen", true)
+			c.position = design_vp.position
+			c.size = design_vp.size
+		elif c.size.x >= P07_DESIGN_SIZE.x - 10.0 and c.position.x <= 1.0:
+			# Top/bottom edge bands (boss ceremony, low-HP vignette).
+			var at_bottom := c.position.y + c.size.y >= P07_DESIGN_SIZE.y - 10.0
+			c.position.x = design_vp.position.x
+			c.size.x = design_vp.size.x
+			c.position.y = design_vp.end.y - c.size.y if at_bottom else design_vp.position.y
+		elif c.size.y >= P07_DESIGN_SIZE.y - 10.0 and c.position.y <= 1.0:
+			# Left/right edge bands (low-HP vignette).
+			var at_right := c.position.x + c.size.x >= P07_DESIGN_SIZE.x - 10.0
+			c.position.y = design_vp.position.y
+			c.size.y = design_vp.size.y
+			c.position.x = design_vp.end.x - c.size.x if at_right else design_vp.position.x
+		else:
+			# Any other top-level HUD control must lie inside the design
+			# canvas, hence inside the safe area after the layer transform
+			# (e.g. the hidden heart icon whose texture minimum size had
+			# pushed it past the right edge).
+			var max_pos := P07_DESIGN_SIZE - c.size
+			c.position = c.position.clamp(Vector2.ZERO,
+				Vector2(maxf(max_pos.x, 0.0), maxf(max_pos.y, 0.0)))
