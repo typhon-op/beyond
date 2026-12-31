@@ -407,7 +407,8 @@ func _idea_perfect_dodge() -> void:
 	idea_perfect_done = true
 	_slowmo(0.35, 220) # perfect-dodge, K02-safe
 	_gain_meter(10.0)
-	_floater("تفادٍ مثالي!", progression.player_pos + Vector2(0, -64), Color("#6FC7E8"))
+	heat_marks = mini(3, heat_marks + 1) # K05
+	_floater("تفادٍ مثالي! حرارة %d/3" % heat_marks, progression.player_pos + Vector2(0, -64), Color("#6FC7E8"))
 	play_sfx("meter_full") # sound: sharp ring cue over ducked world
 
 

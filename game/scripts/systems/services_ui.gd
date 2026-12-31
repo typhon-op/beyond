@@ -354,27 +354,41 @@ func _vs_open_flame_menu() -> void:
 	] + waystone_acts)
 
 
-func _vs_upgrade_weapon() -> bool:
+func _upgrade_odds(tier: int) -> float: # S01 target tier = tier+1
+	if tier < 3: return 1.0
+	if tier < 6: return 0.70
+	if tier < 9: return 0.40
+	return 0.20
+
+func _vs_upgrade_weapon(force_roll := -1.0) -> bool:
 	var w := progression.equipped_weapon
 	var tier := int(progression.upgrades.get(w, 0))
-	if tier >= 5:
-		_update_hud("السلاح في أعلى ترقية."); return false
-	var costs := [[2,0,20],[3,1,40],[4,2,80],[0,2,150],[0,4,300]] # ore, ember, seals
+	if tier >= 10:
+		_update_hud("السلاح في أعلى ترقية (+10)."); return false
+	var costs := [[2,0,20],[3,1,40],[4,2,80],[0,2,150],[0,4,300],[0,6,450],[2,8,650],[4,10,900],[6,14,1300],[8,20,2000]]
 	var c: Array = costs[tier]
+	var odds := _upgrade_odds(tier)
+	var fails := int(progression.upgrade_fails.get(w, 0))
+	if fails >= 5: odds = 1.0 # pity
 	if progression.count("mat_cold_iron_ore") < int(c[0]) or progression.count("mat_ember_iron") < int(c[1]) or progression.count("seal_fals") < int(c[2]):
-		_update_hud("مواد الترقية ناقصة: خام %d، حديد جمر %d، فلوس ختم %d" % [int(c[0]), int(c[1]), int(c[2])])
+		_update_hud("مواد الترقية ناقصة (فرصة %d%%): خام %d، حديد جمر %d، فلوس ختم %d" % [int(odds*100), int(c[0]), int(c[1]), int(c[2])])
 		return false
-	progression.add_item("mat_cold_iron_ore", -int(c[0]))
-	progression.add_item("mat_ember_iron", -int(c[1]))
-	progression.add_item("seal_fals", -int(c[2]))
+	progression.add_item("mat_cold_iron_ore", -int(c[0])); progression.add_item("mat_ember_iron", -int(c[1])); progression.add_item("seal_fals", -int(c[2]))
+	var roll := force_roll if force_roll >= 0.0 else rng.randf()
+	if roll >= odds: # failure: keep level, pity++
+		progression.upgrade_fails[w] = fails + 1
+		if progression.count("item_enchant_protection") > 0:
+			progression.add_item("item_enchant_protection", -1)
+			progression.add_item("mat_cold_iron_ore", int(c[0])); progression.add_item("mat_ember_iron", int(c[1])); progression.add_item("seal_fals", int(c[2]))
+			_update_hud("فشلت الترقية (%d%%) — حجر الحماية أعاد المواد. محاولات: %d/5" % [int(odds*100), fails+1])
+		else:
+			_update_hud("فشلت الترقية (%d%%) وبقي +%d. محاولات: %d/5" % [int(odds*100), tier, fails+1])
+		play_sfx("ui_click"); autosave(); return false
 	progression.upgrades[w] = tier + 1
-	if _pet_bonus("forge") > 0.0 and rng.randf() < _pet_bonus("forge"):
-		progression.add_item("mat_cold_iron_ore", int(c[0])); progression.add_item("mat_ember_iron", int(c[1]))
-		_popup("ثعلب الجمر: ترقية دون استهلاك المواد!")
+	progression.upgrade_fails[w] = 0
 	play_sfx("craft"); _gain_xp("smithing", 15)
-	_update_hud("رُقّي %s إلى +%d!" % [WEAPONS[w]["name_ar"], tier + 1])
-	autosave()
-	return true
+	_update_hud("رُقّي %s إلى +%d! (فرصة %d%%)" % [WEAPONS[w]["name_ar"], tier + 1, int(odds*100)])
+	autosave(); return true
 
 
 func _vs_smelt() -> bool:

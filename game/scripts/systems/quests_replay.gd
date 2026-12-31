@@ -147,6 +147,14 @@ func try_attack() -> bool:
 
 func _release_heavy() -> void:
 	_fa_release_heavy()
+	if heat_marks > 0: # K05 quench: spend marks, break shields / stun nearby
+		var spent := heat_marks; heat_marks = 0
+		for m in monsters:
+			if m["alive"] and progression.player_pos.distance_to(m["pos"]) <= 220.0:
+				if int(m.get("shield", 0)) > 0: m["shield"] = 0
+				m["stagger"] = maxf(float(m.get("stagger", 0.0)), 0.6 * spent)
+		_floater("إخماد! كُسرت الدروع (%d)" % spent, progression.player_pos + Vector2(0, -80), Color("#F2B544"))
+		play_sfx("meter_full")
 	_cf_family_skill() # P1-5: blunt shockwave / bleed lunge / line thrust / staff nova
 
 

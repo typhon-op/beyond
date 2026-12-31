@@ -118,7 +118,8 @@ var bank_slots: int = 60
 var board: Array = [] # {kind,target,need,have,reward_seals,reward_xp,state}
 var lit_shrines: Array = ["hub"]
 var last_shrine: String = "hub"
-var upgrades: Dictionary = {} # item_id -> tier 0..5
+var upgrades: Dictionary = {} # item_id -> tier 0..10 (S01)
+var upgrade_fails: Dictionary = {} # S01 pity counter per item
 var perks: Dictionary = {} # "skill:level" -> choice id
 var recipes: Array = []
 var hotbar: Array = ["item_potion", "food_ash_fish", "tome_ember", "lantern_brass"]
@@ -519,7 +520,7 @@ func to_dict() -> Dictionary:
 		"player_pos": [player_pos.x, player_pos.y],
 		"bank": bank, "bank_slots": bank_slots, "board": board,
 		"lit_shrines": lit_shrines, "last_shrine": last_shrine,
-		"upgrades": upgrades, "perks": perks, "recipes": recipes,
+		"upgrades": upgrades, "upgrade_fails": upgrade_fails, "perks": perks, "recipes": recipes,
 		"hotbar": hotbar, "boss_echo_ready": boss_echo_ready, "kills": kills, "ra_echo_ready": ra_echo_ready, "rb_echo_ready": rb_echo_ready, "rc_echo_ready": rc_echo_ready,
 		"first_choice_title": first_choice_title, "resealed": resealed,
 		"equipped_tome": equipped_tome, "mx_discovered": mx_discovered,
@@ -618,7 +619,8 @@ func from_dict(d: Dictionary) -> void:
 	upgrades = {}
 	if d.get("upgrades") is Dictionary:
 		for k in d["upgrades"]:
-			upgrades[String(k)] = clampi(int(d["upgrades"][k]), 0, 5)
+			upgrades[String(k)] = clampi(int(d["upgrades"][k]), 0, 10)
+	upgrade_fails = d.get("upgrade_fails", {}) if d.get("upgrade_fails") is Dictionary else {}
 	perks = d.get("perks", {}) if d.get("perks") is Dictionary else {}
 	recipes = d.get("recipes", []) if d.get("recipes") is Array else []
 	hotbar = d.get("hotbar", hotbar) if d.get("hotbar") is Array else hotbar

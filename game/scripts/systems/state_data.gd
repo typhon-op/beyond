@@ -1517,6 +1517,7 @@ var idea_kills_since_pity := 0
 var idea_dodge_buffer := 0.0
 var attack_buffer := 0.0 # K01
 var heavy_buffer := 0.0 # K01
+var heat_marks := 0 # K05 heat/quench 0..3
 
 var idea_perfect_done := false
 

@@ -22,4 +22,5 @@ func _run() -> void:
 	check(Engine.time_scale <= 0.08, "K02 deepest scale wins")
 	main.hero_dead = true; main._idea_tick()
 	check(Engine.time_scale == 1.0, "K02 time restored on death")
+	main.heat_marks=2; main._release_heavy(); check(main.heat_marks==0, "K05 quench spends marks")
 	print("AUDIT_BUFFER failures=", failures); quit(1 if failures else 0)
