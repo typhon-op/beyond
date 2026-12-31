@@ -1515,6 +1515,8 @@ var idea_combo_timer := 0.0
 var idea_kills_since_pity := 0
 
 var idea_dodge_buffer := 0.0
+var attack_buffer := 0.0 # K01
+var heavy_buffer := 0.0 # K01
 
 var idea_perfect_done := false
 

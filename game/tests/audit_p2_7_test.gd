@@ -38,23 +38,24 @@ func _run() -> void:
 		return
 
 	# --- Daily goals: 3, device-date driven, deterministic per date ---
-	main._p27_daily_refresh("2026-12-30")
+	var today: String = main._p27_today()
+	main._p27_daily_refresh(today)
 	check(main.progression.daily_goals.size() == 3, "p2-7 three daily goals")
-	check(main.progression.daily_date == "2026-12-30", "p2-7 daily date stored")
+	check(main.progression.daily_date == today, "p2-7 daily date stored")
 	var ids_a: Array = []
 	for g in main.progression.daily_goals:
 		ids_a.append(String(g["id"]))
 	main.progression.daily_goals = []
 	main.progression.daily_date = ""
-	main._p27_daily_refresh("2026-12-30")
+	main._p27_daily_refresh(today)
 	var ids_b: Array = []
 	for g in main.progression.daily_goals:
 		ids_b.append(String(g["id"]))
 	check(ids_a == ids_b, "p2-7 daily goals deterministic for same date")
-	main._p27_daily_refresh("2026-12-31")
+	main._p27_daily_refresh("2099-01-01")
 	check(main.progression.daily_goals.size() == 3, "p2-7 daily goals reroll next date")
 	# Progress + claim pays out once.
-	main._p27_daily_refresh("2026-12-30")
+	main._p27_daily_refresh(today)
 	var g0: Dictionary = main.progression.daily_goals[0]
 	var dinars_before: int = main.progression.count("seal_fals")
 	main._p27_daily_progress(String(g0["kind"]), String(g0["target"]), int(g0["need"]))

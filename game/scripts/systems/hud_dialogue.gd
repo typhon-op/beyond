@@ -405,8 +405,7 @@ func _idea_perfect_dodge() -> void:
 	if idea_perfect_done:
 		return
 	idea_perfect_done = true
-	Engine.time_scale = 0.35 # controls/gameplay: perfect-dodge window
-	idea_slow_until = Time.get_ticks_msec() + 220
+	_slowmo(0.35, 220) # perfect-dodge, K02-safe
 	_gain_meter(10.0)
 	_floater("تفادٍ مثالي!", progression.player_pos + Vector2(0, -64), Color("#6FC7E8"))
 	play_sfx("meter_full") # sound: sharp ring cue over ducked world

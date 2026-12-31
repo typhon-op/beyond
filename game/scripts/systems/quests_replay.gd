@@ -71,7 +71,11 @@ func _open_journal() -> void:
 
 
 func try_attack() -> bool:
-	if attack_timer > 0.0 or hero_dead or paused or heavy_windup >= 0.0:
+	if hero_dead or paused:
+		attack_buffer = 0.0
+		return false
+	if attack_timer > 0.0 or heavy_windup >= 0.0:
+		attack_buffer = 0.15 # K01 buffer
 		return false
 	if p2_mounted:
 		_update_hud("انزل عن مطيّتك لتقاتل. اضغط زر مطية.")

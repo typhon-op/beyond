@@ -86,7 +86,11 @@ func try_dodge() -> bool:
 
 
 func try_heavy() -> bool:
-	if meter < 100.0 or hero_dead or paused or heavy_windup >= 0.0:
+	if hero_dead or paused:
+		heavy_buffer = 0.0
+		return false
+	if meter < 100.0 or heavy_windup >= 0.0:
+		heavy_buffer = 0.15 # K01 buffer
 		return false
 	heavy_windup = 0.35
 	_fa_start_heavy_windup()
@@ -903,9 +907,21 @@ func _idea_tick() -> void:
 		_idea_setup()
 	var delta := get_process_delta_time()
 	idea_time += delta
+	if paused or hero_dead: # K01/K02 clear on pause/death
+		attack_buffer = 0.0; heavy_buffer = 0.0
+		if idea_slow_until > 0:
+			Engine.time_scale = 1.0; idea_slow_until = 0
 	if idea_slow_until > 0 and Time.get_ticks_msec() >= idea_slow_until:
 		Engine.time_scale = 1.0
 		idea_slow_until = 0
+	if attack_buffer > 0.0:
+		attack_buffer -= delta
+		if attack_timer <= 0.0 and heavy_windup < 0.0 and attack_buffer > 0.0:
+			attack_buffer = 0.0; call("try_attack")
+	if heavy_buffer > 0.0:
+		heavy_buffer -= delta
+		if meter >= 100.0 and heavy_windup < 0.0 and heavy_buffer > 0.0:
+			heavy_buffer = 0.0; try_heavy()
 	if idea_dodge_buffer > 0.0: # controls: buffered dodge fires first legal frame
 		idea_dodge_buffer -= delta
 		if dodge_cooldown <= 0.0 and idea_dodge_buffer > 0.0:
@@ -1001,8 +1017,7 @@ func _fa_release_heavy() -> void:
 	if String(weapon().get("type", "")) == "magic":
 		return # nova has its own cast presentation
 	fa_state = "heavy"; fa_t = 0.0; fa_dur = 0.34; fa_dir = hero_facing
-	Engine.time_scale = 0.10 # slam hit-stop, restored by _idea_tick timer
-	idea_slow_until = Time.get_ticks_msec() + 70
+	_slowmo(0.10, 70) # slam hit-stop K02
 
 
 func _fa_start_hurt() -> void:
@@ -1173,11 +1188,14 @@ func _cf_element_texture(elem: String) -> String:
 	return "res://assets/sprites/btv_vfx_proj_%s_v04.png" % e
 
 
+func _slowmo(scale: float, ms: int) -> void: # K02 overlapping effects: deepest scale, latest end
+	Engine.time_scale = minf(Engine.time_scale, scale) if idea_slow_until > Time.get_ticks_msec() else scale
+	idea_slow_until = maxi(idea_slow_until, Time.get_ticks_msec() + ms)
+
 func _cf_hitstop(crit: bool, killing: bool) -> void:
 	if not crit and not killing:
 		return
-	Engine.time_scale = 0.08
-	idea_slow_until = Time.get_ticks_msec() + (90 if killing else 55)
+	_slowmo(0.08, 90 if killing else 55)
 
 
 func _cf_clear_lock() -> void:

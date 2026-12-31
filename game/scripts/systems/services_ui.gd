@@ -2211,7 +2211,7 @@ func _pol2_fixes(layer: CanvasLayer) -> void:
 	pol2_status_vbox.position = Vector2(1014, 60)
 	pol2_status_vbox.size = Vector2(446, 74)
 	pol2_status_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pol2_status_vbox.add_theme_constant_override("separation", 6)
+	pol2_status_vbox.add_theme_constant_override("separation", 2)
 	layer.add_child(pol2_status_vbox)
 	hud_inv.reparent(pol2_status_vbox)
 	hud_inv.custom_minimum_size = Vector2(446, 42)
@@ -2406,30 +2406,30 @@ func _mo_fixes(layer: CanvasLayer) -> void:
 				((touch_buttons[id] as Button).get_meta("ctl_label") as Label).add_theme_color_override("font_color", Color("#FFF8E6"))
 	# --- slim status/equipment card top-right, clear hierarchy ---
 	if ctl_hud_backing:
-		ctl_hud_backing.position = Vector2(1046, 12); ctl_hud_backing.size = Vector2(542, 168)
-		ctl_hud_backing.add_theme_stylebox_override("panel", _ctl_style(14, Color(0.05, 0.06, 0.09, 0.72), Color(0.77, 0.50, 0.26, 0.55), 1))
+		ctl_hud_backing.position = Vector2(1046, 12); ctl_hud_backing.size = Vector2(542, 134)
+		ctl_hud_backing.add_theme_stylebox_override("panel", _ctl_style(14, Color(0.05, 0.06, 0.09, 0.75), Color(0.77, 0.50, 0.26, 0.55), 1))
 	if ctl_hero_portrait:
 		ctl_hero_portrait.position = Vector2(1516, 20); ctl_hero_portrait.size = Vector2(60, 60)
 	if ctl_hp_bg:
 		ctl_hp_bg.position = Vector2(1130, 24); ctl_hp_bg.size = Vector2(374, 24)
 	hud_hp_bar.position = Vector2(1132, 26); hud_hp_bar.size = Vector2(370, 20)
-	hud_hp_text.position = Vector2(1130, 22); hud_hp_text.size = Vector2(374, 28)
+	hud_hp_text.position = Vector2(1130, 22); hud_hp_text.size = Vector2(374, 24)
 	hud_hp_text.add_theme_font_size_override("font_size", 19)
 	if ctl_meter_bg:
 		ctl_meter_bg.position = Vector2(1130, 52); ctl_meter_bg.size = Vector2(374, 13)
 	hud_meter_bar.position = Vector2(1132, 54); hud_meter_bar.size.y = 9
-	hud_meter_text.position = Vector2(1130, 50); hud_meter_text.size = Vector2(374, 15)
+	hud_meter_text.position = Vector2(1130, 56); hud_meter_text.size = Vector2(374, 15)
 	hud_meter_text.add_theme_font_size_override("font_size", 10)
 	if hud_weapon_icon:
 		hud_weapon_icon.position = Vector2(1060, 76); hud_weapon_icon.size = Vector2(40, 40)
 	if pol2_status_vbox:
-		pol2_status_vbox.position = Vector2(1130, 70); pol2_status_vbox.size = Vector2(374, 56)
-		pol2_status_vbox.add_theme_constant_override("separation", 6)
+		pol2_status_vbox.position = Vector2(1130, 72); pol2_status_vbox.size = Vector2(374, 56)
+		pol2_status_vbox.add_theme_constant_override("separation", 2)
 	if hud_inv:
-		hud_inv.custom_minimum_size = Vector2(374, 30)
+		hud_inv.custom_minimum_size = Vector2(374, 24)
 		hud_inv.add_theme_font_size_override("font_size", 16)
 	if pol2_resource_row:
-		pol2_resource_row.custom_minimum_size = Vector2(374, 20)
+		pol2_resource_row.custom_minimum_size = Vector2(374, 16)
 	# --- quick bar: uniform slots, clear of joystick/combat/subtitle ---
 	for i in range(hotbar_buttons.size()):
 		var hb := hotbar_buttons[i] as Button
@@ -2553,15 +2553,15 @@ func _mo_tick() -> void:
 					if pg.color.r < 0.05 and pg.color.g < 0.05 and pg.color.b < 0.05 and pg.color.a > 0.28:
 						pg.color.a = 0.26 # contact shadow: attached, not detached oval
 		if ctl_hud_backing: # _vr_tick resets card; master geometry wins
-			ctl_hud_backing.position = Vector2(1046, 12); ctl_hud_backing.size = Vector2(542, 168)
+			ctl_hud_backing.position = Vector2(1046, 12); ctl_hud_backing.size = Vector2(542, 134)
 		if ctl_hero_portrait:
 			ctl_hero_portrait.position = Vector2(1516, 20); ctl_hero_portrait.size = Vector2(60, 60)
 		if pol2_status_vbox:
-			pol2_status_vbox.position = Vector2(1130, 70); pol2_status_vbox.size = Vector2(374, 56)
+			pol2_status_vbox.position = Vector2(1130, 72); pol2_status_vbox.size = Vector2(374, 56)
 		if hud_inv:
-			hud_inv.custom_minimum_size = Vector2(374, 30)
+			hud_inv.custom_minimum_size = Vector2(374, 24)
 		if hud_meter_text:
-			hud_meter_text.position = Vector2(1130, 50); hud_meter_text.size = Vector2(374, 15)
+			hud_meter_text.position = Vector2(1130, 56); hud_meter_text.size = Vector2(374, 15)
 		if hud_weapon_icon:
 			hud_weapon_icon.position = Vector2(1060, 76); hud_weapon_icon.size = Vector2(40, 40)
 		if fr_hero_shadow:
@@ -2569,7 +2569,7 @@ func _mo_tick() -> void:
 			fr_hero_shadow.scale = Vector2(1.1, 1.1)
 	# seal pips + bonus label into compact HUD geometry (once labels exist)
 	if idea_pips:
-		idea_pips.position = Vector2(1106, 106); idea_pips.size = Vector2(120, 24)
+		idea_pips.position = Vector2(1060, 118); idea_pips.size = Vector2(64, 24)
 		idea_pips.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		idea_pips.add_theme_font_size_override("font_size", 17)
 	if idea_bonus_label:
