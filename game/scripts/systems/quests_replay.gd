@@ -156,6 +156,11 @@ func _release_heavy() -> void:
 			if m["alive"] and progression.player_pos.distance_to(m["pos"]) <= 220.0:
 				if int(m.get("shield", 0)) > 0: m["shield"] = 0
 				m["stagger"] = maxf(float(m.get("stagger", 0.0)), 0.6 * spent)
+		# V04 quench finish vs Bridge Keeper: breaks shield, long stagger
+		if boss_active and boss.get("alive", false) and progression.player_pos.distance_to(boss["pos"]) <= 220.0:
+			boss["shield"] = 0
+			boss["stagger"] = maxf(float(boss.get("stagger", 0.0)), 1.2 + 0.6 * spent)
+			boss["state"] = "stagger"
 		_floater("إخماد! كُسرت الدروع (%d)" % spent, progression.player_pos + Vector2(0, -80), Color("#F2B544"))
 		play_sfx("meter_full")
 	_cf_family_skill() # P1-5: blunt shockwave / bleed lunge / line thrust / staff nova

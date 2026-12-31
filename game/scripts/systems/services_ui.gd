@@ -974,7 +974,15 @@ func _vs_boss_update(delta: float) -> void:
 						play_sfx("heavy_strike")
 						if progression.player_pos.distance_to(boss.get("slam_pos", boss["pos"])) <= 56.0:
 							damage_hero(16 if phase == 1 else 20, 99) # P0-4: gentler phase-1 slam
-						boss["state"] = "recover"; boss["timer"] = 0.8
+						if phase >= 2 and not boss.get("slam_delayed", false):
+							# V04 delayed attack: held second slam tracks late, 1.1s wind-up
+							boss["slam_delayed"] = true
+							boss["state"] = "tele_slam"; boss["timer"] = 1.1; boss["tele_dur"] = 1.1
+							boss["slam_pos"] = progression.player_pos
+							_floater("ضربة مؤجّلة!", boss["pos"], Color("#F2B544"))
+						else:
+							boss["slam_delayed"] = false
+							boss["state"] = "recover"; boss["timer"] = 1.6 # V04 opening after big attack
 					"tele_toll":
 						for ang in [-0.35, 0.0, 0.35]:
 							var dir: Vector2 = (progression.player_pos - boss["pos"]).normalized().rotated(ang)
@@ -993,9 +1001,9 @@ func _vs_boss_update(delta: float) -> void:
 				boss["pos"].x = clampf(boss["pos"].x, BOSS_DECK.position.x + 34, BOSS_DECK.position.x + BOSS_DECK.size.x - 34)
 				boss["stagger"] = 2.0
 				_floater("اصطدم بالحاجز! اضربه!", boss["pos"], Color("#6FC7E8"))
-				boss["state"] = "recover"; boss["timer"] = 0.8
+				boss["state"] = "recover"; boss["timer"] = 1.6 # V04 opening
 			elif float(boss["timer"]) <= 0.0:
-				boss["state"] = "recover"; boss["timer"] = 0.8
+				boss["state"] = "recover"; boss["timer"] = 1.6 # V04 opening after charge
 		"rain":
 			if float(boss["timer"]) <= 0.0 and int(boss.get("rain_left", 0)) > 0:
 				boss["rain_left"] = int(boss["rain_left"]) - 1
@@ -1005,7 +1013,7 @@ func _vs_boss_update(delta: float) -> void:
 					"poly": _proj_sprite("res://assets/sprites/btv_fx_ember_projectile_v01.png", target, 1.0, 3950),
 					"dmg": 12, "acc": 99, "life": 0.75}) # P0-4
 			if int(boss.get("rain_left", 0)) <= 0:
-				boss["state"] = "recover"; boss["timer"] = 0.8
+				boss["state"] = "recover"; boss["timer"] = 1.6 # V04 opening after rain
 		"recover", "stagger":
 			if float(boss["timer"]) <= 0.0:
 				boss["state"] = "chase"
