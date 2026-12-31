@@ -540,7 +540,7 @@ func _ra_craft_forest() -> bool:
 		_update_hud("طوّرتَ الفانوس! نور أوسع في العتمة."); play_sfx("craft"); autosave(); return true
 	if progression.count("wpn_darkwood_bow") == 0 and progression.count("mat_darkwood") >= 4 and progression.count("mat_shadow_silk") >= 2:
 		progression.add_item("mat_darkwood", -4); progression.add_item("mat_shadow_silk", -2)
-		progression.add_item("wpn_darkwood_bow", 1); progression.equipped_weapon = "wpn_darkwood_bow"
+		progression.add_item("wpn_darkwood_bow", 1); progression.add_item("ammo_arrow", 20); progression.equipped_weapon = "wpn_darkwood_bow"
 		_gain_xp("carving", 80); _update_hud("صنعتَ قوس خشب الظلّ!"); play_sfx("craft"); autosave(); return true
 	if progression.count("armor_shadow_cloak") == 0 and progression.count("mat_shadow_silk") >= 5:
 		progression.add_item("mat_shadow_silk", -5); progression.add_item("armor_shadow_cloak", 1)
@@ -1170,6 +1170,33 @@ func _st_cycle_tome() -> String:
 	play_sfx("ui_click")
 	_update_hud("الكتاب المحمّل: %s ×%d%s" % [ITEM_AR[progression.equipped_tome], progression.count(progression.equipped_tome), " — مطابق +٢٠٪" if _st_match_mult() > 1.0 else ""])
 	return "cycle_" + progression.equipped_tome
+
+
+func _bow_try_shoot() -> bool: # K07 real bow: arrow ammo, locked-target aim
+	var w := weapon()
+	if progression.count("ammo_arrow") <= 0:
+		_update_hud("لا سهام. اشترِ سهام الظلّ من شُعَاع.")
+		play_sfx("tome_empty")
+		attack_timer = 0.45
+		return false
+	var range_px := float(w.get("range", 340.0))
+	if not _cf_lock_alive() or progression.player_pos.distance_to(_cf_lock_pos()) > range_px + 60.0:
+		_cf_acquire_lock(range_px, 30.0, 80.0)
+	var dir := hero_facing
+	if _cf_lock_alive():
+		dir = (_cf_lock_pos() - progression.player_pos).normalized()
+		hero_facing = dir
+	progression.add_item("ammo_arrow", -1)
+	var spr := _proj_sprite(_cf_element_texture("poison"), progression.player_pos + dir * 30.0 - Vector2(16, 16), 1.2, 3950)
+	projectiles.append({"pos": progression.player_pos + dir * 30.0, "vel": dir * 640.0, "poly": spr,
+		"dmg": 0, "acc": 0, "life": range_px / 640.0, "friendly": true, "bow": true, "element": "poison",
+		"raw": float(hero_damage()), "buildup": float(w.get("buildup", 25)), "tome_id": "", "checked": {}})
+	attack_timer = 0.55 / (1.0 + float(progression.stat_value("agility")) * 0.0025)
+	attack_flash = 0.25
+	play_sfx("swing", true)
+	_fa_start_attack()
+	_update_hud("سهام: %d" % progression.count("ammo_arrow"))
+	return true
 
 
 func _st_try_cast() -> bool:

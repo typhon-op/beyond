@@ -468,6 +468,8 @@ func _vs_buy(item: String, price: int) -> bool:
 			progression.add_item("wpn_staff_ash", 1)
 		progression.add_item("tome_ember", 10)
 		progression.equipped_tome = "tome_ember"
+	elif item == "ammo_arrow":
+		progression.add_item(item, 10)
 	else:
 		progression.add_item(item, 1)
 	play_sfx("merchant_coin")
@@ -1239,7 +1241,9 @@ func _st_physics(delta: float) -> void:
 					continue
 				if p["pos"].distance_to(m["pos"]) <= 30.0:
 					p["checked"][m] = true
-					if _st_hit_monster(m, float(p["raw"]), String(p["element"]), float(p["buildup"]), String(p["tome_id"])):
+					if bool(p.get("bow", false)):
+						if _strike_monster(m, 1.0, false): consumed = true
+					elif _st_hit_monster(m, float(p["raw"]), String(p["element"]), float(p["buildup"]), String(p["tome_id"])):
 						consumed = true
 					break
 		if not consumed:

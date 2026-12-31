@@ -47,7 +47,7 @@ const WEAPONS := {
 	"wpn_cold_hammer": {"name_ar": "مطرقة الحديد البارد", "type": "blunt", "dmg": 8, "acc": 0, "reach": 44.0, "buildup": 25},
 	"wpn_cold_sword": {"name_ar": "سيف الحديد البارد", "type": "slashing", "dmg": 11, "acc": 2, "reach": 44.0, "buildup": 20},
 	"wpn_ash_spear": {"name_ar": "رمح خشب الرماد", "type": "piercing", "dmg": 9, "acc": 4, "reach": 56.0, "buildup": 15},
-	"wpn_darkwood_bow": {"name_ar": "قوس خشب الظلّ", "type": "piercing", "dmg": 17, "acc": 6, "reach": 72.0, "buildup": 25},
+	"wpn_darkwood_bow": {"name_ar": "قوس خشب الظلّ", "type": "piercing", "dmg": 17, "acc": 6, "reach": 340.0, "buildup": 25, "ranged": true, "range": 340.0, "ammo": "ammo_arrow"},
 	"wpn_diver_spear": {"name_ar": "رمح الغوّاص", "type": "piercing", "dmg": 23, "acc": 7, "reach": 64.0, "buildup": 30},
 	"wpn_crossing_hammer": {"name_ar": "مطرقة العبور", "type": "blunt", "dmg": 15, "acc": 3, "reach": 48.0, "buildup": 35},
 	"wpn_shadow_dagger": {"name_ar": "خنجر الظلّ", "type": "piercing", "dmg": 26, "acc": 9, "reach": 46.0, "buildup": 35},
@@ -143,7 +143,7 @@ const NODE_TYPES := {
 
 const SKILL_AR := {"melee": "قتال", "magic": "سحر", "mining": "تعدين", "woodcutting": "قطع خشب", "fishing": "صيد", "smithing": "حدادة", "carving": "نحت", "cooking": "طبخ", "spellbinding": "نسج تعاويذ"}
 
-const ITEM_AR := {"mat_cold_iron_ore": "خام الحديد البارد", "mat_ash_wood": "خشب الرماد",
+const ITEM_AR := {"ammo_arrow": "سهام الظلّ", "mat_cold_iron_ore": "خام الحديد البارد", "mat_ash_wood": "خشب الرماد",
 	"mat_warm_ash": "رماد دافئ", "mat_smoke_thread": "خيط دخان", "mat_ember_heart": "قلب جمرة",
 	"seal_fals": "فلس الختم", "seal_dirham": "درهم الختم", "ember_ring": "حلقة الجمر", "mat_incense": "بخور اللبان", "food_incense_cake": "كعكة البخور", "covenant_tablet": "لوح العهد", "mat_ember_iron": "حديد الجمر",
 	"mat_cold_iron_bar": "سبيكة حديد بارد", "chain_cold": "سلسلة باردة",
@@ -533,7 +533,7 @@ const SHOP := [
 	["tool_iron_pot", "قدر حديدي", 200], ["tool_void_pot", "قدر الفراغ", 800],
 	["tool_void_rod", "صنّارة الفراغ", 900],
 	["wpn_staff_ash", "عصا الرماد", 120], ["tome_ash", "كتاب الرماد", 6],
-	["bundle_mage", "حزمة الساحر: عصا + ١٠ كتب جمر", 180]]
+	["ammo_arrow", "سهام الظلّ ×١٠", 30], ["bundle_mage", "حزمة الساحر: عصا + ١٠ كتب جمر", 180]]
 
 const SELL_PRICES := {"mat_cold_iron_ore": 6, "mat_ash_wood": 4, "mat_warm_ash": 8,
 	"mat_smoke_thread": 15, "mat_ember_iron": 60, "fish_ash": 8, "fish_smoke": 18,

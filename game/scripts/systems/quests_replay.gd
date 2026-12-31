@@ -83,6 +83,8 @@ func try_attack() -> bool:
 	var w := weapon()
 	if String(w.get("type", "")) == "magic":
 		return _st_try_cast()
+	if bool(w.get("ranged", false)):
+		return _bow_try_shoot()
 	# P1-5: soft lock (tap lock kept, else nearest in cone) + real combo.
 	var cf_to_lock: Vector2 = _cf_lock_pos() - progression.player_pos
 	var cf_lock_in_cone := _cf_lock_alive() and (cf_to_lock.length() <= 6.0 or rad_to_deg(absf(hero_facing.angle_to(cf_to_lock.normalized()))) <= 75.0)
