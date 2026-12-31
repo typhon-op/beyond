@@ -1256,7 +1256,7 @@ func _run() -> void:
 	check(ui_pad == 6.0, "P1-4 drawer grid consistent padding")
 	check(main.ui_clock_pill != null and main.fr_clock_label.position.y + 30.0 <= main.minimap_bg.position.y, "ui clock pill above minimap no overlap")
 	var ui_card_sb := main.ctl_hud_backing.get_theme_stylebox("panel") as StyleBoxFlat
-	check(main.ctl_hud_backing.size.y <= 134.0 and absf(ui_card_sb.bg_color.a - 0.72) < 0.01, "mo slim status card opacity 0.72")
+	check(main.ctl_hud_backing.size.y <= 134.0 and absf(ui_card_sb.bg_color.a - 0.75) < 0.01, "mo slim status card opacity 0.75")
 	var ui_scrim_sb := main.ui_subtitle_scrim.get_theme_stylebox("panel") as StyleBoxFlat
 	check(absf(ui_scrim_sb.bg_color.a - 0.70) < 0.01 and main.ui_subtitle_scrim.position.y + 48.0 <= (main.hotbar_buttons[0] as Button).position.y, "ui subtitle scrim above hotbar")
 	check(main.y_sort_enabled and main.ui_ground_layer != null and main.ui_ground_layer.z_index == -1 and main.ui_ground_layer.get_child_count() > 0, "ui y-sort + ground layer z-1")
