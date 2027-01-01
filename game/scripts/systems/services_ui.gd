@@ -239,9 +239,112 @@ func _v02_build_world() -> void:
 		_vs_prop("btv_prop_archive_pillar_v01", lore["pos"], 1.2)
 	_vs_prop("btv_prop_bridge_gate_v01", V02_SHORTCUT_WEST, 2.0)
 	_vs_prop("btv_prop_bridge_gate_v01", V02_SHORTCUT_EAST, 2.0)
+	_v03_build_world() # V03 valley life
+
+# ---- V03 valley life: 3 named people, daily places, post-boss lines ----
+# Work in the grey dawn/dusk, gather at the ember brazier in ember dusk,
+# home in deep dusk. Lines change once حارس الجسر falls; never a gate.
+const V03_PEOPLE := [
+	{"id": "wahaj", "name_ar": "وَهَج", "role_ar": "صبيّ الجنّ المتدرّب",
+		"sprite": "btv_npc_town_lantern_town_3_idle_v04", "tint": Color(1.15, 0.85, 0.65),
+		"work": Vector2(1420, 270), "social": Vector2(1450, 560), "home": Vector2(1250, 800),
+		"work_ar": "عند المرساة العالية", "social_ar": "عند موقد الجمر", "home_ar": "في مخيّمه جنوب الوادي",
+		"before": ["«أنت تمسك الحديد البارد ولا يحترق جلدك! علّمني كيف تفعل ذلك، يا {hero}.»",
+			"«حارس الجسر يقرع سلاسله كلّ غسق. أَعُدُّ القرعات من هنا.»"],
+		"after": ["«سكتت السلاسل! صار الجسر طريقًا لا فمًا. هل تعلّمني الحدادة الآن؟»",
+			"«جمعتُ حلقةً من سلسلة الحارس. باردةٌ... ما زالت باردةً. عجيب.»"]},
+	{"id": "suhayla", "name_ar": "سُهَيْلَة", "role_ar": "جامعة بخور اللبان",
+		"sprite": "btv_npc_town_reed_port_2_idle_v04", "tint": Color(0.95, 1.05, 0.85),
+		"work": Vector2(1150, 640), "social": Vector2(1550, 545), "home": Vector2(1020, 800),
+		"work_ar": "بين أشجار الرماد", "social_ar": "عند موقد الجمر", "home_ar": "في مخيّمها جنوب الوادي",
+		"before": ["«أجمع اللبان من لحاء الرماد. بخوره يهدّئ المجالس، لا حارس الجسر.»",
+			"«إن عبرتَ الجسر، فلا تحمل معك غضبك. الرسم يأخذ الأثقل أولًا.»"],
+		"after": ["«عبرتَ وعاد الوادي يتنفّس. مجلس الليلة باسمك.»",
+			"«صار اللبان أطيبَ رائحةً منذ سكت الرنين. أو صرتُ أنا أخفّ.»"]},
+	{"id": "atiq", "name_ar": "عَتِيق", "role_ar": "حارسُ الرسمِ القديمُ",
+		"sprite": "btv_npc_town_salt_market_0_idle_v04", "tint": Color(0.85, 0.85, 1.0),
+		"work": Vector2(1870, 470), "social": Vector2(1650, 560), "home": Vector2(1150, 215),
+		"work_ar": "عند مدخل الجسر", "social_ar": "عند موقد الجمر", "home_ar": "في مخيّمه شمال الوادي",
+		"before": ["«كنتُ أدوّن رسم العبور قبل أن يأخذ الحارس مكاني. انظر إلى مراسيه الأربع، لا إلى وجهه.»",
+			"«كلّ من عبر قبلك ترك شيئًا. بعضهم ترك اسمه.»"],
+		"after": ["«انتهى الرسم، يا {hero}. دوّنتُ اسمك في آخر صفحة، ثم أغلقتُ الدفتر.»",
+			"«أجلس عند الجسر الآن لأستمتع بالصمت. جرّبه، إنه أثمن ما عبر.»"]},
+]
+var v03_sprites: Dictionary = {} # id -> {spr, label}
+
+func _v03_phase() -> String:
+	var h = progression.day_time
+	if h >= 19.0 or h < 5.5: return "home"
+	if h >= 17.0: return "social"
+	return "work"
+
+func _v03_person(id: String) -> Dictionary:
+	for p in V03_PEOPLE:
+		if String(p["id"]) == id: return p
+	return {}
+
+func _v03_pos(id: String) -> Vector2:
+	var p := _v03_person(id)
+	return p[_v03_phase()] if not p.is_empty() else Vector2.ZERO
+
+func _v03_bridge_down() -> bool:
+	return "boss_bridge_keeper" in progression.defeated_bosses
+
+func _v03_line(id: String) -> String:
+	var p := _v03_person(id)
+	if p.is_empty(): return ""
+	var lines: Array = p["after" if _v03_bridge_down() else "before"]
+	var visits = int(progression.lw_npc_memory.get("v03:" + id, 0))
+	return String(lines[visits % lines.size()])
+
+func _v03_build_world() -> void:
+	_vs_prop("btv_prop_brazier_v05", Vector2(1550, 600), 1.6) # ember-dusk gathering fire
+	for p in V03_PEOPLE:
+		var pos: Vector2 = p[_v03_phase()]
+		var spr = _vs_prop(String(p["sprite"]), pos)
+		spr.modulate = p["tint"]
+		var lab = _label(String(p["name_ar"]), pos + Vector2(-200, -145), 17, Color("#E8D9B0"))
+		v03_sprites[String(p["id"])] = {"spr": spr, "label": lab}
+
+func _v03_update_schedules() -> void:
+	for id in v03_sprites:
+		var np := _v03_pos(String(id))
+		(v03_sprites[id]["spr"] as Sprite2D).position = np - Vector2(32, 96)
+		(v03_sprites[id]["label"] as Label).position = np + Vector2(-200, -145)
+
+func _fr_update_schedules() -> void:
+	super()
+	_v03_update_schedules()
+
+func _v03_nearest(pos: Vector2) -> String:
+	var best := ""
+	var best_d := 80.0
+	for p in V03_PEOPLE:
+		var d := pos.distance_to(_v03_pos(String(p["id"])))
+		if d <= best_d:
+			best_d = d
+			best = String(p["id"])
+	return best
+
+func _v03_open(id: String) -> String:
+	var p := _v03_person(id)
+	_qst_event("talk", "v03:" + id, 1)
+	var line := _v03_line(id).replace("{hero}", progression.hero_name)
+	progression.lw_npc_memory["v03:" + id] = int(progression.lw_npc_memory.get("v03:" + id, 0)) + 1
+	var place := String(p[_v03_phase() + "_ar"])
+	_vs_open_service("%s — %s" % [p["name_ar"], p["role_ar"]],
+		"%s: %s\n(%s · %s)" % [p["name_ar"], line, place, _fr_phase_ar()],
+		[["اسأل عن الجسر", func() -> void:
+			_vs_say("%s: %s" % [p["name_ar"], "«الجسر مفتوح، والطريق لك.»" if _v03_bridge_down() else "«اكسر المراسي الباردة الأربع، يسقط درع الحارس.»"])
+			_vs_close_service()]])
+	autosave()
+	return "v03:" + id
 
 func _v02_prompt() -> String:
 	var pos := progression.player_pos
+	var v03 := _v03_nearest(pos)
+	if v03 != "":
+		return "تفاعل: تحدّث مع %s" % String(_v03_person(v03)["name_ar"])
 	for lore in V02_LORE:
 		if pos.distance_to(lore["pos"]) <= 80.0: return "تفاعل: اقرأ النقش"
 	if pos.distance_to(V02_CAVE) <= 90.0:
@@ -254,6 +357,9 @@ func _v02_prompt() -> String:
 
 func _v02_interact() -> String:
 	var pos := progression.player_pos
+	var v03 := _v03_nearest(pos)
+	if v03 != "":
+		return _v03_open(v03)
 	for lore in V02_LORE:
 		if pos.distance_to(lore["pos"]) <= 80.0:
 			narrative.lore_flags[String(lore["id"])] = true
@@ -895,6 +1001,7 @@ func _vs_boss_summon(phase: int) -> void:
 
 
 func _vs_boss_die() -> void:
+	narrative.record_boss_kill("boss_bridge_keeper", hero_class()) # N01
 	_qst_event("kill", "boss:bridge", 1) # P2-6 boss quest
 	_p24_on_boss_defeated("boss_bridge_keeper") # P2-4 boss echo task
 	boss["alive"] = false; boss_active = false
@@ -2207,6 +2314,17 @@ func _map_build_full(layer: CanvasLayer) -> void:
 	detail.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	map_full.add_child(detail)
+	# W03 fog overlay: dark ash over unrevealed cells (above detail, below markers)
+	map_fog_cells.clear()
+	for cy in range(24):
+		for cx in range(36):
+			var fog := ColorRect.new()
+			fog.position = MAP_FULL_INNER.position + Vector2(float(cx) * MAP_FULL_INNER.size.x / 36.0, float(cy) * MAP_FULL_INNER.size.y / 24.0)
+			fog.size = Vector2(MAP_FULL_INNER.size.x / 36.0 + 1.0, MAP_FULL_INNER.size.y / 24.0 + 1.0)
+			fog.color = Color("#141210")
+			fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			map_full.add_child(fog)
+			map_fog_cells.append(fog)
 	var frame := Panel.new()
 	frame.position = MAP_FULL_INNER.position - Vector2(4, 4)
 	frame.size = MAP_FULL_INNER.size + Vector2(8, 8)
@@ -2224,6 +2342,7 @@ func _map_build_full(layer: CanvasLayer) -> void:
 		dot.color = Color("#F2B544") if (id == "hub" or id in progression.lit_shrines) else Color(0.85, 0.80, 0.68, 0.55)
 		dot.position = MAP_FULL_INNER.position + _map_world_frac(_mx_all_shrines()[id]["pos"]) * MAP_FULL_INNER.size
 		map_full.add_child(dot)
+		map_poi_nodes.append({"node": dot, "pos": _mx_all_shrines()[id]["pos"], "kind": "shrine", "id": id})
 	for lm in _map_landmarks():
 		var node := Polygon2D.new()
 		var r := 7.0
@@ -2231,6 +2350,7 @@ func _map_build_full(layer: CanvasLayer) -> void:
 		node.color = lm[1]
 		node.position = MAP_FULL_INNER.position + _map_world_frac(lm[0]) * MAP_FULL_INNER.size
 		map_full.add_child(node)
+		map_poi_nodes.append({"node": node, "pos": lm[0], "kind": "landmark", "id": lm[2]})
 	for tid in FR_TOWNS:
 		var lab := Label.new()
 		lab.text = String(FR_TOWNS[tid]["name_ar"])
@@ -2242,7 +2362,9 @@ func _map_build_full(layer: CanvasLayer) -> void:
 		lab.add_theme_color_override("font_color", Color("#F2D8A0"))
 		lab.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
 		lab.add_theme_constant_override("outline_size", 5)
+		lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		map_full.add_child(lab)
+		map_poi_nodes.append({"node": lab, "pos": FR_TOWNS[tid]["pos"], "kind": "town", "id": tid})
 	map_full_quest = Polygon2D.new()
 	map_full_quest.polygon = PackedVector2Array([Vector2(0, -11), Vector2(11, 0), Vector2(0, 11), Vector2(-11, 0)])
 	map_full_quest.color = Color("#FF5DA2")
@@ -2255,7 +2377,7 @@ func _map_build_full(layer: CanvasLayer) -> void:
 	var legend := [["#FFD94D", "أنت (اتجاه النظر)"], ["#FF8C42", "الحدّاد / السندان"],
 		["#2EC4B6", "أكشاك التجار"], ["#FFFFFF", "شخصيات البلدة"], ["#FF5DA2", "هدف / مهمة"],
 		["#F2B544", "مقام"], ["#C39BD3", "المصرف"], ["#E86A2C", "وكر مكتشف"], ["#5E8FB0", "ماء / مستنقع"],
-		["#EAD19A", "طريق"]]
+		["#EAD19A", "طريق"], ["#F2B544", "سرّ وُجد ✦"], ["#FF5DA2", "علاماتك"]]
 	var ly := 150.0
 	for row in legend:
 		var sw := ColorRect.new()
@@ -2277,19 +2399,158 @@ func _map_build_full(layer: CanvasLayer) -> void:
 	close_btn.pressed.connect(func() -> void: _map_close_full())
 	map_full.add_child(close_btn)
 	var hint := Label.new()
-	hint.text = "اضغط الخريطة المصغّرة لفتح خريطة العالم"
+	hint.text = "اضغط الخريطة لوضع علامة (٥ كحدّ أقصى) — اضغط العلامة لحذفها"
 	hint.position = Vector2(110, 806); hint.size = Vector2(1120, 30)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	hint.add_theme_font_size_override("font_size", 18)
 	hint.add_theme_color_override("font_color", Color("#B9C4CC"))
 	map_full.add_child(hint)
+	# W03 tap-to-pin over map inner only (legend/close outside inner, stay tappable)
+	var tap := Button.new()
+	tap.position = MAP_FULL_INNER.position; tap.size = MAP_FULL_INNER.size
+	tap.focus_mode = Control.FOCUS_NONE
+	for st in ["normal", "hover", "pressed", "focus"]:
+		tap.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	tap.gui_input.connect(_w03_map_gui_input)
+	map_full.add_child(tap)
 
 
 func _map_close_full() -> void:
 	map_full_open = false
 	if map_full:
 		map_full.visible = false
+
+
+# ================= W03 map fog / secrets / pins =================
+func _w03_cell_idx(pos: Vector2) -> int:
+	var f := _map_world_frac(pos)
+	var cx := clampi(int(f.x * 36.0), 0, 35)
+	var cy := clampi(int(f.y * 24.0), 0, 23)
+	return cy * 36 + cx
+
+func _w03_cell_center(idx: int) -> Vector2:
+	var cx := idx % 36
+	var cy := idx / 36
+	return WORLD.position + Vector2((float(cx) + 0.5) / 36.0 * WORLD.size.x, (float(cy) + 0.5) / 24.0 * WORLD.size.y)
+
+func _w03_revealed_at(pos: Vector2) -> bool:
+	return _w03_cell_idx(pos) in progression.map_revealed
+
+func _w03_reveal_around(pos: Vector2, radius := 700.0) -> int:
+	var added := 0
+	var c := _w03_cell_idx(pos)
+	for cy in range(maxi(0, c / 36 - 2), mini(24, c / 36 + 3)):
+		for cx in range(maxi(0, c % 36 - 2), mini(36, c % 36 + 3)):
+			var idx := cy * 36 + cx
+			if not (idx in progression.map_revealed) and _w03_cell_center(idx).distance_to(pos) <= radius + 260.0:
+				progression.map_revealed.append(idx)
+				added += 1
+	return added
+
+func _w03_seed_old_save() -> void:
+	if not progression.w03_needs_seed:
+		return
+	progression.w03_needs_seed = false
+	for idx in range(36 * 24):
+		if _mx_region_at(_w03_cell_center(idx)) in progression.visited_regions and not (idx in progression.map_revealed):
+			progression.map_revealed.append(idx)
+	for id in progression.lit_shrines:
+		if _mx_all_shrines().has(id):
+			_w03_reveal_around(_mx_all_shrines()[id]["pos"], 900.0)
+
+func _w03_tick(delta: float) -> void:
+	if not game_started:
+		return
+	w03_reveal_timer -= delta
+	if w03_reveal_timer > 0.0:
+		return
+	w03_reveal_timer = 0.5
+	_w03_seed_old_save()
+	if _w03_reveal_around(progression.player_pos) > 0 and map_full_open:
+		_w03_refresh_map()
+
+func _w03_secret_marks() -> Array:
+	var out: Array = []
+	for id in progression.mx_secret_loot:
+		if MX_SECRETS.has(id):
+			out.append(MX_SECRETS[id]["pos"])
+	for id in progression.mx2_secret_loot:
+		if FR_SECRETS.has(id):
+			out.append(FR_SECRETS[id]["pos"])
+	return out
+
+func _w03_place_pin(world_pos: Vector2) -> void:
+	# tap near an existing pin removes it; else place (max 5, FIFO)
+	for i in range(progression.map_pins.size()):
+		var p: Array = progression.map_pins[i]
+		if Vector2(float(p[0]), float(p[1])).distance_to(world_pos) <= 420.0:
+			progression.map_pins.remove_at(i)
+			_w03_refresh_map()
+			return
+	progression.map_pins.append([world_pos.x, world_pos.y, w03_pin_color])
+	w03_pin_color = (w03_pin_color + 1) % 3
+	while progression.map_pins.size() > 5:
+		progression.map_pins.pop_front()
+	_w03_refresh_map()
+
+func _w03_map_gui_input(event: InputEvent) -> void:
+	var pressed := false
+	var local := Vector2.ZERO
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		pressed = true
+		local = event.position
+	elif event is InputEventScreenTouch and event.pressed:
+		pressed = true
+		local = event.position
+	if not pressed:
+		return
+	var frac := local / MAP_FULL_INNER.size
+	_w03_place_pin(WORLD.position + frac * WORLD.size)
+
+func _w03_refresh_map() -> void:
+	_w03_seed_old_save()
+	_w03_reveal_around(progression.player_pos)
+	for idx in range(map_fog_cells.size()):
+		(map_fog_cells[idx] as ColorRect).visible = not (idx in progression.map_revealed)
+	for poi in map_poi_nodes:
+		var node := poi["node"] as CanvasItem
+		if not is_instance_valid(node):
+			continue
+		if poi["kind"] == "shrine" and (poi["id"] == "hub" or poi["id"] in progression.lit_shrines):
+			node.visible = true # lit shrines always findable (travel)
+		else:
+			node.visible = _w03_revealed_at(poi["pos"])
+	for n in map_dyn_nodes:
+		if is_instance_valid(n):
+			(n as Node).queue_free()
+	map_dyn_nodes.clear()
+	if map_full:
+		for pos in _w03_secret_marks():
+			var star := Polygon2D.new()
+			var pts := PackedVector2Array()
+			for k in range(8):
+				var r := 10.0 if k % 2 == 0 else 4.0
+				pts.append(Vector2(cos(TAU * k / 8.0), sin(TAU * k / 8.0)) * r)
+			star.polygon = pts
+			star.color = Color("#F2B544")
+			star.position = MAP_FULL_INNER.position + _map_world_frac(pos) * MAP_FULL_INNER.size
+			map_full.add_child(star)
+			map_dyn_nodes.append(star)
+		for p in progression.map_pins:
+			var pin := Polygon2D.new()
+			pin.polygon = PackedVector2Array([Vector2(0, 12), Vector2(8, -4), Vector2(0, -12), Vector2(-8, -4)])
+			pin.color = W03_PIN_COLORS[clampi(int(p[2]), 0, 2)]
+			pin.position = MAP_FULL_INNER.position + _map_world_frac(Vector2(float(p[0]), float(p[1]))) * MAP_FULL_INNER.size
+			map_full.add_child(pin)
+			map_dyn_nodes.append(pin)
+		# quest + arrow stay above fog/pins, always visible
+		if map_full_quest:
+			map_full.move_child(map_full_quest, -1)
+			map_full_quest.visible = true
+		if map_full_arrow:
+			map_full.move_child(map_full_arrow, -1)
+			map_full_arrow.visible = true
 
 
 func _qp_tick() -> void:
