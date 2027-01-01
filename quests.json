@@ -1,0 +1,3122 @@
+{
+ "version": 1,
+ "ui": {
+  "title_ar": "سجل المهام والمذكرات",
+  "quests_ar": "المهام",
+  "memories_ar": "المذكرات",
+  "all_ar": "الكل",
+  "main_ar": "رئيسية",
+  "region_ar": "مناطق",
+  "side_ar": "جانبية",
+  "boss_ar": "زعماء",
+  "active_ar": "نشطة",
+  "accept_ar": "اقبل المهمة",
+  "track_ar": "تتبّع",
+  "tracked_ar": "تُتتبّع الآن",
+  "completed_ar": "أُتمّت",
+  "locked_ar": "تُفتح بعد المهمة السابقة",
+  "available_ar": "متاحة",
+  "active_state_ar": "جارية",
+  "reward_ar": "المكافأة",
+  "objective_ar": "الهدف",
+  "accepted_ar": "قبلتَ المهمة: %s",
+  "completed_msg_ar": "أتممتَ المهمة: %s",
+  "tracker_ar": "المهمة: %s — %s"
+ },
+ "quests": [
+  {
+   "id": "main_01_awakening",
+   "chain": "main",
+   "region": "hub",
+   "npc": "rasif",
+   "title_ar": "حدّاد بلا ذاكرة",
+   "body_ar": "استيقظتَ في عَتَبَة الرَّماد ولا تذكر كيف عبرتَ الحِجاب. رَاسِف يعرف أكثر مما يقول. تحدّث معه، واسمع أول الحكاية.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "rasif",
+     "need": 1,
+     "text_ar": "تحدّث مع رَاسِف في عَتَبَة الرَّماد",
+     "pos": [
+      500,
+      380
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 40,
+    "xp": 30,
+    "item": "item_potion",
+    "item_count": 1,
+    "text_ar": "مكافأة: 40 فلسًا و30 خبرة و1 × جرعة شفاء"
+   }
+  },
+  {
+   "id": "main_02_cold_iron",
+   "chain": "main",
+   "region": "hub",
+   "npc": "rasif",
+   "title_ar": "حديد لا يلين للنار",
+   "body_ar": "الجنّ من نارٍ بلا دخان، ولا يستطيعون طرق المادة الباردة. لهذا احتاجوا حدّادًا من طين وحديد. اجمع خام الحديد البارد.",
+   "prereq": "main_01_awakening",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "mat_cold_iron_ore",
+     "need": 3,
+     "text_ar": "اجمع ٣ خام حديد بارد",
+     "pos": [
+      1400,
+      450
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 50,
+    "xp": 40,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 50 فلسًا و40 خبرة"
+   }
+  },
+  {
+   "id": "main_03_first_sword",
+   "chain": "main",
+   "region": "hub",
+   "npc": "rasif",
+   "title_ar": "أول سيف بارد",
+   "body_ar": "اصنع سيفًا عند السندان. الحديد البارد لا يخضع لوعود الهمّاس، ولهذا تخافه السلاسل.",
+   "prereq": "main_02_cold_iron",
+   "objectives": [
+    {
+     "type": "craft",
+     "target": "wpn_cold_sword",
+     "need": 1,
+     "text_ar": "اصنع سيف الحديد البارد عند السندان",
+     "pos": [
+      300,
+      560
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 70,
+    "xp": 60,
+    "item": "mat_cold_iron_bar",
+    "item_count": 1,
+    "text_ar": "مكافأة: 70 فلسًا و60 خبرة و1 × سبيكة حديد بارد"
+   }
+  },
+  {
+   "id": "main_04_ember_road",
+   "chain": "main",
+   "region": "hub",
+   "npc": "rasif",
+   "title_ar": "طريق الجمر",
+   "body_ar": "وادي الجَمْر أول مملكة، وحارس الجسر أول ملكٍ صدّق الوعد. طهّر الطريق من عفاريت الجمر.",
+   "prereq": "main_03_first_sword",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "crawler",
+     "need": 3,
+     "text_ar": "اهزم ٣ جمرات زاحفة في وادي الجَمْر",
+     "pos": [
+      1400,
+      450
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 80,
+    "xp": 70,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 80 فلسًا و70 خبرة"
+   }
+  },
+  {
+   "id": "main_05_valley_shrine",
+   "chain": "main",
+   "region": "hub",
+   "npc": "rasif",
+   "title_ar": "مقام الوادي",
+   "body_ar": "أشعل مقام الوادي. المقامات تحفظ الطريق، وتمنحك مكانًا آمنًا مهما اخترتَ من الملوك بعد ذلك.",
+   "prereq": "main_04_ember_road",
+   "objectives": [
+    {
+     "type": "light",
+     "target": "valley",
+     "need": 1,
+     "text_ar": "أشعل مقام وادي الجَمْر",
+     "pos": [
+      1760,
+      450
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 90,
+    "xp": 80,
+    "item": "item_potion",
+    "item_count": 2,
+    "text_ar": "مكافأة: 90 فلسًا و80 خبرة و2 × جرعة شفاء"
+   }
+  },
+  {
+   "id": "main_06_first_king",
+   "chain": "main",
+   "region": "hub",
+   "npc": "rasif",
+   "title_ar": "أول ملك وأول شظية",
+   "body_ar": "كان الختم واحدًا يحرس الحِجاب، ثم انكسر سبع قطع. ستّ منها عند الملوك، والسابعة صارت العرش. اهزم حارس الجسر وخذ شظيته، أو اختر ملكًا آخر أولًا؛ القصة تتبعك.",
+   "prereq": "main_05_valley_shrine",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:bridge",
+     "need": 1,
+     "text_ar": "اهزم حارس الجسر",
+     "pos": [
+      2250,
+      450
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 250,
+    "xp": 300,
+    "item": "gem_ember",
+    "item_count": 1,
+    "text_ar": "مكافأة: 250 فلسًا و300 خبرة و1 × جوهرة الجمر"
+   }
+  },
+  {
+   "id": "main_07_promise_trap",
+   "chain": "main",
+   "region": "hub",
+   "npc": "rasif",
+   "title_ar": "الوعد كان الفخّ",
+   "body_ar": "كل ملكٍ نال ما وُعد به تمامًا، وكان الوعد نفسه هو القيد. ارجع إلى رَاسِف واسمع ما لم يقله أول مرة.",
+   "prereq": "main_06_first_king",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "rasif",
+     "need": 1,
+     "text_ar": "تحدّث مع رَاسِف بعد أول شظية",
+     "pos": [
+      500,
+      380
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 120,
+    "xp": 120,
+    "item": "tome_ember",
+    "item_count": 3,
+    "text_ar": "مكافأة: 120 فلسًا و120 خبرة و3 × كتاب الجمر"
+   }
+  },
+  {
+   "id": "main_08_any_three",
+   "chain": "main",
+   "region": "hub",
+   "npc": "rasif",
+   "title_ar": "ثلاث شظايا تكفي",
+   "body_ar": "لا تحتاج الشظايا الستّ كلها. أيّ ثلاث تفتح باب عرش الحِجاب، وبأي ترتيب. اهزم ملكين آخرين من اختيارك.",
+   "prereq": "main_07_promise_trap",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:any",
+     "need": 2,
+     "text_ar": "اهزم ملكين آخرين يحملان شظيتين بأي ترتيب",
+     "pos": [
+      1200,
+      -450
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 350,
+    "xp": 500,
+    "item": "item_enchant_protection",
+    "item_count": 1,
+    "text_ar": "مكافأة: 350 فلسًا و500 خبرة و1 × حجر حماية التسحير"
+   }
+  },
+  {
+   "id": "main_09_throne_door",
+   "chain": "main",
+   "region": "hub",
+   "npc": "rasif",
+   "title_ar": "باب العرش",
+   "body_ar": "الملك السابع هو من سحبك عبر الحِجاب، لأنه يحتاج يدًا تطرق الحديد البارد. ادخل عرش الحِجاب حين تكون مستعدًا.",
+   "prereq": "main_08_any_three",
+   "objectives": [
+    {
+     "type": "enter",
+     "target": "throne",
+     "need": 1,
+     "text_ar": "ادخل منطقة عرش الحِجاب",
+     "pos": [
+      -1800,
+      -900
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 200,
+    "xp": 300,
+    "item": "tome_void",
+    "item_count": 3,
+    "text_ar": "مكافأة: 200 فلسًا و300 خبرة و3 × كتاب الفراغ"
+   }
+  },
+  {
+   "id": "main_10_seventh",
+   "chain": "main",
+   "region": "hub",
+   "npc": "rasif",
+   "title_ar": "الملك السابع",
+   "body_ar": "القطعة السابعة لم تكن شظية في يد ملك، بل صارت العرش نفسه. اهزم الملك السابع، واسمع وعده الأخير قبل أن يسقط.",
+   "prereq": "main_09_throne_door",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:seventh",
+     "need": 1,
+     "text_ar": "اهزم الملك السابع",
+     "pos": [
+      -1800,
+      -1350
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 800,
+    "xp": 1500,
+    "item": "gem_void",
+    "item_count": 1,
+    "text_ar": "مكافأة: 800 فلسًا و1500 خبرة و1 × جوهرة الفراغ"
+   }
+  },
+  {
+   "id": "main_11_tree_truth",
+   "chain": "main",
+   "region": "hub",
+   "npc": "rasif",
+   "title_ar": "حقيقة الشجرة",
+   "body_ar": "خلف العرش تقف شجرة الرماد الخالد. ثمرتها تمنح القوة وتأخذ الذاكرة. تحدّث مع رَاسِف قبل أن تختار.",
+   "prereq": "main_10_seventh",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "rasif",
+     "need": 1,
+     "text_ar": "تحدّث مع رَاسِف عن شجرة الرماد الخالد",
+     "pos": [
+      500,
+      380
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 300,
+    "xp": 500,
+    "item": "item_potion",
+    "item_count": 3,
+    "text_ar": "مكافأة: 300 فلسًا و500 خبرة و3 × جرعة شفاء"
+   }
+  },
+  {
+   "id": "main_12_seal_nail",
+   "chain": "main",
+   "region": "hub",
+   "npc": "rasif",
+   "title_ar": "مسمار الختم",
+   "body_ar": "من يرفض الثمرة يمشي في أرض البوار ويطرق مسمار الختم، ليعيد إغلاق الحِجاب ويعود إلى بيته. اصنع المسمار عند مسبك الجذر.",
+   "prereq": "main_11_tree_truth",
+   "objectives": [
+    {
+     "type": "craft",
+     "target": "item_seal_nail",
+     "need": 1,
+     "text_ar": "اصنع مسمار الختم",
+     "pos": [
+      -2600,
+      300
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 500,
+    "xp": 1000,
+    "item": "gem_void",
+    "item_count": 1,
+    "text_ar": "مكافأة: 500 فلسًا و1000 خبرة و1 × جوهرة الفراغ"
+   }
+  },
+  {
+   "id": "main_13_steadfast",
+   "chain": "main",
+   "region": "hub",
+   "npc": "rasif",
+   "title_ar": "الثابت",
+   "body_ar": "ادخل أرض البوار وأشعل مقامها. الرفض ليس هربًا؛ إنه أن تبقى نفسك، وأن تُغلق الباب بيدك لا بوعد غيرك.",
+   "prereq": "main_12_seal_nail",
+   "objectives": [
+    {
+     "type": "enter",
+     "target": "waste",
+     "need": 1,
+     "text_ar": "ادخل أرض البوار",
+     "pos": [
+      -2700,
+      200
+     ],
+     "consume": false
+    },
+    {
+     "type": "light",
+     "target": "waste",
+     "need": 1,
+     "text_ar": "أشعل مقام أرض البوار",
+     "pos": [
+      -2550,
+      0
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 1000,
+    "xp": 2000,
+    "item": "item_enchant_protection",
+    "item_count": 2,
+    "text_ar": "مكافأة: 1000 فلسًا و2000 خبرة و2 × حجر حماية التسحير"
+   }
+  },
+  {
+   "id": "region_valley_01",
+   "chain": "region_valley",
+   "region": "valley",
+   "npc": "rasif",
+   "title_ar": "سلاسل الجسر",
+   "body_ar": "رَاسِف يطلب خبرًا عن سلاسل الجسر قبل أن يقترب منها أحد.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "rasif",
+     "need": 1,
+     "text_ar": "تحدّث مع رَاسِف عن سلاسل الجسر",
+     "pos": [
+      500,
+      380
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 60,
+    "xp": 50,
+    "item": "item_potion",
+    "item_count": 1,
+    "text_ar": "مكافأة: 60 فلسًا و50 خبرة و1 × جرعة شفاء"
+   }
+  },
+  {
+   "id": "region_valley_02",
+   "chain": "region_valley",
+   "region": "valley",
+   "npc": "rasif",
+   "title_ar": "خشب الرماد",
+   "body_ar": "الوادي يحتاج خشبًا لا يحترق بسرعة لإصلاح العربات.",
+   "prereq": "region_valley_01",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "mat_ash_wood",
+     "need": 4,
+     "text_ar": "اجمع ٤ خشب رماد",
+     "pos": [
+      1400,
+      450
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 70,
+    "xp": 60,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 70 فلسًا و60 خبرة"
+   }
+  },
+  {
+   "id": "region_valley_03",
+   "chain": "region_valley",
+   "region": "valley",
+   "npc": "rasif",
+   "title_ar": "راقصو الدخان",
+   "body_ar": "راقصو الدخان يسرقون نور الفوانيس على الطريق الشرقي.",
+   "prereq": "region_valley_02",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "dancer",
+     "need": 4,
+     "text_ar": "اهزم ٤ من سعالي الدخان",
+     "pos": [
+      1400,
+      450
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 100,
+    "xp": 90,
+    "item": "mat_ember_iron",
+    "item_count": 1,
+    "text_ar": "مكافأة: 100 فلسًا و90 خبرة و1 × حديد الجمر"
+   }
+  },
+  {
+   "id": "region_valley_04",
+   "chain": "region_valley",
+   "region": "valley",
+   "npc": "rasif",
+   "title_ar": "سبيكة باردة",
+   "body_ar": "قَطِير يعلّمك أن الصهر الصبور أقوى من الطرق الغاضب.",
+   "prereq": "region_valley_03",
+   "objectives": [
+    {
+     "type": "craft",
+     "target": "mat_cold_iron_bar",
+     "need": 1,
+     "text_ar": "اصهر سبيكة حديد بارد",
+     "pos": [
+      240,
+      500
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 110,
+    "xp": 100,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 110 فلسًا و100 خبرة"
+   }
+  },
+  {
+   "id": "region_valley_05",
+   "chain": "region_valley",
+   "region": "valley",
+   "npc": "rasif",
+   "title_ar": "مارد الجمر",
+   "body_ar": "مارد الجمر يحرس ممرًّا ضيّقًا؛ درعه يحتاج ضربة الحديد.",
+   "prereq": "region_valley_04",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "blower",
+     "need": 2,
+     "text_ar": "اهزم نافخَي جمر",
+     "pos": [
+      1400,
+      450
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 160,
+    "xp": 150,
+    "item": "gem_ember",
+    "item_count": 1,
+    "text_ar": "مكافأة: 160 فلسًا و150 خبرة و1 × جوهرة الجمر"
+   }
+  },
+  {
+   "id": "region_valley_06",
+   "chain": "region_valley",
+   "region": "valley",
+   "npc": "rasif",
+   "title_ar": "الضفة البعيدة",
+   "body_ar": "بعد الجسر تبدأ أرضٌ لا تعرف اسمك بعد. أشعل مقام الضفة البعيدة.",
+   "prereq": "region_valley_05",
+   "objectives": [
+    {
+     "type": "light",
+     "target": "mx_valley_east",
+     "need": 1,
+     "text_ar": "أشعل مقام الضفة البعيدة",
+     "pos": [
+      1760,
+      450
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 220,
+    "xp": 220,
+    "item": "item_potion",
+    "item_count": 1,
+    "text_ar": "مكافأة: 220 فلسًا و220 خبرة و1 × جرعة شفاء"
+   }
+  },
+  {
+   "id": "region_forest_01",
+   "chain": "region_forest",
+   "region": "forest",
+   "npc": "lantern_town:3",
+   "title_ar": "عتمة لا تنام",
+   "body_ar": "راوية بلدة الفوانيس تحذّر من عيونٍ تراقب من بين الشجر.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "enter",
+     "target": "forest",
+     "need": 1,
+     "text_ar": "ادخل غابة العُتْمَة",
+     "pos": [
+      1200,
+      -450
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 120,
+    "xp": 120,
+    "item": "lantern_brass",
+    "item_count": 1,
+    "text_ar": "مكافأة: 120 فلسًا و120 خبرة و1 × فانوس نحاسي"
+   }
+  },
+  {
+   "id": "region_forest_02",
+   "chain": "region_forest",
+   "region": "forest",
+   "npc": "lantern_town:3",
+   "title_ar": "فطر مضيء",
+   "body_ar": "الفطر المضيء يرسم طريقًا آمنًا لمن يعرف قراءته.",
+   "prereq": "region_forest_01",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "mat_glowcap",
+     "need": 4,
+     "text_ar": "اجمع ٤ فطر مضيء",
+     "pos": [
+      1200,
+      -450
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 140,
+    "xp": 140,
+    "item": "item_antidote",
+    "item_count": 1,
+    "text_ar": "مكافأة: 140 فلسًا و140 خبرة و1 × ترياق"
+   }
+  },
+  {
+   "id": "region_forest_03",
+   "chain": "region_forest",
+   "region": "forest",
+   "npc": "lantern_town:3",
+   "title_ar": "عيون الظلّ",
+   "body_ar": "عيون الظلّ تضعف في ضوء المواقد، لا في العتمة.",
+   "prereq": "region_forest_02",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "ayn_alzill",
+     "need": 4,
+     "text_ar": "اهزم ٤ من عيون الظلّ",
+     "pos": [
+      1200,
+      -450
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 180,
+    "xp": 190,
+    "item": "mat_shadow_silk",
+    "item_count": 1,
+    "text_ar": "مكافأة: 180 فلسًا و190 خبرة و1 × حرير العتمة"
+   }
+  },
+  {
+   "id": "region_forest_04",
+   "chain": "region_forest",
+   "region": "forest",
+   "npc": "lantern_town:3",
+   "title_ar": "فانوس مطوّر",
+   "body_ar": "طوّر فانوسك؛ النور هنا سلاحٌ ودرع.",
+   "prereq": "region_forest_03",
+   "objectives": [
+    {
+     "type": "craft",
+     "target": "lantern_brass_up",
+     "need": 1,
+     "text_ar": "طوّر الفانوس النحاسي",
+     "pos": [
+      400,
+      -450
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 220,
+    "xp": 230,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 220 فلسًا و230 خبرة"
+   }
+  },
+  {
+   "id": "region_forest_05",
+   "chain": "region_forest",
+   "region": "forest",
+   "npc": "lantern_town:3",
+   "title_ar": "حراس الستار",
+   "body_ar": "حراس الستار يخفون خيوط النسّاج عن العيون.",
+   "prereq": "region_forest_04",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "haris_alsitar",
+     "need": 2,
+     "text_ar": "اهزم حارسَي ستار",
+     "pos": [
+      1200,
+      -450
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 300,
+    "xp": 330,
+    "item": "gem_shadow",
+    "item_count": 1,
+    "text_ar": "مكافأة: 300 فلسًا و330 خبرة و1 × جوهرة الظلّ"
+   }
+  },
+  {
+   "id": "region_forest_06",
+   "chain": "region_forest",
+   "region": "forest",
+   "npc": "lantern_town:3",
+   "title_ar": "قلب العتمة",
+   "body_ar": "أشعل مقام قلب العتمة، حيث الظلّ أقدم من الشجر.",
+   "prereq": "region_forest_05",
+   "objectives": [
+    {
+     "type": "light",
+     "target": "mx_forest_east",
+     "need": 1,
+     "text_ar": "أشعل مقام قلب العتمة",
+     "pos": [
+      1200,
+      -450
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 420,
+    "xp": 480,
+    "item": "item_antidote",
+    "item_count": 1,
+    "text_ar": "مكافأة: 420 فلسًا و480 خبرة و1 × ترياق"
+   }
+  },
+  {
+   "id": "region_marsh_01",
+   "chain": "region_marsh",
+   "region": "marsh",
+   "npc": "reed_port:3",
+   "title_ar": "ماء صامت",
+   "body_ar": "الغوّاص العجوز يقول إن الماء الصامت يخفي أكثر مما يظهر.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "reed_port:3",
+     "need": 1,
+     "text_ar": "تحدّث مع الغوّاص العجوز في ميناء القصب",
+     "pos": [
+      6400,
+      3600
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 160,
+    "xp": 170,
+    "item": "food_salt_cure",
+    "item_count": 1,
+    "text_ar": "مكافأة: 160 فلسًا و170 خبرة و1 × سمك مملّح"
+   }
+  },
+  {
+   "id": "region_marsh_02",
+   "chain": "region_marsh",
+   "region": "marsh",
+   "npc": "reed_port:3",
+   "title_ar": "نحاس مملّح",
+   "body_ar": "النحاس المملّح يخرج من الطين ببطء، ويُباع بسرعة.",
+   "prereq": "region_marsh_01",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "mat_salted_copper",
+     "need": 5,
+     "text_ar": "اجمع ٥ نحاس مملّح",
+     "pos": [
+      1200,
+      1350
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 190,
+    "xp": 200,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 190 فلسًا و200 خبرة"
+   }
+  },
+  {
+   "id": "region_marsh_03",
+   "chain": "region_marsh",
+   "region": "marsh",
+   "npc": "reed_port:3",
+   "title_ar": "سرطانات النحاس",
+   "body_ar": "قشرة السرطان تتشقق بالضربات الثقيلة.",
+   "prereq": "region_marsh_02",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "saratan_alnuhas",
+     "need": 4,
+     "text_ar": "اهزم ٤ سرطانات نحاس",
+     "pos": [
+      1200,
+      1350
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 240,
+    "xp": 260,
+    "item": "mat_mud_pearl",
+    "item_count": 1,
+    "text_ar": "مكافأة: 240 فلسًا و260 خبرة و1 × لؤلؤة الطين"
+   }
+  },
+  {
+   "id": "region_marsh_04",
+   "chain": "region_marsh",
+   "region": "marsh",
+   "npc": "reed_port:3",
+   "title_ar": "حذاء السبخة",
+   "body_ar": "اصنع حذاء السبخة حتى لا يبتلع الطين خطوك.",
+   "prereq": "region_marsh_03",
+   "objectives": [
+    {
+     "type": "craft",
+     "target": "armor_marsh_boots",
+     "need": 1,
+     "text_ar": "اصنع حذاء السبخة",
+     "pos": [
+      400,
+      1350
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 300,
+    "xp": 320,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 300 فلسًا و320 خبرة"
+   }
+  },
+  {
+   "id": "region_marsh_05",
+   "chain": "region_marsh",
+   "region": "marsh",
+   "npc": "reed_port:3",
+   "title_ar": "وحوش الطين",
+   "body_ar": "وحش الطين ينقسم حين يضعف؛ لا تتركه خلفك.",
+   "prereq": "region_marsh_04",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "wahsh_altin",
+     "need": 2,
+     "text_ar": "اهزم وحشَي طين",
+     "pos": [
+      1200,
+      1350
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 420,
+    "xp": 470,
+    "item": "gem_copper",
+    "item_count": 1,
+    "text_ar": "مكافأة: 420 فلسًا و470 خبرة و1 × جوهرة النحاس"
+   }
+  },
+  {
+   "id": "region_marsh_06",
+   "chain": "region_marsh",
+   "region": "marsh",
+   "npc": "reed_port:3",
+   "title_ar": "مصبّ النحاس",
+   "body_ar": "أشعل مقام مصبّ النحاس عند آخر الماء.",
+   "prereq": "region_marsh_05",
+   "objectives": [
+    {
+     "type": "light",
+     "target": "mx_marsh_south",
+     "need": 1,
+     "text_ar": "أشعل مقام مصبّ النحاس",
+     "pos": [
+      1200,
+      1350
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 520,
+    "xp": 600,
+    "item": "food_salt_cure",
+    "item_count": 1,
+    "text_ar": "مكافأة: 520 فلسًا و600 خبرة و1 × سمك مملّح"
+   }
+  },
+  {
+   "id": "region_desert_01",
+   "chain": "region_desert",
+   "region": "desert",
+   "npc": "salama",
+   "title_ar": "ظلّ سَلامة",
+   "body_ar": "سَلامة تبيع الظلّ بالماء، وتعرف سرّ المارِد.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "salama",
+     "need": 1,
+     "text_ar": "تحدّث مع سَلامة في صحراء الصَّهْد",
+     "pos": [
+      -300,
+      620
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 220,
+    "xp": 240,
+    "item": "item_water_flask_big",
+    "item_count": 1,
+    "text_ar": "مكافأة: 220 فلسًا و240 خبرة و1 × قارورة ماء كبيرة"
+   }
+  },
+  {
+   "id": "region_desert_02",
+   "chain": "region_desert",
+   "region": "desert",
+   "npc": "salama",
+   "title_ar": "زجاج رملي",
+   "body_ar": "الزجاج الرملي يولد حين يغضب الصهد على الرمل.",
+   "prereq": "region_desert_01",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "mat_sandglass",
+     "need": 5,
+     "text_ar": "اجمع ٥ زجاج رملي",
+     "pos": [
+      -400,
+      900
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 260,
+    "xp": 280,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 260 فلسًا و280 خبرة"
+   }
+  },
+  {
+   "id": "region_desert_03",
+   "chain": "region_desert",
+   "region": "desert",
+   "npc": "salama",
+   "title_ar": "سارقو الظلّ",
+   "body_ar": "سارق الظلّ يُرى بوضوح خارج الظلّ.",
+   "prereq": "region_desert_02",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "shade_thief",
+     "need": 4,
+     "text_ar": "اهزم ٤ من سارقي الظلّ",
+     "pos": [
+      -400,
+      900
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 330,
+    "xp": 360,
+    "item": "mat_heat_heart",
+    "item_count": 1,
+    "text_ar": "مكافأة: 330 فلسًا و360 خبرة و1 × قلب صهد"
+   }
+  },
+  {
+   "id": "region_desert_04",
+   "chain": "region_desert",
+   "region": "desert",
+   "npc": "salama",
+   "title_ar": "قارورة كبيرة",
+   "body_ar": "اصنع قارورة ماء كبيرة؛ العطش عدوٌّ لا ينام.",
+   "prereq": "region_desert_03",
+   "objectives": [
+    {
+     "type": "craft",
+     "target": "item_water_flask_big",
+     "need": 1,
+     "text_ar": "اصنع قارورة ماء كبيرة",
+     "pos": [
+      -400,
+      450
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 400,
+    "xp": 430,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 400 فلسًا و430 خبرة"
+   }
+  },
+  {
+   "id": "region_desert_05",
+   "chain": "region_desert",
+   "region": "desert",
+   "npc": "salama",
+   "title_ar": "جمال العظام",
+   "body_ar": "جمل العظام لا يتعب، لكن مفاصله تخونه.",
+   "prereq": "region_desert_04",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "bone_camel",
+     "need": 2,
+     "text_ar": "اهزم جملَي عظام",
+     "pos": [
+      -400,
+      900
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 560,
+    "xp": 620,
+    "item": "gem_mirage",
+    "item_count": 1,
+    "text_ar": "مكافأة: 560 فلسًا و620 خبرة و1 × جوهرة السراب"
+   }
+  },
+  {
+   "id": "region_desert_06",
+   "chain": "region_desert",
+   "region": "desert",
+   "npc": "salama",
+   "title_ar": "بحر الرمال",
+   "body_ar": "أشعل مقام بحر الرمال، حيث الظلّ سفينة.",
+   "prereq": "region_desert_05",
+   "objectives": [
+    {
+     "type": "light",
+     "target": "mx_desert_south",
+     "need": 1,
+     "text_ar": "أشعل مقام بحر الرمال",
+     "pos": [
+      -400,
+      900
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 680,
+    "xp": 760,
+    "item": "food_salt_cure",
+    "item_count": 1,
+    "text_ar": "مكافأة: 680 فلسًا و760 خبرة و1 × سمك مملّح"
+   }
+  },
+  {
+   "id": "region_heights_01",
+   "chain": "region_heights",
+   "region": "heights",
+   "npc": "hajar",
+   "title_ar": "يد البنّاء",
+   "body_ar": "حَجَر يقول: اضرب اليد العالقة، لا الرجل.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "hajar",
+     "need": 1,
+     "text_ar": "تحدّث مع حَجَر في مرتفعات الحديد",
+     "pos": [
+      1050,
+      -1200
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 300,
+    "xp": 340,
+    "item": "food_frost_soup",
+    "item_count": 1,
+    "text_ar": "مكافأة: 300 فلسًا و340 خبرة و1 × حساء صقيعي"
+   }
+  },
+  {
+   "id": "region_heights_02",
+   "chain": "region_heights",
+   "region": "heights",
+   "npc": "hajar",
+   "title_ar": "حديد صقيعي",
+   "body_ar": "حديد الصقيع لا يُطرق إلا صبرًا.",
+   "prereq": "region_heights_01",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "mat_frost_iron",
+     "need": 5,
+     "text_ar": "اجمع ٥ حديد صقيعي",
+     "pos": [
+      1400,
+      -1350
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 350,
+    "xp": 390,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 350 فلسًا و390 خبرة"
+   }
+  },
+  {
+   "id": "region_heights_03",
+   "chain": "region_heights",
+   "region": "heights",
+   "npc": "hajar",
+   "title_ar": "ذئاب الصقيع",
+   "body_ar": "ذئاب الصقيع تصطاد في قطيع وتخاف المطرقة.",
+   "prereq": "region_heights_02",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "frost_wolf",
+     "need": 4,
+     "text_ar": "اهزم ٤ ذئاب صقيع",
+     "pos": [
+      1400,
+      -1350
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 450,
+    "xp": 500,
+    "item": "mat_foundry_heart",
+    "item_count": 1,
+    "text_ar": "مكافأة: 450 فلسًا و500 خبرة و1 × قلب مسبك"
+   }
+  },
+  {
+   "id": "region_heights_04",
+   "chain": "region_heights",
+   "region": "heights",
+   "npc": "hajar",
+   "title_ar": "مطرقة الصقيع",
+   "body_ar": "اصنع مطرقة حديد صقيعي تليق بالقمم.",
+   "prereq": "region_heights_03",
+   "objectives": [
+    {
+     "type": "craft",
+     "target": "wpn_frost_hammer",
+     "need": 1,
+     "text_ar": "اصنع مطرقة حديد صقيعي",
+     "pos": [
+      1200,
+      -1350
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 560,
+    "xp": 620,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 560 فلسًا و620 خبرة"
+   }
+  },
+  {
+   "id": "region_heights_05",
+   "chain": "region_heights",
+   "region": "heights",
+   "npc": "hajar",
+   "title_ar": "دببة الحديد",
+   "body_ar": "دبّ الحديد يزن كجدار ويسقط كجدار.",
+   "prereq": "region_heights_04",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "iron_bear",
+     "need": 2,
+     "text_ar": "اهزم دبَّي حديد",
+     "pos": [
+      1400,
+      -1350
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 760,
+    "xp": 860,
+    "item": "gem_frost",
+    "item_count": 1,
+    "text_ar": "مكافأة: 760 فلسًا و860 خبرة و1 × جوهرة الصقيع"
+   }
+  },
+  {
+   "id": "region_heights_06",
+   "chain": "region_heights",
+   "region": "heights",
+   "npc": "hajar",
+   "title_ar": "قمم الحديد",
+   "body_ar": "أشعل مقام قمم الحديد، حيث يصلّي الحديد للبرد.",
+   "prereq": "region_heights_05",
+   "objectives": [
+    {
+     "type": "light",
+     "target": "mx_heights_north",
+     "need": 1,
+     "text_ar": "أشعل مقام قمم الحديد",
+     "pos": [
+      1400,
+      -1350
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 900,
+    "xp": 1000,
+    "item": "food_frost_soup",
+    "item_count": 1,
+    "text_ar": "مكافأة: 900 فلسًا و1000 خبرة و1 × حساء صقيعي"
+   }
+  },
+  {
+   "id": "region_ruins_01",
+   "chain": "region_ruins",
+   "region": "ruins",
+   "npc": "tide_town:2",
+   "title_ar": "مدينة غارقة",
+   "body_ar": "كاتبة الأرشيف تقرأ العقود التي غرقت ولم تمت.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "tide_town:2",
+     "need": 1,
+     "text_ar": "تحدّث مع كاتبة الأرشيف في بلدة المدّ",
+     "pos": [
+      -6000,
+      3800
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 420,
+    "xp": 480,
+    "item": "tome_lightning",
+    "item_count": 1,
+    "text_ar": "مكافأة: 420 فلسًا و480 خبرة و1 × كتاب البرق"
+   }
+  },
+  {
+   "id": "region_ruins_02",
+   "chain": "region_ruins",
+   "region": "ruins",
+   "npc": "tide_town:2",
+   "title_ar": "خام العاصفة",
+   "body_ar": "خام العاصفة يلمع قبل أن يرعد.",
+   "prereq": "region_ruins_01",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "mat_storm_ore",
+     "need": 5,
+     "text_ar": "اجمع ٥ خام عاصفة",
+     "pos": [
+      -1800,
+      900
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 480,
+    "xp": 540,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 480 فلسًا و540 خبرة"
+   }
+  },
+  {
+   "id": "region_ruins_03",
+   "chain": "region_ruins",
+   "region": "ruins",
+   "npc": "tide_town:2",
+   "title_ar": "كلاب العهد",
+   "body_ar": "كلب العهد يطارد من كسر كلمته.",
+   "prereq": "region_ruins_02",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "kalb_alahd",
+     "need": 4,
+     "text_ar": "اهزم ٤ كلاب عهد",
+     "pos": [
+      -1800,
+      900
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 600,
+    "xp": 680,
+    "item": "mat_contract_page",
+    "item_count": 1,
+    "text_ar": "مكافأة: 600 فلسًا و680 خبرة و1 × صفحة عقد"
+   }
+  },
+  {
+   "id": "region_ruins_04",
+   "chain": "region_ruins",
+   "region": "ruins",
+   "npc": "tide_town:2",
+   "title_ar": "سيف العاصفة",
+   "body_ar": "اصنع سيف العاصفة من خامٍ وخشبٍ غارق.",
+   "prereq": "region_ruins_03",
+   "objectives": [
+    {
+     "type": "craft",
+     "target": "wpn_storm_sword",
+     "need": 1,
+     "text_ar": "اصنع سيف العاصفة",
+     "pos": [
+      -1400,
+      300
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 760,
+    "xp": 860,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 760 فلسًا و860 خبرة"
+   }
+  },
+  {
+   "id": "region_ruins_05",
+   "chain": "region_ruins",
+   "region": "ruins",
+   "npc": "tide_town:2",
+   "title_ar": "القاضي الغارق",
+   "body_ar": "القاضي الغارق لا ينسى حكمًا صدر عنه.",
+   "prereq": "region_ruins_04",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "qadi_ghariq",
+     "need": 1,
+     "text_ar": "اهزم القاضي الغارق",
+     "pos": [
+      -1800,
+      900
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 980,
+    "xp": 1100,
+    "item": "gem_storm",
+    "item_count": 1,
+    "text_ar": "مكافأة: 980 فلسًا و1100 خبرة و1 × جوهرة العاصفة"
+   }
+  },
+  {
+   "id": "region_ruins_06",
+   "chain": "region_ruins",
+   "region": "ruins",
+   "npc": "tide_town:2",
+   "title_ar": "الأرشيف الغارق",
+   "body_ar": "أشعل مقام الأرشيف الغارق، حيث كل عقدٍ ما زال يُقرأ.",
+   "prereq": "region_ruins_05",
+   "objectives": [
+    {
+     "type": "light",
+     "target": "mx_ruins_south",
+     "need": 1,
+     "text_ar": "أشعل مقام الأرشيف الغارق",
+     "pos": [
+      -1800,
+      900
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 1150,
+    "xp": 1300,
+    "item": "tome_lightning",
+    "item_count": 1,
+    "text_ar": "مكافأة: 1150 فلسًا و1300 خبرة و1 × كتاب البرق"
+   }
+  },
+  {
+   "id": "region_throne_01",
+   "chain": "region_throne",
+   "region": "throne",
+   "npc": "balcony_outpost:2",
+   "title_ar": "كاتبة الفراغ",
+   "body_ar": "كاتبة الفراغ تكتب ذاكرتك قبل أن يكتبها الحِجاب.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "balcony_outpost:2",
+     "need": 1,
+     "text_ar": "تحدّث مع كاتبة الفراغ في محطة الشرفة",
+     "pos": [
+      -6000,
+      -3800
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 560,
+    "xp": 640,
+    "item": "tome_void",
+    "item_count": 1,
+    "text_ar": "مكافأة: 560 فلسًا و640 خبرة و1 × كتاب الفراغ"
+   }
+  },
+  {
+   "id": "region_throne_02",
+   "chain": "region_throne",
+   "region": "throne",
+   "npc": "balcony_outpost:2",
+   "title_ar": "حديد الفراغ",
+   "body_ar": "حديد الفراغ باردٌ حتى في النار.",
+   "prereq": "region_throne_01",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "mat_void_iron",
+     "need": 5,
+     "text_ar": "اجمع ٥ حديد فراغ",
+     "pos": [
+      -1800,
+      -900
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 640,
+    "xp": 720,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 640 فلسًا و720 خبرة"
+   }
+  },
+  {
+   "id": "region_throne_03",
+   "chain": "region_throne",
+   "region": "throne",
+   "npc": "balcony_outpost:2",
+   "title_ar": "همسات صغيرة",
+   "body_ar": "الهمسة الصغيرة تكبر إن أصغيتَ لها.",
+   "prereq": "region_throne_02",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "hamsa_saghira",
+     "need": 4,
+     "text_ar": "اهزم ٤ همسات صغيرة",
+     "pos": [
+      -1800,
+      -900
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 800,
+    "xp": 900,
+    "item": "mat_whisper_page",
+    "item_count": 1,
+    "text_ar": "مكافأة: 800 فلسًا و900 خبرة و1 × صفحة همس"
+   }
+  },
+  {
+   "id": "region_throne_04",
+   "chain": "region_throne",
+   "region": "throne",
+   "npc": "balcony_outpost:2",
+   "title_ar": "درع الفراغ",
+   "body_ar": "اصنع درع الفراغ؛ العرش لا يرحم العُزّل.",
+   "prereq": "region_throne_03",
+   "objectives": [
+    {
+     "type": "craft",
+     "target": "armor_void",
+     "need": 1,
+     "text_ar": "اصنع درع الفراغ",
+     "pos": [
+      -1400,
+      -1050
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 1000,
+    "xp": 1150,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 1000 فلسًا و1150 خبرة"
+   }
+  },
+  {
+   "id": "region_throne_05",
+   "chain": "region_throne",
+   "region": "throne",
+   "npc": "balcony_outpost:2",
+   "title_ar": "حراس الفراغ",
+   "body_ar": "حارس الفراغ يستدعي الظلال حين يضعف.",
+   "prereq": "region_throne_04",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "haris_alfaragh",
+     "need": 2,
+     "text_ar": "اهزم حارسَي فراغ",
+     "pos": [
+      -1800,
+      -900
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 1300,
+    "xp": 1500,
+    "item": "gem_void",
+    "item_count": 1,
+    "text_ar": "مكافأة: 1300 فلسًا و1500 خبرة و1 × جوهرة الفراغ"
+   }
+  },
+  {
+   "id": "region_throne_06",
+   "chain": "region_throne",
+   "region": "throne",
+   "npc": "balcony_outpost:2",
+   "title_ar": "شرفة الحِجاب",
+   "body_ar": "أشعل مقام شرفة الحِجاب، حيث ترى العرش ولا يراك.",
+   "prereq": "region_throne_05",
+   "objectives": [
+    {
+     "type": "light",
+     "target": "mx_throne_north",
+     "need": 1,
+     "text_ar": "أشعل مقام شرفة الحِجاب",
+     "pos": [
+      -1800,
+      -900
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 1500,
+    "xp": 1750,
+    "item": "tome_void",
+    "item_count": 1,
+    "text_ar": "مكافأة: 1500 فلسًا و1750 خبرة و1 × كتاب الفراغ"
+   }
+  },
+  {
+   "id": "side_01",
+   "chain": "side",
+   "region": "hub",
+   "npc": "barbour",
+   "title_ar": "سمك بَرْبُور",
+   "body_ar": "بَرْبُور يريد سمكًا طازجًا لعشاء الصيّادين.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "fish_ash",
+     "need": 3,
+     "text_ar": "اصطد أو اجمع ٣ سمك رماد",
+     "pos": [
+      150,
+      180
+     ],
+     "consume": true
+    }
+   ],
+   "reward": {
+    "seals": 80,
+    "xp": 60,
+    "item": "food_ash_fish",
+    "item_count": 1,
+    "text_ar": "مكافأة: 80 فلسًا و60 خبرة و1 × سمك رماد مشوي"
+   }
+  },
+  {
+   "id": "side_02",
+   "chain": "side",
+   "region": "hub",
+   "npc": "barbour",
+   "title_ar": "عشاء مشوي",
+   "body_ar": "اشوِ سمك الرماد عند اللهب الأزرق.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "craft",
+     "target": "food_ash_fish",
+     "need": 2,
+     "text_ar": "اطبخ سمكَي رماد مشوي",
+     "pos": [
+      400,
+      430
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 90,
+    "xp": 70,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 90 فلسًا و70 خبرة"
+   }
+  },
+  {
+   "id": "side_03",
+   "chain": "side",
+   "region": "hub",
+   "npc": "shuaa",
+   "title_ar": "بضاعة شُعَاع",
+   "body_ar": "شُعَاع يحتاج خيط دخان لربط بضاعته.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "mat_smoke_thread",
+     "need": 4,
+     "text_ar": "اجمع ٤ خيط دخان",
+     "pos": [
+      1400,
+      450
+     ],
+     "consume": true
+    }
+   ],
+   "reward": {
+    "seals": 100,
+    "xp": 80,
+    "item": "tome_ember",
+    "item_count": 1,
+    "text_ar": "مكافأة: 100 فلسًا و80 خبرة و1 × كتاب الجمر"
+   }
+  },
+  {
+   "id": "side_04",
+   "chain": "side",
+   "region": "hub",
+   "npc": "qatir",
+   "title_ar": "رمح الرماد",
+   "body_ar": "قَطِير يطلب رمحًا خفيفًا لحارس السوق.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "craft",
+     "target": "wpn_ash_spear",
+     "need": 1,
+     "text_ar": "اصنع رمح خشب الرماد",
+     "pos": [
+      300,
+      560
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 120,
+    "xp": 100,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 120 فلسًا و100 خبرة"
+   }
+  },
+  {
+   "id": "side_05",
+   "chain": "side",
+   "region": "nebula",
+   "npc": "lantern_town:0",
+   "title_ar": "كهف المرايا",
+   "body_ar": "بلدة الفوانيس تطلب خبرًا من كهف المرايا.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "enter",
+     "target": "mirror_cave",
+     "need": 1,
+     "text_ar": "ادخل كهف المرايا",
+     "pos": [
+      7600,
+      -4800
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 260,
+    "xp": 300,
+    "item": "mat_mirror_crystal",
+    "item_count": 1,
+    "text_ar": "مكافأة: 260 فلسًا و300 خبرة و1 × بلّور المرايا"
+   }
+  },
+  {
+   "id": "side_06",
+   "chain": "side",
+   "region": "salt",
+   "npc": "salt_market:1",
+   "title_ar": "منجم الملح",
+   "body_ar": "سوق القوافل يحتاج ملحًا من المنجم العميق.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "enter",
+     "target": "salt_mine",
+     "need": 1,
+     "text_ar": "ادخل منجم الملح العميق",
+     "pos": [
+      8000,
+      1400
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 280,
+    "xp": 320,
+    "item": "mat_salt_brine",
+    "item_count": 1,
+    "text_ar": "مكافأة: 280 فلسًا و320 خبرة و1 × محلول الملح"
+   }
+  },
+  {
+   "id": "side_07",
+   "chain": "side",
+   "region": "reed",
+   "npc": "reed_port:0",
+   "title_ar": "غار الغوّاصين",
+   "body_ar": "ميناء القصب يخاف ما يسكن الغار.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "enter",
+     "target": "diver_grotto",
+     "need": 1,
+     "text_ar": "ادخل غار الغوّاصين",
+     "pos": [
+      7800,
+      4800
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 300,
+    "xp": 340,
+    "item": "mat_reed_silk",
+    "item_count": 1,
+    "text_ar": "مكافأة: 300 فلسًا و340 خبرة و1 × حرير القصب"
+   }
+  },
+  {
+   "id": "side_08",
+   "chain": "side",
+   "region": "anvil",
+   "npc": "mine_village:0",
+   "title_ar": "قلب المسبك",
+   "body_ar": "قرية المناجم تريد قلب مسبكٍ قديم.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "enter",
+     "target": "foundry_heart",
+     "need": 1,
+     "text_ar": "ادخل قلب المسبك",
+     "pos": [
+      1800,
+      -4800
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 380,
+    "xp": 440,
+    "item": "mat_foundry_heart",
+    "item_count": 1,
+    "text_ar": "مكافأة: 380 فلسًا و440 خبرة و1 × قلب مسبك"
+   }
+  },
+  {
+   "id": "side_09",
+   "chain": "side",
+   "region": "canyon",
+   "npc": "well_town:3",
+   "title_ar": "سرداب العقود",
+   "body_ar": "بلدة الآبار تطلب صفحة عقدٍ ضائعة.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "enter",
+     "target": "contract_cellar",
+     "need": 1,
+     "text_ar": "ادخل سرداب العقود",
+     "pos": [
+      1400,
+      5000
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 420,
+    "xp": 480,
+    "item": "mat_contract_page",
+    "item_count": 1,
+    "text_ar": "مكافأة: 420 فلسًا و480 خبرة و1 × صفحة عقد"
+   }
+  },
+  {
+   "id": "side_10",
+   "chain": "side",
+   "region": "balcony",
+   "npc": "balcony_outpost:3",
+   "title_ar": "قبو المقاعد",
+   "body_ar": "محطة الشرفة تراقب المقاعد الباردة.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "enter",
+     "target": "seat_vault",
+     "need": 1,
+     "text_ar": "ادخل قبو المقاعد",
+     "pos": [
+      -7200,
+      -5000
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 520,
+    "xp": 600,
+    "item": "tome_void",
+    "item_count": 1,
+    "text_ar": "مكافأة: 520 فلسًا و600 خبرة و1 × كتاب الفراغ"
+   }
+  },
+  {
+   "id": "side_11",
+   "chain": "side",
+   "region": "drowned",
+   "npc": "tide_town:2",
+   "title_ar": "أرشيف الغرق",
+   "body_ar": "بلدة المدّ تريد حبرًا لا يمحوه الماء.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "enter",
+     "target": "tide_archive",
+     "need": 1,
+     "text_ar": "ادخل أرشيف الغرق العميق",
+     "pos": [
+      -7200,
+      5000
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 520,
+    "xp": 600,
+    "item": "gem_storm",
+    "item_count": 1,
+    "text_ar": "مكافأة: 520 فلسًا و600 خبرة و1 × جوهرة العاصفة"
+   }
+  },
+  {
+   "id": "side_12",
+   "chain": "side",
+   "region": "waste",
+   "npc": "rasif",
+   "title_ar": "كهف الجذر",
+   "body_ar": "الجذور تسمع خطوك في كهف الجذر العميق.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "enter",
+     "target": "root_cave",
+     "need": 1,
+     "text_ar": "ادخل كهف الجذر العميق",
+     "pos": [
+      -7200,
+      -2200
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 650,
+    "xp": 760,
+    "item": "gem_void",
+    "item_count": 1,
+    "text_ar": "مكافأة: 650 فلسًا و760 خبرة و1 × جوهرة الفراغ"
+   }
+  },
+  {
+   "id": "side_13",
+   "chain": "side",
+   "region": "heights",
+   "npc": "qatir",
+   "title_ar": "برج الحِجاب",
+   "body_ar": "تسع طبقات، وتسحيرٌ مضمون مرة في كل صعود.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "enter",
+     "target": "tower",
+     "need": 1,
+     "text_ar": "ادخل برج الحِجاب",
+     "pos": [
+      2450,
+      -2250
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 400,
+    "xp": 500,
+    "item": "item_enchant_protection",
+    "item_count": 1,
+    "text_ar": "مكافأة: 400 فلسًا و500 خبرة و1 × حجر حماية التسحير"
+   }
+  },
+  {
+   "id": "side_14",
+   "chain": "side",
+   "region": "hub",
+   "npc": "barbour",
+   "title_ar": "طعام الرفيق",
+   "body_ar": "رفيقك يحتاج طعامًا قبل الطريق الطويل.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "item_pet_food",
+     "need": 2,
+     "text_ar": "اجمع طعامَي رفيق",
+     "pos": [
+      560,
+      300
+     ],
+     "consume": true
+    }
+   ],
+   "reward": {
+    "seals": 120,
+    "xp": 90,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 120 فلسًا و90 خبرة"
+   }
+  },
+  {
+   "id": "side_15",
+   "chain": "side",
+   "region": "desert",
+   "npc": "salama",
+   "title_ar": "تمر محشو",
+   "body_ar": "سَلامة تحب التمر المحشو بعد العطش.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "craft",
+     "target": "food_stuffed_date",
+     "need": 1,
+     "text_ar": "اصنع تمرًا محشوًا",
+     "pos": [
+      -400,
+      450
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 240,
+    "xp": 260,
+    "item": "item_water_flask_big",
+    "item_count": 1,
+    "text_ar": "مكافأة: 240 فلسًا و260 خبرة و1 × قارورة ماء كبيرة"
+   }
+  },
+  {
+   "id": "side_16",
+   "chain": "side",
+   "region": "heights",
+   "npc": "hajar",
+   "title_ar": "حساء صقيعي",
+   "body_ar": "حَجَر لا يعمل بلا حساءٍ ساخن.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "food_frost_soup",
+     "need": 1,
+     "text_ar": "اجمع حساءً صقيعيًا",
+     "pos": [
+      1400,
+      -1350
+     ],
+     "consume": true
+    }
+   ],
+   "reward": {
+    "seals": 320,
+    "xp": 360,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 320 فلسًا و360 خبرة"
+   }
+  },
+  {
+   "id": "side_17",
+   "chain": "side",
+   "region": "forest",
+   "npc": "lantern_town:1",
+   "title_ar": "كتاب السمّ",
+   "body_ar": "نسج كتب السمّ يحتاج عشبًا وقصبًا.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "craft",
+     "target": "tome_poison",
+     "need": 1,
+     "text_ar": "انسج كتاب سمّ",
+     "pos": [
+      400,
+      -450
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 260,
+    "xp": 300,
+    "item": "item_antidote",
+    "item_count": 1,
+    "text_ar": "مكافأة: 260 فلسًا و300 خبرة و1 × ترياق"
+   }
+  },
+  {
+   "id": "side_18",
+   "chain": "side",
+   "region": "salt",
+   "npc": "salt_market:3",
+   "title_ar": "سمك مملّح",
+   "body_ar": "طبّاخ السوق يملّح سمك النحاس للطريق.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "craft",
+     "target": "food_salt_cure",
+     "need": 1,
+     "text_ar": "اصنع سمكًا مملّحًا",
+     "pos": [
+      400,
+      1350
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 280,
+    "xp": 320,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 280 فلسًا و320 خبرة"
+   }
+  },
+  {
+   "id": "side_19",
+   "chain": "side",
+   "region": "reed",
+   "npc": "reed_port:2",
+   "title_ar": "حرير القصب",
+   "body_ar": "نسّاجة القصب تطلب حريرًا خفيفًا كالماء.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "mat_reed_silk",
+     "need": 4,
+     "text_ar": "اجمع ٤ حرير قصب",
+     "pos": [
+      6400,
+      3600
+     ],
+     "consume": true
+    }
+   ],
+   "reward": {
+    "seals": 340,
+    "xp": 390,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 340 فلسًا و390 خبرة"
+   }
+  },
+  {
+   "id": "side_20",
+   "chain": "side",
+   "region": "nebula",
+   "npc": "lantern_town:0",
+   "title_ar": "بلّور المرايا",
+   "body_ar": "حارسة الفوانيس تصلح مرايا المواقد.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "mat_mirror_crystal",
+     "need": 3,
+     "text_ar": "اجمع ٣ بلّور مرايا",
+     "pos": [
+      6200,
+      -3600
+     ],
+     "consume": true
+    }
+   ],
+   "reward": {
+    "seals": 360,
+    "xp": 410,
+    "item": "gem_shadow",
+    "item_count": 1,
+    "text_ar": "مكافأة: 360 فلسًا و410 خبرة و1 × جوهرة الظلّ"
+   }
+  },
+  {
+   "id": "side_21",
+   "chain": "side",
+   "region": "salt",
+   "npc": "salt_market:1",
+   "title_ar": "محلول الملح",
+   "body_ar": "تاجر الملح يكسر قشرة الأمير بالماء والملح.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "mat_salt_brine",
+     "need": 3,
+     "text_ar": "اجمع ٣ محلول ملح",
+     "pos": [
+      6600,
+      300
+     ],
+     "consume": true
+    }
+   ],
+   "reward": {
+    "seals": 380,
+    "xp": 430,
+    "item": "",
+    "item_count": 0,
+    "text_ar": "مكافأة: 380 فلسًا و430 خبرة"
+   }
+  },
+  {
+   "id": "side_22",
+   "chain": "side",
+   "region": "anvil",
+   "npc": "mine_village:1",
+   "title_ar": "خبر القمم",
+   "body_ar": "تلميذ الحدّاد يريد سماع خبر حدّاد القمم.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "mine_village:1",
+     "need": 1,
+     "text_ar": "تحدّث مع تلميذ الحدّاد في قرية المناجم",
+     "pos": [
+      -600,
+      -3800
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 300,
+    "xp": 340,
+    "item": "mat_foundry_heart",
+    "item_count": 1,
+    "text_ar": "مكافأة: 300 فلسًا و340 خبرة و1 × قلب مسبك"
+   }
+  },
+  {
+   "id": "side_23",
+   "chain": "side",
+   "region": "canyon",
+   "npc": "well_town:0",
+   "title_ar": "ماء الغرباء",
+   "body_ar": "حارسة الآبار تقول: شارك الماء، يشاركك الطريق.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "well_town:0",
+     "need": 1,
+     "text_ar": "تحدّث مع حارسة الآبار",
+     "pos": [
+      200,
+      3800
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 280,
+    "xp": 320,
+    "item": "item_water_flask_big",
+    "item_count": 1,
+    "text_ar": "مكافأة: 280 فلسًا و320 خبرة و1 × قارورة ماء كبيرة"
+   }
+  },
+  {
+   "id": "side_24",
+   "chain": "side",
+   "region": "drowned",
+   "npc": "tide_town:1",
+   "title_ar": "حطام المدّ",
+   "body_ar": "تاجرة الحطام تشتري ما يعيده المدّ.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "tide_town:1",
+     "need": 1,
+     "text_ar": "تحدّث مع تاجرة الحطام في بلدة المدّ",
+     "pos": [
+      -6000,
+      3800
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 420,
+    "xp": 480,
+    "item": "gem_copper",
+    "item_count": 1,
+    "text_ar": "مكافأة: 420 فلسًا و480 خبرة و1 × جوهرة النحاس"
+   }
+  },
+  {
+   "id": "boss_bridge",
+   "chain": "boss",
+   "region": "hub",
+   "npc": "rasif",
+   "title_ar": "قبل المواجهة: حارس الجسر",
+   "body_ar": "وُعد أن لا يعبر أحدٌ إلا بإذنه، فصار هو نفسه لا يستطيع العبور. اكسر مراسي السلاسل الأربع.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:bridge",
+     "need": 1,
+     "text_ar": "اهزم حارس الجسر",
+     "pos": [
+      2250,
+      450
+     ],
+     "consume": false
+    },
+    {
+     "type": "talk",
+     "target": "rasif",
+     "need": 1,
+     "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "pos": [
+      2250,
+      450
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 300,
+    "xp": 500,
+    "item": "gem_ember",
+    "item_count": 1,
+    "text_ar": "مكافأة: 300 فلسًا و500 خبرة و1 × جوهرة الجمر"
+   },
+   "boss": "bridge",
+   "pre_ar": "وُعد أن لا يعبر أحدٌ إلا بإذنه، فصار هو نفسه لا يستطيع العبور. اكسر مراسي السلاسل الأربع.",
+   "aftermath_ar": "سقط حارس الجسر، وصار العبور حرًّا. السلاسل صامتة أخيرًا.",
+   "npc_aftermath_ar": "رَاسِف: «سمعتُ السلاسل تسقط من هنا. الوادي يتنفّس يا {hero}.»"
+  },
+  {
+   "id": "boss_nassaj",
+   "chain": "boss",
+   "region": "hub",
+   "npc": "lantern_town:3",
+   "title_ar": "قبل المواجهة: نسّاج الظلّ",
+   "body_ar": "وُعد بظلٍّ لا ينكشف، فصار يخاف النور. أشعل المواقد الأربعة لتعميه.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:nassaj",
+     "need": 1,
+     "text_ar": "اهزم نسّاج الظلّ",
+     "pos": [
+      2000,
+      -450
+     ],
+     "consume": false
+    },
+    {
+     "type": "talk",
+     "target": "lantern_town:3",
+     "need": 1,
+     "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "pos": [
+      500,
+      380
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 500,
+    "xp": 800,
+    "item": "gem_shadow",
+    "item_count": 1,
+    "text_ar": "مكافأة: 500 فلسًا و800 خبرة و1 × جوهرة الظلّ"
+   },
+   "boss": "nassaj",
+   "pre_ar": "وُعد بظلٍّ لا ينكشف، فصار يخاف النور. أشعل المواقد الأربعة لتعميه.",
+   "aftermath_ar": "انقطع نسيج الظلّ، وعاد ضوء الغابة إلى الشجر.",
+   "npc_aftermath_ar": "راوية البلدة: «الفوانيس لا ترتجف الليلة. شكرًا يا حدّاد.»"
+  },
+  {
+   "id": "boss_ghawwas",
+   "chain": "boss",
+   "region": "hub",
+   "npc": "reed_port:3",
+   "title_ar": "قبل المواجهة: الغوّاص",
+   "body_ar": "وُعد أن لا يغرق شيءٌ منه، فصار لا يترك شيئًا يطفو. ارمِ الطُعم عند الأحواض.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:ghawwas",
+     "need": 1,
+     "text_ar": "اهزم الغوّاص",
+     "pos": [
+      2000,
+      1350
+     ],
+     "consume": false
+    },
+    {
+     "type": "talk",
+     "target": "reed_port:3",
+     "need": 1,
+     "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "pos": [
+      500,
+      380
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 650,
+    "xp": 1000,
+    "item": "gem_copper",
+    "item_count": 1,
+    "text_ar": "مكافأة: 650 فلسًا و1000 خبرة و1 × جوهرة النحاس"
+   },
+   "boss": "ghawwas",
+   "pre_ar": "وُعد أن لا يغرق شيءٌ منه، فصار لا يترك شيئًا يطفو. ارمِ الطُعم عند الأحواض.",
+   "aftermath_ar": "طفا ما كان غارقًا، وسكن ماء السبخة.",
+   "npc_aftermath_ar": "الغوّاص العجوز: «المدّ ردّ ما أخذ أخيرًا.»"
+  },
+  {
+   "id": "boss_marid",
+   "chain": "boss",
+   "region": "hub",
+   "npc": "salama",
+   "title_ar": "قبل المواجهة: المارِد",
+   "body_ar": "وُعد بصهدٍ لا يرحم أعداءه، فصار لا يرحم نفسه. الظلّ والماء يكسرانه.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:marid",
+     "need": 1,
+     "text_ar": "اهزم المارِد",
+     "pos": [
+      -800,
+      450
+     ],
+     "consume": false
+    },
+    {
+     "type": "talk",
+     "target": "salama",
+     "need": 1,
+     "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "pos": [
+      -800,
+      450
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 800,
+    "xp": 1300,
+    "item": "gem_mirage",
+    "item_count": 1,
+    "text_ar": "مكافأة: 800 فلسًا و1300 خبرة و1 × جوهرة السراب"
+   },
+   "boss": "marid",
+   "pre_ar": "وُعد بصهدٍ لا يرحم أعداءه، فصار لا يرحم نفسه. الظلّ والماء يكسرانه.",
+   "aftermath_ar": "بردت رمال الصحراء، وعاد الظلّ ملاذًا.",
+   "npc_aftermath_ar": "سَلامة: «اجلس في ظلّي. الحساب انتهى، والماء على حسابي.»"
+  },
+  {
+   "id": "boss_banna",
+   "chain": "boss",
+   "region": "hub",
+   "npc": "hajar",
+   "title_ar": "قبل المواجهة: البنّاء",
+   "body_ar": "وُعد أن يبني عرشًا لا يموت، فأخذ الحديد يديه. اضرب اليد العالقة.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:banna",
+     "need": 1,
+     "text_ar": "اهزم البنّاء",
+     "pos": [
+      2050,
+      -1350
+     ],
+     "consume": false
+    },
+    {
+     "type": "talk",
+     "target": "hajar",
+     "need": 1,
+     "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "pos": [
+      2050,
+      -1350
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 1000,
+    "xp": 1600,
+    "item": "gem_frost",
+    "item_count": 1,
+    "text_ar": "مكافأة: 1000 فلسًا و1600 خبرة و1 × جوهرة الصقيع"
+   },
+   "boss": "banna",
+   "pre_ar": "وُعد أن يبني عرشًا لا يموت، فأخذ الحديد يديه. اضرب اليد العالقة.",
+   "aftermath_ar": "توقّف البناء، وبقي ما بُني شاهدًا لا سجنًا.",
+   "npc_aftermath_ar": "حَجَر: «بنيتَ شيئًا يبقى يا {hero}: طريقًا حرًّا.»"
+  },
+  {
+   "id": "boss_katib",
+   "chain": "boss",
+   "region": "hub",
+   "npc": "tide_town:2",
+   "title_ar": "قبل المواجهة: كاتب العهد",
+   "body_ar": "وُعد أن يُكتب عهده فلا يُمحى، فصار عبدًا لما كتب. قاطع كتابته وحطّم مكاتبه.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:katib",
+     "need": 1,
+     "text_ar": "اهزم كاتب العهد",
+     "pos": [
+      -1800,
+      900
+     ],
+     "consume": false
+    },
+    {
+     "type": "talk",
+     "target": "tide_town:2",
+     "need": 1,
+     "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "pos": [
+      500,
+      380
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 1200,
+    "xp": 1900,
+    "item": "gem_storm",
+    "item_count": 1,
+    "text_ar": "مكافأة: 1200 فلسًا و1900 خبرة و1 × جوهرة العاصفة"
+   },
+   "boss": "katib",
+   "pre_ar": "وُعد أن يُكتب عهده فلا يُمحى، فصار عبدًا لما كتب. قاطع كتابته وحطّم مكاتبه.",
+   "aftermath_ar": "انقطع الحبر، وصارت العقود قابلة للمحو والرحمة.",
+   "npc_aftermath_ar": "كاتبة الأرشيف: «أول صفحةٍ بيضاء منذ مئة عام.»"
+  },
+  {
+   "id": "boss_seventh",
+   "chain": "boss",
+   "region": "hub",
+   "npc": "rasif",
+   "title_ar": "قبل المواجهة: الملك السابع",
+   "body_ar": "وُعد بعرشٍ مكتمل، فاكتمل العرش وصار قفصه. اكسر المقاعد الباردة حوله.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:seventh",
+     "need": 1,
+     "text_ar": "اهزم الملك السابع",
+     "pos": [
+      -1800,
+      -1350
+     ],
+     "consume": false
+    },
+    {
+     "type": "talk",
+     "target": "rasif",
+     "need": 1,
+     "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "pos": [
+      -1800,
+      -1350
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 1800,
+    "xp": 3000,
+    "item": "gem_void",
+    "item_count": 1,
+    "text_ar": "مكافأة: 1800 فلسًا و3000 خبرة و1 × جوهرة الفراغ"
+   },
+   "boss": "seventh",
+   "pre_ar": "وُعد بعرشٍ مكتمل، فاكتمل العرش وصار قفصه. اكسر المقاعد الباردة حوله.",
+   "aftermath_ar": "سقط الملك السابع، وبقي العرش فارغًا ينتظر اختيارك.",
+   "npc_aftermath_ar": "رَاسِف: «العرش فارغ يا {hero}. لا تجلس قبل أن تعرف الثمن.»"
+  },
+  {
+   "id": "boss_rootheart",
+   "chain": "boss",
+   "region": "hub",
+   "npc": "rasif",
+   "title_ar": "قبل المواجهة: قلب الجذر",
+   "body_ar": "وُعد بجذرٍ لا يموت، فصار قلبه مكشوفًا للنار. أشعل المواقد الثلاثة.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:rootheart",
+     "need": 1,
+     "text_ar": "اهزم قلب الجذر",
+     "pos": [
+      -2700,
+      650
+     ],
+     "consume": false
+    },
+    {
+     "type": "talk",
+     "target": "rasif",
+     "need": 1,
+     "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "pos": [
+      -2700,
+      650
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 1500,
+    "xp": 2400,
+    "item": "gem_void",
+    "item_count": 1,
+    "text_ar": "مكافأة: 1500 فلسًا و2400 خبرة و1 × جوهرة الفراغ"
+   },
+   "boss": "rootheart",
+   "pre_ar": "وُعد بجذرٍ لا يموت، فصار قلبه مكشوفًا للنار. أشعل المواقد الثلاثة.",
+   "aftermath_ar": "سكن قلب الجذر، وهدأت جذور البوار.",
+   "npc_aftermath_ar": "رَاسِف: «الجذور لا تنادي اسمك بعد اليوم.»"
+  },
+  {
+   "id": "boss_proud",
+   "chain": "boss",
+   "region": "hub",
+   "npc": "qatir",
+   "title_ar": "قبل المواجهة: الملك المتكبّر",
+   "body_ar": "وُعد بمرآةٍ لا تكذب، فصار لا يرى إلا نفسه. تجنّب شظايا المرآة.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:proud",
+     "need": 1,
+     "text_ar": "اهزم الملك المتكبّر",
+     "pos": [
+      2450,
+      -2250
+     ],
+     "consume": false
+    },
+    {
+     "type": "talk",
+     "target": "qatir",
+     "need": 1,
+     "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "pos": [
+      2450,
+      -2250
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 900,
+    "xp": 1400,
+    "item": "item_enchant_protection",
+    "item_count": 1,
+    "text_ar": "مكافأة: 900 فلسًا و1400 خبرة و1 × حجر حماية التسحير"
+   },
+   "boss": "proud",
+   "pre_ar": "وُعد بمرآةٍ لا تكذب، فصار لا يرى إلا نفسه. تجنّب شظايا المرآة.",
+   "aftermath_ar": "انكسرت المرآة، وظهر الحدّاد الصامت في الطابق السادس.",
+   "npc_aftermath_ar": "قَطِير: «البرج أخفّ اليوم. حتى المطرقة تبتسم.»"
+  },
+  {
+   "id": "boss_qabid",
+   "chain": "boss",
+   "region": "hub",
+   "npc": "qatir",
+   "title_ar": "قبل المواجهة: قابض الرماد",
+   "body_ar": "وُعد أن يقبض رماد العالم، فصارت الدوّامة تقبضه. أشعل مواقد الطابق التاسع.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:qabid",
+     "need": 1,
+     "text_ar": "اهزم قابض الرماد",
+     "pos": [
+      2450,
+      -2250
+     ],
+     "consume": false
+    },
+    {
+     "type": "talk",
+     "target": "qatir",
+     "need": 1,
+     "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "pos": [
+      2450,
+      -2250
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 1600,
+    "xp": 2600,
+    "item": "gem_ember",
+    "item_count": 1,
+    "text_ar": "مكافأة: 1600 فلسًا و2600 خبرة و1 × جوهرة الجمر"
+   },
+   "boss": "qabid",
+   "pre_ar": "وُعد أن يقبض رماد العالم، فصارت الدوّامة تقبضه. أشعل مواقد الطابق التاسع.",
+   "aftermath_ar": "انطفأت دوّامة الرماد، واكتمل صعود البرج.",
+   "npc_aftermath_ar": "قَطِير: «قابض الرماد سقط. البرج يعرف اسمك الآن.»"
+  },
+  {
+   "id": "boss_nebula",
+   "chain": "boss",
+   "region": "hub",
+   "npc": "lantern_town:0",
+   "title_ar": "قبل المواجهة: حارس السديم",
+   "body_ar": "وُعد بنجومٍ تحرسه، فصارت تسقط عليه. أشعل مرايا المواقد الثلاثة.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:nebula",
+     "need": 1,
+     "text_ar": "اهزم حارس السديم",
+     "pos": [
+      8800,
+      -3800
+     ],
+     "consume": false
+    },
+    {
+     "type": "talk",
+     "target": "lantern_town:0",
+     "need": 1,
+     "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "pos": [
+      500,
+      380
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 700,
+    "xp": 1100,
+    "item": "gem_shadow",
+    "item_count": 1,
+    "text_ar": "مكافأة: 700 فلسًا و1100 خبرة و1 × جوهرة الظلّ"
+   },
+   "boss": "nebula",
+   "pre_ar": "وُعد بنجومٍ تحرسه، فصارت تسقط عليه. أشعل مرايا المواقد الثلاثة.",
+   "aftermath_ar": "سكن السديم، وعادت النجوم إلى أماكنها.",
+   "npc_aftermath_ar": "حارسة الفوانيس: «فانوسك أهدأ، وسماؤنا أصفى.»"
+  },
+  {
+   "id": "boss_salt",
+   "chain": "boss",
+   "region": "hub",
+   "npc": "salt_market:1",
+   "title_ar": "قبل المواجهة: أمير الملح",
+   "body_ar": "وُعد بقشرةٍ لا تنكسر، فحبس نفسه داخلها. بلّل أحواض الملح الثلاثة.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:salt",
+     "need": 1,
+     "text_ar": "اهزم أمير الملح",
+     "pos": [
+      9000,
+      300
+     ],
+     "consume": false
+    },
+    {
+     "type": "talk",
+     "target": "salt_market:1",
+     "need": 1,
+     "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "pos": [
+      500,
+      380
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 800,
+    "xp": 1250,
+    "item": "gem_mirage",
+    "item_count": 1,
+    "text_ar": "مكافأة: 800 فلسًا و1250 خبرة و1 × جوهرة السراب"
+   },
+   "boss": "salt",
+   "pre_ar": "وُعد بقشرةٍ لا تنكسر، فحبس نفسه داخلها. بلّل أحواض الملح الثلاثة.",
+   "aftermath_ar": "انكسرت قشرة الأمير، وعادت القوافل تعبر.",
+   "npc_aftermath_ar": "تاجر الملح: «الطريق مفتوح، والملح بلا خوف.»"
+  },
+  {
+   "id": "boss_reed",
+   "chain": "boss",
+   "region": "hub",
+   "npc": "reed_port:1",
+   "title_ar": "قبل المواجهة: سيّدة القصب",
+   "body_ar": "وُعدت بماءٍ يطيعها، فصارت لا تطفو إلا بطُعم. ارمِ الطُعم عند الأحواض الثلاثة.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:reed",
+     "need": 1,
+     "text_ar": "اهزم سيّدة القصب",
+     "pos": [
+      9000,
+      4200
+     ],
+     "consume": false
+    },
+    {
+     "type": "talk",
+     "target": "reed_port:1",
+     "need": 1,
+     "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "pos": [
+      500,
+      380
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 750,
+    "xp": 1200,
+    "item": "gem_copper",
+    "item_count": 1,
+    "text_ar": "مكافأة: 750 فلسًا و1200 خبرة و1 × جوهرة النحاس"
+   },
+   "boss": "reed",
+   "pre_ar": "وُعدت بماءٍ يطيعها، فصارت لا تطفو إلا بطُعم. ارمِ الطُعم عند الأحواض الثلاثة.",
+   "aftermath_ar": "هدأ ميناء القصب، وعادت السفن تطفو بسلام.",
+   "npc_aftermath_ar": "تاجرة السمك: «الماء لا يأخذ أجرةً بعد اليوم.»"
+  },
+  {
+   "id": "boss_anvil",
+   "chain": "boss",
+   "region": "hub",
+   "npc": "mine_village:1",
+   "title_ar": "قبل المواجهة: حدّاد القمم",
+   "body_ar": "وُعد بمطرقةٍ لا تتعب، فصارت يده تعلق في الجليد. اكسر مفاصلها.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:anvil",
+     "need": 1,
+     "text_ar": "اهزم حدّاد القمم",
+     "pos": [
+      3800,
+      -4400
+     ],
+     "consume": false
+    },
+    {
+     "type": "talk",
+     "target": "mine_village:1",
+     "need": 1,
+     "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "pos": [
+      500,
+      380
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 1100,
+    "xp": 1750,
+    "item": "gem_frost",
+    "item_count": 1,
+    "text_ar": "مكافأة: 1100 فلسًا و1750 خبرة و1 × جوهرة الصقيع"
+   },
+   "boss": "anvil",
+   "pre_ar": "وُعد بمطرقةٍ لا تتعب، فصارت يده تعلق في الجليد. اكسر مفاصلها.",
+   "aftermath_ar": "سكتت مطارق القمم، وعاد صوت السندان بشريًّا.",
+   "npc_aftermath_ar": "تلميذ الحدّاد: «سمعتُ الصمت في المسبك. إنه جميل.»"
+  },
+  {
+   "id": "boss_canyon",
+   "chain": "boss",
+   "region": "hub",
+   "npc": "well_town:3",
+   "title_ar": "قبل المواجهة: كاتب الآبار",
+   "body_ar": "وُعد أن يكتب أسماء العطشى، فصارت الآبار تنفجر حيث وقف. قاطع كتابته.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:canyon",
+     "need": 1,
+     "text_ar": "اهزم كاتب الآبار",
+     "pos": [
+      3600,
+      4600
+     ],
+     "consume": false
+    },
+    {
+     "type": "talk",
+     "target": "well_town:3",
+     "need": 1,
+     "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "pos": [
+      500,
+      380
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 1050,
+    "xp": 1700,
+    "item": "gem_mirage",
+    "item_count": 1,
+    "text_ar": "مكافأة: 1050 فلسًا و1700 خبرة و1 × جوهرة السراب"
+   },
+   "boss": "canyon",
+   "pre_ar": "وُعد أن يكتب أسماء العطشى، فصارت الآبار تنفجر حيث وقف. قاطع كتابته.",
+   "aftermath_ar": "سكنت الآبار، وصار الماء يُقسم بالعدل.",
+   "npc_aftermath_ar": "كاتب البلدة: «أكتب اليوم أسماء الشاربين، لا العطشى.»"
+  },
+  {
+   "id": "boss_balcony",
+   "chain": "boss",
+   "region": "hub",
+   "npc": "balcony_outpost:0",
+   "title_ar": "قبل المواجهة: حارس الشرفة",
+   "body_ar": "وُعد بمقعدٍ يرى الحِجاب، فصار لا يستطيع القيام. اكسر المقاعد الباردة الثلاثة.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:balcony",
+     "need": 1,
+     "text_ar": "اهزم حارس الشرفة",
+     "pos": [
+      -8000,
+      -4400
+     ],
+     "consume": false
+    },
+    {
+     "type": "talk",
+     "target": "balcony_outpost:0",
+     "need": 1,
+     "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "pos": [
+      500,
+      380
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 1300,
+    "xp": 2100,
+    "item": "gem_void",
+    "item_count": 1,
+    "text_ar": "مكافأة: 1300 فلسًا و2100 خبرة و1 × جوهرة الفراغ"
+   },
+   "boss": "balcony",
+   "pre_ar": "وُعد بمقعدٍ يرى الحِجاب، فصار لا يستطيع القيام. اكسر المقاعد الباردة الثلاثة.",
+   "aftermath_ar": "هدأت ريح الشرفة، وبقي الحِجاب بعيدًا كما يجب.",
+   "npc_aftermath_ar": "المراقبة: «المقاعد فارغة. ننام الليلة بلا همس.»"
+  },
+  {
+   "id": "boss_drowned",
+   "chain": "boss",
+   "region": "hub",
+   "npc": "tide_town:0",
+   "title_ar": "قبل المواجهة: قاضي المدّ",
+   "body_ar": "وُعد بحكمٍ لا يُستأنف، فصار المدّ يحاكمه. فعّل قضبان البرق الثلاثة.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:drowned",
+     "need": 1,
+     "text_ar": "اهزم قاضي المدّ",
+     "pos": [
+      -8000,
+      4400
+     ],
+     "consume": false
+    },
+    {
+     "type": "talk",
+     "target": "tide_town:0",
+     "need": 1,
+     "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "pos": [
+      500,
+      380
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 1250,
+    "xp": 2000,
+    "item": "gem_storm",
+    "item_count": 1,
+    "text_ar": "مكافأة: 1250 فلسًا و2000 خبرة و1 × جوهرة العاصفة"
+   },
+   "boss": "drowned",
+   "pre_ar": "وُعد بحكمٍ لا يُستأنف، فصار المدّ يحاكمه. فعّل قضبان البرق الثلاثة.",
+   "aftermath_ar": "انتهى حكم المدّ، وعاد البحر يردّ بلا ثمن.",
+   "npc_aftermath_ar": "حارس المدّ: «المدّ هادئ. الحكم الأخير كان عادلًا.»"
+  },
+  {
+   "id": "boss_waste_deep",
+   "chain": "boss",
+   "region": "hub",
+   "npc": "rasif",
+   "title_ar": "قبل المواجهة: جذر البوار",
+   "body_ar": "وُعد بجذرٍ يبتلع الوعود المكسورة، فابتلع نفسه. أشعل مواقد الجذور الثلاثة.",
+   "prereq": "",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "boss:waste_deep",
+     "need": 1,
+     "text_ar": "اهزم جذر البوار",
+     "pos": [
+      -8000,
+      0
+     ],
+     "consume": false
+    },
+    {
+     "type": "talk",
+     "target": "rasif",
+     "need": 1,
+     "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "pos": [
+      -8000,
+      0
+     ],
+     "consume": false
+    }
+   ],
+   "reward": {
+    "seals": 1700,
+    "xp": 2800,
+    "item": "gem_void",
+    "item_count": 1,
+    "text_ar": "مكافأة: 1700 فلسًا و2800 خبرة و1 × جوهرة الفراغ"
+   },
+   "boss": "waste_deep",
+   "pre_ar": "وُعد بجذرٍ يبتلع الوعود المكسورة، فابتلع نفسه. أشعل مواقد الجذور الثلاثة.",
+   "aftermath_ar": "سكن جذر البوار، وصارت الوعود المكسورة رمادًا فقط.",
+   "npc_aftermath_ar": "رَاسِف: «أعمق جذرٍ سقط يا {hero}. الطريق إلى البيت أقرب.»"
+  }
+ ]
+}

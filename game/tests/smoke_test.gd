@@ -1059,7 +1059,7 @@ func _run() -> void:
 	var dinars_before_fr2: int = main.progression.count("seal_fals")
 	check(main.interact().begins_with("fr_town") and main.progression.count("seal_fals") >= dinars_before_fr2 + 300 and int(main.progression.lw_npc_memory.get("well_town:0", 0)) >= 1, "fr2 payback stranger + npc memory")
 	main._vs_close_service()
-	check(main.FR_EVENT_DEFS.size() == 12, "fr2 12 global events")
+	check(main.FR_EVENT_DEFS.size() == 13 and main.FR_EVENT_DEFS.has("rare_beast"), "fr2 13 global events incl W04 rare beast")
 	for evid in ["honor_duel", "treasure_guardian", "monster_migration", "lost_pet", "weather_surge", "secret_seller"]:
 		main.fr_event = {}; main.progression.ev_cooldowns.erase(evid)
 		check(main._fr_spawn_event(evid), "fr2 event spawns " + evid)
