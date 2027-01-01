@@ -117,28 +117,30 @@ const MONSTER_TYPES := {
 	"haris_albawwar": {"name_ar": "حارس البوار", "hp": 1100, "dmg": 48, "speed": 74.0, "acc": 48, "eva": 14, "def": 34, "aggro": 400.0, "respawn": 420.0, "xp": 700, "shield": 100, "color": Color("#5A4A44"), "size": Vector2(68, 76), "trick": "shielded", "weak": {"weapon": "blunt", "mult": 1.25, "hint_ar": "يضعف أمام الضربات الثقيلة"}},
 }
 
+# F4 gathering grind: node XP scaled by region band; best node per gathering
+# skill = 15-25 nodes/level at Lv59 (balance_sim_test asserts).
 const NODE_TYPES := {
-	"node_cold_iron": {"name_ar": "صخرة الحديد البارد", "skill": "mining", "strikes": 3, "strike_time": 1.2, "yield_id": "mat_cold_iron_ore", "yield_min": 1, "yield_max": 2, "xp": 10, "respawn": 60.0, "color": Color("#8A8D93"), "tier": 1},
-	"node_cold_iron_rich": {"name_ar": "عرق حديد غني", "skill": "mining", "strikes": 4, "strike_time": 1.2, "yield_id": "mat_cold_iron_ore", "yield_min": 3, "yield_max": 4, "xp": 20, "respawn": 180.0, "color": Color("#B9C4CC"), "tier": 1},
-	"node_ash_tree": {"name_ar": "شجرة رماد", "skill": "woodcutting", "strikes": 4, "strike_time": 1.0, "yield_id": "mat_ash_wood", "yield_min": 2, "yield_max": 3, "xp": 10, "respawn": 75.0, "color": Color("#4A4A4F"), "tier": 1},
-	"node_darkwood": {"name_ar": "شجرة خشب الظلّ", "skill": "woodcutting", "strikes": 5, "strike_time": 1.1, "yield_id": "mat_darkwood", "yield_min": 2, "yield_max": 3, "xp": 25, "respawn": 120.0, "color": Color("#14201C"), "tier": 1},
-	"node_poison_herb": {"name_ar": "عشب السمّ", "skill": "carving", "strikes": 3, "strike_time": 0.9, "yield_id": "mat_poison_herb", "yield_min": 1, "yield_max": 2, "xp": 25, "respawn": 100.0, "color": Color("#7FB069"), "tier": 1},
-	"node_salted_copper": {"name_ar": "نحاس مملّح", "skill": "mining", "strikes": 5, "strike_time": 1.3, "yield_id": "mat_salted_copper", "yield_min": 2, "yield_max": 3, "xp": 40, "respawn": 150.0, "color": Color("#B87333"), "tier": 2},
-	"node_reed": {"name_ar": "قصب السبخة", "skill": "woodcutting", "strikes": 3, "strike_time": 0.9, "yield_id": "mat_reed", "yield_min": 2, "yield_max": 4, "xp": 40, "respawn": 90.0, "color": Color("#5E7A4A"), "tier": 2},
-	"node_sandglass": {"name_ar": "صخرة زجاج رملي", "skill": "mining", "strikes": 4, "strike_time": 1.2, "yield_id": "mat_sandglass", "yield_min": 2, "yield_max": 3, "xp": 60, "respawn": 150.0, "color": Color("#D9B380"), "tier": 2},
-	"node_desert_palm": {"name_ar": "نخلة رماد صحراوية", "skill": "woodcutting", "strikes": 4, "strike_time": 1.1, "yield_id": "mat_palm_wood", "yield_min": 2, "yield_max": 3, "xp": 60, "respawn": 130.0, "color": Color("#A67C4E"), "tier": 2},
-	"node_salt_sahd": {"name_ar": "ملح الصهد", "skill": "mining", "strikes": 3, "strike_time": 1.0, "yield_id": "mat_salt", "yield_min": 1, "yield_max": 3, "xp": 60, "respawn": 120.0, "color": Color("#EDE3C8"), "tier": 2},
-	"node_frost_iron": {"name_ar": "عرق حديد صقيعي", "skill": "mining", "strikes": 5, "strike_time": 1.3, "yield_id": "mat_frost_iron", "yield_min": 2, "yield_max": 3, "xp": 85, "respawn": 180.0, "color": Color("#B9C4CC"), "tier": 3},
-	"node_frost_pine": {"name_ar": "صنوبر صقيعي", "skill": "woodcutting", "strikes": 5, "strike_time": 1.2, "yield_id": "mat_frost_wood", "yield_min": 2, "yield_max": 3, "xp": 85, "respawn": 160.0, "color": Color("#CFE3EC"), "tier": 3},
-	"node_ice_crystal": {"name_ar": "بلّورات جليد", "skill": "carving", "strikes": 4, "strike_time": 1.1, "yield_id": "mat_ice_crystal", "yield_min": 1, "yield_max": 2, "xp": 85, "respawn": 170.0, "color": Color("#5E8CA8"), "tier": 3},
-	"node_storm_ore": {"name_ar": "خام العاصفة", "skill": "mining", "strikes": 4, "strike_time": 1.3, "yield_id": "mat_storm_ore", "yield_min": 2, "yield_max": 3, "xp": 120, "respawn": 240.0, "color": Color("#F2E28A"), "tier": 3},
-	"node_drowned_wood": {"name_ar": "خشب غارق", "skill": "woodcutting", "strikes": 5, "strike_time": 1.2, "yield_id": "mat_drowned_wood", "yield_min": 2, "yield_max": 3, "xp": 120, "respawn": 200.0, "color": Color("#1F4A4A"), "tier": 3},
-	"node_void_iron": {"name_ar": "حديد الفراغ", "skill": "mining", "strikes": 5, "strike_time": 1.4, "yield_id": "mat_void_iron", "yield_min": 2, "yield_max": 3, "xp": 160, "respawn": 300.0, "color": Color("#6A4A8C"), "tier": 3},
-	"node_void_wood": {"name_ar": "خشب العدم", "skill": "woodcutting", "strikes": 5, "strike_time": 1.3, "yield_id": "mat_void_wood", "yield_min": 2, "yield_max": 3, "xp": 160, "respawn": 260.0, "color": Color("#14161D"), "tier": 3},
-	"node_waste_ash": {"name_ar": "رماد البوار", "skill": "mining", "strikes": 4, "strike_time": 1.2, "yield_id": "mat_waste_ash", "yield_min": 2, "yield_max": 4, "xp": 180, "respawn": 240.0, "color": Color("#8A8D93"), "tier": 3},
-	"node_mirror_crystal": {"name_ar": "بلّور المرايا", "skill": "carving", "strikes": 4, "strike_time": 1.1, "yield_id": "mat_mirror_crystal", "yield_min": 1, "yield_max": 2, "xp": 90, "respawn": 180.0, "color": Color("#9FE8C8"), "tier": 2},
-	"node_reed_silk": {"name_ar": "حرير القصب", "skill": "woodcutting", "strikes": 3, "strike_time": 0.9, "yield_id": "mat_reed_silk", "yield_min": 2, "yield_max": 3, "xp": 80, "respawn": 120.0, "color": Color("#CFE3EC"), "tier": 2},
-	"node_glowcap": {"name_ar": "فطر مضيء", "skill": "carving", "strikes": 3, "strike_time": 0.9, "yield_id": "mat_glowcap", "yield_min": 1, "yield_max": 3, "xp": 35, "respawn": 110.0, "color": Color("#9FE8C8"), "tier": 1},
+	"node_cold_iron": {"name_ar": "صخرة الحديد البارد", "skill": "mining", "strikes": 3, "strike_time": 1.2, "yield_id": "mat_cold_iron_ore", "yield_min": 1, "yield_max": 2, "xp": 20, "respawn": 60.0, "color": Color("#8A8D93"), "tier": 1},
+	"node_cold_iron_rich": {"name_ar": "عرق حديد غني", "skill": "mining", "strikes": 4, "strike_time": 1.2, "yield_id": "mat_cold_iron_ore", "yield_min": 3, "yield_max": 4, "xp": 40, "respawn": 180.0, "color": Color("#B9C4CC"), "tier": 1},
+	"node_ash_tree": {"name_ar": "شجرة رماد", "skill": "woodcutting", "strikes": 4, "strike_time": 1.0, "yield_id": "mat_ash_wood", "yield_min": 2, "yield_max": 3, "xp": 20, "respawn": 75.0, "color": Color("#4A4A4F"), "tier": 1},
+	"node_darkwood": {"name_ar": "شجرة خشب الظلّ", "skill": "woodcutting", "strikes": 5, "strike_time": 1.1, "yield_id": "mat_darkwood", "yield_min": 2, "yield_max": 3, "xp": 60, "respawn": 120.0, "color": Color("#14201C"), "tier": 1},
+	"node_poison_herb": {"name_ar": "عشب السمّ", "skill": "carving", "strikes": 3, "strike_time": 0.9, "yield_id": "mat_poison_herb", "yield_min": 1, "yield_max": 2, "xp": 60, "respawn": 100.0, "color": Color("#7FB069"), "tier": 1},
+	"node_salted_copper": {"name_ar": "نحاس مملّح", "skill": "mining", "strikes": 5, "strike_time": 1.3, "yield_id": "mat_salted_copper", "yield_min": 2, "yield_max": 3, "xp": 140, "respawn": 150.0, "color": Color("#B87333"), "tier": 2},
+	"node_reed": {"name_ar": "قصب السبخة", "skill": "woodcutting", "strikes": 3, "strike_time": 0.9, "yield_id": "mat_reed", "yield_min": 2, "yield_max": 4, "xp": 140, "respawn": 90.0, "color": Color("#5E7A4A"), "tier": 2},
+	"node_sandglass": {"name_ar": "صخرة زجاج رملي", "skill": "mining", "strikes": 4, "strike_time": 1.2, "yield_id": "mat_sandglass", "yield_min": 2, "yield_max": 3, "xp": 220, "respawn": 150.0, "color": Color("#D9B380"), "tier": 2},
+	"node_desert_palm": {"name_ar": "نخلة رماد صحراوية", "skill": "woodcutting", "strikes": 4, "strike_time": 1.1, "yield_id": "mat_palm_wood", "yield_min": 2, "yield_max": 3, "xp": 220, "respawn": 130.0, "color": Color("#A67C4E"), "tier": 2},
+	"node_salt_sahd": {"name_ar": "ملح الصهد", "skill": "mining", "strikes": 3, "strike_time": 1.0, "yield_id": "mat_salt", "yield_min": 1, "yield_max": 3, "xp": 220, "respawn": 120.0, "color": Color("#EDE3C8"), "tier": 2},
+	"node_frost_iron": {"name_ar": "عرق حديد صقيعي", "skill": "mining", "strikes": 5, "strike_time": 1.3, "yield_id": "mat_frost_iron", "yield_min": 2, "yield_max": 3, "xp": 450, "respawn": 180.0, "color": Color("#B9C4CC"), "tier": 3},
+	"node_frost_pine": {"name_ar": "صنوبر صقيعي", "skill": "woodcutting", "strikes": 5, "strike_time": 1.2, "yield_id": "mat_frost_wood", "yield_min": 2, "yield_max": 3, "xp": 450, "respawn": 160.0, "color": Color("#CFE3EC"), "tier": 3},
+	"node_ice_crystal": {"name_ar": "بلّورات جليد", "skill": "carving", "strikes": 4, "strike_time": 1.1, "yield_id": "mat_ice_crystal", "yield_min": 1, "yield_max": 2, "xp": 850, "respawn": 170.0, "color": Color("#5E8CA8"), "tier": 3},
+	"node_storm_ore": {"name_ar": "خام العاصفة", "skill": "mining", "strikes": 4, "strike_time": 1.3, "yield_id": "mat_storm_ore", "yield_min": 2, "yield_max": 3, "xp": 650, "respawn": 240.0, "color": Color("#F2E28A"), "tier": 3},
+	"node_drowned_wood": {"name_ar": "خشب غارق", "skill": "woodcutting", "strikes": 5, "strike_time": 1.2, "yield_id": "mat_drowned_wood", "yield_min": 2, "yield_max": 3, "xp": 650, "respawn": 200.0, "color": Color("#1F4A4A"), "tier": 3},
+	"node_void_iron": {"name_ar": "حديد الفراغ", "skill": "mining", "strikes": 5, "strike_time": 1.4, "yield_id": "mat_void_iron", "yield_min": 2, "yield_max": 3, "xp": 850, "respawn": 300.0, "color": Color("#6A4A8C"), "tier": 3},
+	"node_void_wood": {"name_ar": "خشب العدم", "skill": "woodcutting", "strikes": 5, "strike_time": 1.3, "yield_id": "mat_void_wood", "yield_min": 2, "yield_max": 3, "xp": 850, "respawn": 260.0, "color": Color("#14161D"), "tier": 3},
+	"node_waste_ash": {"name_ar": "رماد البوار", "skill": "mining", "strikes": 4, "strike_time": 1.2, "yield_id": "mat_waste_ash", "yield_min": 2, "yield_max": 4, "xp": 950, "respawn": 240.0, "color": Color("#8A8D93"), "tier": 3},
+	"node_mirror_crystal": {"name_ar": "بلّور المرايا", "skill": "carving", "strikes": 4, "strike_time": 1.1, "yield_id": "mat_mirror_crystal", "yield_min": 1, "yield_max": 2, "xp": 320, "respawn": 180.0, "color": Color("#9FE8C8"), "tier": 2},
+	"node_reed_silk": {"name_ar": "حرير القصب", "skill": "woodcutting", "strikes": 3, "strike_time": 0.9, "yield_id": "mat_reed_silk", "yield_min": 2, "yield_max": 3, "xp": 280, "respawn": 120.0, "color": Color("#CFE3EC"), "tier": 2},
+	"node_glowcap": {"name_ar": "فطر مضيء", "skill": "carving", "strikes": 3, "strike_time": 0.9, "yield_id": "mat_glowcap", "yield_min": 1, "yield_max": 3, "xp": 80, "respawn": 110.0, "color": Color("#9FE8C8"), "tier": 1},
 }
 
 const SKILL_AR := {"melee": "قتال", "magic": "سحر", "mining": "تعدين", "woodcutting": "قطع خشب", "fishing": "صيد", "smithing": "حدادة", "carving": "نحت", "cooking": "طبخ", "spellbinding": "نسج تعاويذ"}
@@ -450,6 +452,12 @@ var boss_bar_bg: ColorRect
 var boss_bar: ColorRect
 
 var boss_name_label: Label
+
+var f3_lair_banner_bg: Panel
+
+var f3_lair_banner: Label
+
+var f3_lair_banner_key := ""
 
 var boss_portrait: TextureRect
 

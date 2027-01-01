@@ -204,8 +204,9 @@ func _run() -> void:
 	check(main.interact() == "ash_pile", "ash pile recovered")
 	check(main.progression.count("seal_fals") == 20, "seals restored")
 	# XP level-up
-	var gained: int = main.progression.add_xp("mining", 40)
-	check(gained >= 1 and main.progression.skill_level("mining") >= 2, "skill level-up from XP curve")
+	var mining_before: int = main.progression.skill_level("mining")
+	var gained: int = main.progression.add_xp("mining", ProgressionData.xp_to_next(mining_before))
+	check(gained >= 1 and main.progression.skill_level("mining") > mining_before, "skill level-up from XP curve")
 	# pause/settings real controls
 	main._input(_key_event("pause_game"))
 	check(main.paused and main.pause_panel.visible, "pause/settings panel opens")

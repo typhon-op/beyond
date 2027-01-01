@@ -49,8 +49,18 @@ func _init() -> void:
 	var hours := total_kills * 2.5 / 60.0
 	print("SIM session_hours_to_60=%.1f (2.5 min/kill all-in)" % hours)
 	check(hours >= 18.0 and hours <= 28.0, "Lv60 in 18-28h session pace (got %.1f)" % hours)
-	# Gathering pace report (node XP caps ~180; informational, P1-6 out of scope)
-	print("SIM gathering_nodes_per_level_Lv59=%.0f at 180xp/node" % (float(ProgressionData.xp_to_next(59)) / 180.0))
+	# F4 gathering grind: best node per gathering skill = 15-25 nodes/level
+	# at Lv59, read from the real NODE_TYPES data (was ~105 at 180xp/node).
+	var state_data: GDScript = load("res://scripts/systems/state_data.gd")
+	var best_node_xp := {}
+	for type_id in state_data.NODE_TYPES:
+		var nd: Dictionary = state_data.NODE_TYPES[type_id]
+		var sk := String(nd["skill"])
+		best_node_xp[sk] = maxi(int(best_node_xp.get(sk, 0)), int(nd["xp"]))
+	for sk in ["mining", "woodcutting", "carving"]:
+		var npl := float(ProgressionData.xp_to_next(59)) / float(best_node_xp.get(sk, 1))
+		print("SIM gathering_nodes_per_level_Lv59 %s=%.1f at %dxp/node" % [sk, npl, int(best_node_xp.get(sk, 0))])
+		check(npl >= 15.0 and npl <= 25.0, "F4 %s nodes/level Lv59 in 15-25 (got %.1f)" % [sk, npl])
 
 	# --- HP: highest combat skill, no double-dip ---
 	var cap := ProgressionData.xp_total_for_level(60)
