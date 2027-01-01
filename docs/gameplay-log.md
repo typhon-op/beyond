@@ -63,3 +63,6 @@ Node XP in NODE_TYPES scaled by region band (valley 20, forest 60-80, marsh 140,
 - World door label (cut at screen edge) replaced by clamped HUD banner under top HUD, shown within 560px of lair door, hidden far/paused/service/map.
 - Map lair pin labels clamped inside map inner rect.
 - Test audit_f3_lair_banner_test: 1280x720, 1600x900, 2400x1080 rendered banner inside viewport+safe, failures=0; smoke failures=0. Screenshots shots-f3/ before/after inspected team-only.
+
+## L3 light / dusk visibility (2027-01-01, v2.6 plan)
+Audit: H04 rings existed but tint cap 0.34 was majority state (30s/hour clock, start alpha 0.292), bosses/wardens unringed, no per-region proof. Fix: dusk curve lightened ~38% (deepest 0.34->0.21, grey dawn 0.16->0.10, start ~0.18), region fog targets lowered (marsh 0.22->0.15, forest 0.20->0.14, hub/valley 0.08->0.05), rings width 3->4 alpha 0.75/0.85->0.95 + dark under-ring, boss/warden ground rings (bridge/tower/ra/rb/rc/fr_wardens, r68). Test audit_l3_light: tint curve + enemy ring visible at deepest dusk in all 16 regions + boss/warden rings, failures=0. Screenshots team-only shots-l3/before/hub.png (alpha 0.34) vs after. Needs phone: dusk readability verdict.

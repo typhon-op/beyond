@@ -931,13 +931,15 @@ func _fr_update_daynight(delta: float) -> void:
 		progression.day_time = fmod(progression.day_time + delta * 24.0 / 720.0, 24.0)
 	var h = progression.day_time
 	# v2.5 perpetual dusk: indigo/ember wash never lifts to daylight.
-	# Brightest is a grey dawn (alpha 0.16); deepest dusk 0.34 (H04: tint must never hide telegraphs/enemies).
-	var alpha = 0.26
-	if h < 5.0 or h >= 20.0: alpha = 0.34
-	elif h < 7.0: alpha = lerpf(0.34, 0.20, (h - 5.0) / 2.0)
-	elif h < 12.0: alpha = lerpf(0.20, 0.16, (h - 7.0) / 5.0)
-	elif h < 17.0: alpha = lerpf(0.16, 0.28, (h - 12.0) / 5.0)
-	elif h < 20.0: alpha = lerpf(0.28, 0.34, (h - 17.0) / 3.0)
+	# L3: curve lightened ~38% (H04 cap 0.34 was the majority state on the
+	# 30s/hour clock and read dim/brown). Grey dawn 0.10, deepest dusk 0.21;
+	# tint must never hide telegraphs/enemies/rings.
+	var alpha = 0.16
+	if h < 5.0 or h >= 20.0: alpha = 0.21
+	elif h < 7.0: alpha = lerpf(0.21, 0.12, (h - 5.0) / 2.0)
+	elif h < 12.0: alpha = lerpf(0.12, 0.10, (h - 7.0) / 5.0)
+	elif h < 17.0: alpha = lerpf(0.10, 0.17, (h - 12.0) / 5.0)
+	elif h < 20.0: alpha = lerpf(0.17, 0.21, (h - 17.0) / 3.0)
 	if fr_day_overlay:
 		var ember := clampf(1.0 - absf(h - 18.0) / 6.0, 0.0, 1.0)
 		fr_day_overlay.color = Color(0.05 + 0.10 * ember, 0.04, 0.16 - 0.06 * ember, alpha * (0.55 if lantern_on else 1.0))
@@ -1261,16 +1263,16 @@ func _vf3_tick() -> void:
 	# region fog drifts around hero; density/color by region (cheap, 6 puffs)
 	if vf3_done and not vf3_fog.is_empty():
 		var reg := _mx_region_at(progression.player_pos)
-		var target := 0.10
+		var target := 0.07
 		var tint := Color(0.82, 0.88, 0.95)
 		match reg:
-			"forest", "nebula": target = 0.20; tint = Color(0.70, 0.85, 0.78)
-			"marsh", "reed", "drowned": target = 0.22; tint = Color(0.72, 0.88, 0.84)
-			"ruins", "throne", "balcony": target = 0.17; tint = Color(0.78, 0.82, 0.95)
-			"waste": target = 0.15; tint = Color(0.80, 0.78, 0.80)
-			"desert", "canyon", "salt": target = 0.07; tint = Color(0.95, 0.85, 0.70)
-			"heights", "anvil": target = 0.16; tint = Color(0.85, 0.90, 1.0)
-			"hub", "valley": target = 0.08
+			"forest", "nebula": target = 0.14; tint = Color(0.70, 0.85, 0.78)
+			"marsh", "reed", "drowned": target = 0.15; tint = Color(0.72, 0.88, 0.84)
+			"ruins", "throne", "balcony": target = 0.12; tint = Color(0.78, 0.82, 0.95)
+			"waste": target = 0.10; tint = Color(0.80, 0.78, 0.80)
+			"desert", "canyon", "salt": target = 0.05; tint = Color(0.95, 0.85, 0.70)
+			"heights", "anvil": target = 0.11; tint = Color(0.85, 0.90, 1.0)
+			"hub", "valley": target = 0.05
 		vf3_fog_alpha = lerpf(vf3_fog_alpha, target, 0.02)
 		var t := Time.get_ticks_msec() / 1000.0
 		for i in range(vf3_fog.size()):

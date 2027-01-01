@@ -1356,16 +1356,24 @@ func _h04_ground_ring(radius: float, color: Color) -> Line2D:
 		var a := TAU * float(i) / 32.0
 		pts.append(Vector2(cos(a), sin(a) * 0.42) * radius)
 	ring.points = pts
-	ring.width = 3.0
+	ring.width = 4.0 # L3: width 3 under dusk tint was thin on a phone
 	ring.default_color = color
 	ring.antialiased = true
+	var under := Line2D.new() # L3 dark under-ring: contrast on pale ground too
+	under.points = pts
+	under.width = 7.0
+	under.default_color = Color(0.02, 0.02, 0.04, 0.55)
+	under.antialiased = true
+	under.position = Vector2(0, 2)
+	under.z_index = -1
+	ring.add_child(under)
 	add_child(ring)
 	return ring
 
 
 func _h04_tick_rings() -> void:
 	if h04_hero_ring == null or not is_instance_valid(h04_hero_ring):
-		h04_hero_ring = _h04_ground_ring(30.0, Color(1.0, 0.85, 0.45, 0.85))
+		h04_hero_ring = _h04_ground_ring(30.0, Color(1.0, 0.85, 0.45, 0.95))
 	h04_hero_ring.position = progression.player_pos + Vector2(0, 6)
 	h04_hero_ring.z_index = _depth_z(progression.player_pos.y) - 1
 	h04_hero_ring.visible = game_started and not hero_dead
@@ -1380,11 +1388,30 @@ func _h04_tick_rings() -> void:
 			var ring: Line2D = h04_rings.get(mid)
 			if ring == null or not is_instance_valid(ring):
 				var t: Dictionary = MONSTER_TYPES[m["type"]]
-				ring = _h04_ground_ring(maxf(float((t["size"] as Vector2).x) * 0.72, 26.0), Color(1.0, 0.45, 0.35, 0.75))
+				ring = _h04_ground_ring(maxf(float((t["size"] as Vector2).x) * 0.72, 26.0), Color(1.0, 0.42, 0.30, 0.95)) # L3 alpha up: dark sprites rely on ring
 				h04_rings[mid] = ring
 			ring.position = m["pos"] + Vector2(0, 6)
 			ring.z_index = _depth_z(m["pos"].y) - 1
 			ring.visible = true
+		# L3: bosses/wardens were unringed ("every enemy" failed, worst east).
+		var boss_dicts: Array = []
+		if not boss.is_empty(): boss_dicts.append(["bridge", boss])
+		if not vt_boss.is_empty(): boss_dicts.append(["tower", vt_boss])
+		for bd in [ra_bosses, rb_bosses, rc_bosses, fr_wardens]:
+			for bk in bd: boss_dicts.append([String(bk), bd[bk]])
+		for pair in boss_dicts:
+			var b: Dictionary = pair[1]
+			if not b.get("alive", false) or not b.has("pos"): continue
+			if progression.player_pos.distance_squared_to(b["pos"]) > 1100.0 * 1100.0: continue
+			var bkey := "boss:" + String(pair[0])
+			seen[bkey] = true
+			var bring: Line2D = h04_rings.get(bkey)
+			if bring == null or not is_instance_valid(bring):
+				bring = _h04_ground_ring(68.0, Color(1.0, 0.42, 0.30, 0.95))
+				h04_rings[bkey] = bring
+			bring.position = b["pos"] + Vector2(0, 6)
+			bring.z_index = _depth_z(b["pos"].y) - 1
+			bring.visible = true
 	for key in h04_rings.keys():
 		if not seen.has(key):
 			var ring = h04_rings[key]
