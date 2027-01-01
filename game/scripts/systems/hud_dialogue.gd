@@ -27,9 +27,9 @@ func _show_region(name_ar: String) -> void:
 func _update_hud(status := "") -> void:
 	if hud_hp_bar:
 		var frac := clampf(float(progression.hero_hp) / float(progression.max_hp()), 0.0, 1.0)
-		hud_hp_bar.size.x = 420.0 * frac
+		hud_hp_bar.size.x = 362.0 * frac # L1 card width
 		hud_hp_text.text = "%d / %d" % [progression.hero_hp, progression.max_hp()]
-		hud_meter_bar.size.x = 420.0 * clampf(meter / 100.0, 0.0, 1.0)
+		hud_meter_bar.size.x = 362.0 * clampf(meter / 100.0, 0.0, 1.0)
 		hud_meter_text.text = "الحديد %d%%" % int(meter)
 		heavy_btn.disabled = meter < 100.0
 		var w: Dictionary = weapon()
@@ -58,7 +58,7 @@ func _h03_tick() -> void:
 	if combat:
 		h03_combat_hud = true
 		if pol2_status_vbox: pol2_status_vbox.visible = false # weapon/skill stats/seals/resources
-		if ctl_hud_backing: ctl_hud_backing.size.y = 64.0 # backing shrinks to HP+meter; _mo_tick restores
+		if ctl_hud_backing: ctl_hud_backing.size.y = 104.0 # L1 slim card already HP+meter only
 		if idea_bonus_label: idea_bonus_label.visible = false
 		if hubfix_bonus_pill: hubfix_bonus_pill.visible = false
 		if ui_drawer_toggle: ui_drawer_toggle.visible = false
@@ -78,9 +78,43 @@ func _h03_tick() -> void:
 		if sc2_minimap_pill: sc2_minimap_pill.visible = false
 	elif h03_combat_hud:
 		h03_combat_hud = false
-		if pol2_status_vbox: pol2_status_vbox.visible = game_started
+		if pol2_status_vbox: pol2_status_vbox.visible = false # L1: stats/materials stay on hero screen
 		_apply_minimap_visibility(game_started)
 		# bonus pill/drawer/tracker/region/badge: their own ticks re-show as needed.
+
+	_l1_tick() # L1 goal banner size/fade
+
+
+# L1 goal banner: big (24) when it changes, fades/shrinks after 5s so it
+# stops competing with play. Tracker is created lazily, so style it here.
+func _l1_tick() -> void:
+	# older ticks (_mo/_vr) reset card geometry; L1 runs last and wins
+	if ctl_hud_backing:
+		ctl_hud_backing.position = Vector2(1046, 12); ctl_hud_backing.size = Vector2(542, 104)
+	if pol2_status_vbox:
+		pol2_status_vbox.visible = false
+	if name_hud_pill:
+		name_hud_pill.visible = false
+	if name_hud_label:
+		name_hud_label.visible = false
+	if hud_meter_text:
+		hud_meter_text.position = Vector2(1130, 62); hud_meter_text.size = Vector2(366, 26)
+		hud_meter_text.add_theme_font_size_override("font_size", 20)
+	if idea_bonus_label and idea_bonus_label.visible:
+		idea_bonus_label.add_theme_font_size_override("font_size", 20)
+	if not p24_tracker_label or not is_instance_valid(p24_tracker_label):
+		return
+	p24_tracker_panel.position = Vector2(1086, 124); p24_tracker_panel.size = Vector2(486, 46)
+	p24_tracker_label.position = Vector2(1096, 130); p24_tracker_label.size = Vector2(466, 36)
+	p24_tracker_label.add_theme_font_size_override("font_size", 24)
+	var now := Time.get_ticks_msec()
+	if String(p24_tracker_label.get_meta("l1_text", "")) != p24_tracker_label.text:
+		p24_tracker_label.set_meta("l1_text", p24_tracker_label.text)
+		p24_tracker_label.set_meta("l1_since", now)
+	var age := float(now - int(p24_tracker_label.get_meta("l1_since", now))) / 1000.0
+	var a := 1.0 if age < 5.0 else 0.45
+	p24_tracker_panel.modulate.a = a
+	p24_tracker_label.modulate.a = a
 
 
 func _gain_meter(amount: float) -> void:

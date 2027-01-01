@@ -1331,7 +1331,7 @@ func _run() -> void:
 	Engine.time_scale = 1.0; main.idea_slow_until = 0; main.dodge_timer = 0.0
 	# --- visual polish pass (2026-12-29) ---
 	check(main.hero.modulate.r > 1.05 and main.fr_hero_shadow.color.a <= 0.32, "vp hero visibility + grounded shadow")
-	check(main.idea_pips.position.x >= 1046.0 and main.idea_pips.position.x < 1200.0 and main.hud_meter_text.size.y <= 18.0, "vp HUD pips/meter clear of card overlap")
+	check(main.idea_pips.position.x >= 1046.0 and main.idea_pips.position.x < 1200.0 and main.hud_meter_text.size.y <= 34.0 and main.hud_meter_text.get_theme_font_size("font_size") >= 18, "vp/L1 HUD pips/meter readable, clear of card overlap")
 	check(main.vf2_wash >= 24, "vp hub wash extended with east fade")
 	# --- VF quality match: complete NPCs, top-down mobs, vegetation, HUD ---
 	check(main.vfq_done and main.vfq_veg >= 300, "vfq dense vegetation/rock/moss scatter")
@@ -1347,7 +1347,7 @@ func _run() -> void:
 	check(vfq_npc_ok, "vfq NPC scale/feet/shadow applied")
 	check(main.touch_buttons["attack"].size.x >= 140.0 and main.touch_buttons["attack"].size.x > main.touch_buttons["dodge"].size.x, "mo attack dominant in combat hierarchy")
 	check(main.vr_done and main.vr_seam >= 60, "vr terrain seam crossfade widened")
-	check(main.hud_meter_text.get_theme_font_size("font_size") <= 11 and main.pol2_status_vbox.position.y >= 60.0, "vr status card slim, no text overlap")
+	check(main.hud_meter_text.get_theme_font_size("font_size") >= 18 and not main.pol2_status_vbox.visible, "vr/L1 status card slim, stats on hero screen, no text overlap")
 	check(main.vr_props >= 20, "vr env props unified grade")
 	# --- master visual overhaul + mobile HUD redesign (_mo_) ---
 	main._mo_tick()

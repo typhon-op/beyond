@@ -29,5 +29,5 @@ func _run() -> void:
 	# leave combat: card returns
 	main.fx_in_combat = false
 	main._h03_tick()
-	check(main.pol2_status_vbox.visible, "H03 stats/seals card returns after combat")
+	check(not main.pol2_status_vbox.visible, "H03/L1 stats/seals stay on hero screen after combat")
 	print("AUDIT_H03 failures=", failures); quit(1 if failures else 0)

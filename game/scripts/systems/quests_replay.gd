@@ -1168,6 +1168,61 @@ func _ctl_premium_layout(layer: CanvasLayer) -> void:
 	_pol2_fixes(layer) # quick polish: status VBox/badge/radar/drawer
 	_vfq_fixes(layer) # VF quality: big ornate buttons, minimal top HUD
 	_mo_fixes(layer) # MASTER overhaul: compact mobile HUD redesign
+	_l1_fixes(layer) # L1: phone-readable HUD text, decluttered card
+
+
+# L1 (v2.6 plan): HUD text readable on a 6-inch phone. Design space is
+# 1600x900 mapped to 1080px height on a 2400x1080 phone, so 1 design px
+# = 1.2 physical px; at ~440ppi, 12sp ~= 27 design px. Key readouts
+# (HP/status/prompt/boss/goal) go to 24-28, secondary labels >=18.
+# Stats/materials/seals leave the card for the hero screen (H03 + L1),
+# which frees the card height the bigger text needs.
+func _l1_fixes(_layer: CanvasLayer) -> void:
+	if ctl_hud_backing:
+		ctl_hud_backing.position = Vector2(1046, 12); ctl_hud_backing.size = Vector2(542, 104)
+	if ctl_hero_portrait:
+		ctl_hero_portrait.position = Vector2(1508, 20); ctl_hero_portrait.size = Vector2(68, 68)
+	if ctl_hp_bg:
+		ctl_hp_bg.position = Vector2(1130, 22); ctl_hp_bg.size = Vector2(366, 32)
+	hud_hp_bar.position = Vector2(1132, 24); hud_hp_bar.size = Vector2(362, 28)
+	hud_hp_text.position = Vector2(1130, 22); hud_hp_text.size = Vector2(366, 34)
+	hud_hp_text.add_theme_font_size_override("font_size", 27)
+	if ctl_meter_bg:
+		ctl_meter_bg.position = Vector2(1130, 62); ctl_meter_bg.size = Vector2(366, 24)
+	hud_meter_bar.position = Vector2(1132, 64); hud_meter_bar.size.y = 20
+	hud_meter_text.position = Vector2(1130, 62); hud_meter_text.size = Vector2(366, 26)
+	hud_meter_text.add_theme_font_size_override("font_size", 20)
+	if hud_weapon_icon:
+		hud_weapon_icon.position = Vector2(1062, 58); hud_weapon_icon.size = Vector2(48, 48)
+	if pol2_status_vbox:
+		pol2_status_vbox.visible = false # L1: stats/materials on hero screen
+	if name_hud_pill:
+		name_hud_pill.visible = false # L1: name lives on hero screen title
+	if name_hud_label:
+		name_hud_label.visible = false
+	hud_status.position = Vector2(480, 736); hud_status.size = Vector2(640, 40)
+	hud_status.add_theme_font_size_override("font_size", 25)
+	if ui_subtitle_scrim:
+		ui_subtitle_scrim.position = Vector2(460, 730); ui_subtitle_scrim.size = Vector2(680, 52)
+	if prompt_label:
+		prompt_label.position = Vector2(500, 688); prompt_label.size = Vector2(600, 40)
+		prompt_label.add_theme_font_size_override("font_size", 24)
+	if boss_name_label:
+		boss_name_label.add_theme_font_size_override("font_size", 26)
+	if minimap_label:
+		minimap_label.add_theme_font_size_override("font_size", 20)
+	if fr_clock_label:
+		fr_clock_label.add_theme_font_size_override("font_size", 19)
+	for hb in hotbar_buttons:
+		var b := hb as Button
+		if b and b.has_meta("ui_label"):
+			(b.get_meta("ui_label") as Label).add_theme_font_size_override("font_size", 18)
+	for id in touch_buttons:
+		var tb := touch_buttons[id] as Button
+		if tb and tb.has_meta("ctl_label"):
+			var lb := tb.get_meta("ctl_label") as Label
+			lb.add_theme_font_size_override("font_size", 19 if tb.size.x >= 110.0 else 17)
+
 
 
 func _map_fixes(layer: CanvasLayer) -> void:

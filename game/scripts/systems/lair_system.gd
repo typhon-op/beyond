@@ -497,7 +497,6 @@ func _lair_maybe_key_drop(m: Dictionary) -> void:
 		_popup("مفتاح وكر: %s!" % ITEM_AR[key_id])
 
 func _pet_bonus(kind: String) -> float:
-	body += "\nموادك: %s ×%d · %s ×%d · %s ×%d · جرعات ×%d" % [ITEM_AR["mat_cold_iron_ore"], progression.count("mat_cold_iron_ore"), ITEM_AR["mat_ash_wood"], progression.count("mat_ash_wood"), ITEM_AR.get("mat_ember_heart", "قلب الجمر"), progression.count("mat_ember_heart"), progression.count("item_potion")] # L1 materials moved off HUD card
 	var pet := progression.active_pet
 	if pet == "" or not P2_PETS.has(pet):
 		return 0.0
@@ -524,6 +523,7 @@ func _hero_screen() -> void:
 		String(weapon()["name_ar"]), progression.skill_level("melee"), progression.skill_level("magic"),
 		progression.skill_level("mining"), progression.skill_level("smithing"),
 		ProgressionData.format_seals_ar(progression.seal_total())]
+	body += "\nموادك: %s ×%d · %s ×%d · %s ×%d · جرعات ×%d" % [ITEM_AR["mat_cold_iron_ore"], progression.count("mat_cold_iron_ore"), ITEM_AR["mat_ash_wood"], progression.count("mat_ash_wood"), ITEM_AR.get("mat_ember_heart", "قلب الجمر"), progression.count("mat_ember_heart"), progression.count("item_potion")] # L1 materials moved off HUD card
 	var pet := progression.active_pet
 	if pet != "" and P2_PETS.has(pet):
 		body += "\nرفيقك: %s — %s" % [String(P2_PETS[pet]["name_ar"]), String(P2_PETS[pet]["role_ar"])]
