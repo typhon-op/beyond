@@ -481,7 +481,7 @@ func _run() -> void:
 	main.progression.player_pos = Vector2(-1800, 900)
 	main._rc_physics(0.016)
 	check(main.rc_boss_active == "katib", "katib triggers in arena")
-	check(int(main.rc_bosses["katib"]["max_hp"]) == 4200, "katib HP balance 4200")
+	check(int(main.rc_bosses["katib"]["max_hp"]) == 5000, "katib HP balance 5000 (D2 bot outlier fix)")
 	var khp: int = main.rc_bosses["katib"]["hp"]
 	main._rc_damage_boss(20, false)
 	check(int(main.rc_bosses["katib"]["hp"]) == khp, "katib shield absorbs")
@@ -1001,7 +1001,9 @@ func _run() -> void:
 	main.progression.day_time = 0.0; main._fr_update_daynight(0.0)
 	check(main._fr_is_night() and main._fr_phase_ar() == "غسق عميق" and main.fr_day_overlay.color.a > 0.2, "v2.5 deep dusk overlay+phase")
 	main.progression.day_time = 12.0; main._fr_update_daynight(0.0)
-	check(not main._fr_is_night() and main._fr_phase_ar() == "غسق" and main.fr_day_overlay.color.a >= 0.12, "v2.5 perpetual dusk never daylight")
+	# L3 lightened curve: grey-dawn floor is 0.10 (was 0.16); still never
+	# daylight -- phase stays dusk and overlay never lifts to 0.
+	check(not main._fr_is_night() and main._fr_phase_ar() == "غسق" and main.fr_day_overlay.color.a >= 0.09 and main.fr_day_overlay.color.a <= 0.105, "v2.5 perpetual dusk never daylight (L3 grey dawn 0.10)")
 	main.settings["quality"] = "low"; main.settings["fps_cap"] = 30; main.settings["damage_numbers"] = false
 	main.settings["screen_shake"] = false; main.settings["text_scale"] = 1.25
 	main._fr_apply_graphics()
