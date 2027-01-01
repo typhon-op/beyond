@@ -110,6 +110,61 @@ func _strike_monster(m: Dictionary, mult: float, guaranteed: bool) -> bool:
 	return true
 
 
+# ---------- S05 class skill (follows weapon; highest unlocked, 6s cd) ----------
+var class_skill_cd := 0.0
+func try_class_skill() -> bool:
+	if hero_dead or paused or class_skill_cd > 0.0:
+		return false
+	var cls := hero_class()
+	var lvl := progression.skill_level("magic" if cls == "mage" else "melee")
+	var skills: Array = progression.class_skills(cls, lvl)
+	if skills.is_empty():
+		_popup("مهارة الفئة عند المستوى ٥")
+		return false
+	var skill := String(skills[skills.size() - 1])
+	class_skill_cd = 6.0
+	var dmg := maxi(1, int(round(float(hero_damage()) * 1.5)))
+	match skill:
+		"whirlwind", "burst", "frost_ring":
+			for m in monsters:
+				if m["alive"] and progression.player_pos.distance_to(m["pos"]) <= 150.0:
+					_apply_damage(m, dmg)
+		"shield_break":
+			for m in monsters:
+				if m["alive"] and progression.player_pos.distance_to(m["pos"]) <= 130.0:
+					m["shield"] = 0
+					_apply_damage(m, dmg)
+		"leap", "blink", "back_step":
+			var dir := hero_facing if skill != "back_step" else -hero_facing
+			progression.player_pos += dir * 180.0
+		"triple_shot":
+			for m in monsters:
+				if m["alive"] and progression.player_pos.distance_to(m["pos"]) <= 340.0:
+					_apply_damage(m, dmg)
+					break
+		"trap":
+			for m in monsters:
+				if m["alive"] and progression.player_pos.distance_to(m["pos"]) <= 200.0:
+					m["stun"] = maxf(float(m.get("stun", 0.0)), 2.0)
+					_apply_damage(m, dmg)
+					break
+	play_sfx("heavy")
+	_popup(String(progression.CLASS_DEFS[cls]["name_ar"]) + ": مهارة!")
+	return true
+
+# ---------- S06 balance print (before/after targets, data only) ----------
+func _s06_balance_lines() -> Array:
+	var lines: Array = []
+	lines.append("S06 normal enemy hits: crawler hp45 / starter dmg14 = 3.2 hits, dancer hp60 = 4.3 (target 3-6); before hp30/48 = 2.1/3.4")
+	lines.append("S06 hero survives: fresh hp100 / mitigated blower dmg13 vs def5 = %d = %.1f hits (target 6-10)" % [mitigate(13.0, 5), 100.0 / float(mitigate(13.0, 5))])
+	lines.append("S06 boss: Bridge Keeper hp1050, bot 50.7s, new-player target 120-240s (V04)")
+	for lvl in [1, 15, 30, 45, 60]:
+		lines.append("S06 lvl %d kill1000hp melee=%.1fs mage=%.1fs archer=%.1fs" % [lvl, progression.class_kill_time("melee", lvl, 1000.0), progression.class_kill_time("mage", lvl, 1000.0), progression.class_kill_time("archer", lvl, 1000.0)])
+	lines.append("S06 level: worst kills/level <=15 (balance_sim), upgrades beatable at +5, potions shrine-refilled")
+	return lines
+
+
+
 func _apply_damage(m: Dictionary, dmg: int, crit := false) -> void:
 	_idea_on_hit(crit, int(m["hp"]) - dmg <= 0) # combo + hit-stop + pitch ladder
 	m["hp"] = int(m["hp"]) - dmg
@@ -1111,6 +1166,14 @@ func _rc_boss_die(key: String) -> void:
 	autosave()
 
 
+func _loot_line(loot: Dictionary) -> String:
+	# S07: all loot in one line.
+	var parts: Array = []
+	for item in loot:
+		parts.append("%s ×%d" % [ITEM_AR.get(item, item), int(loot[item])])
+	return "، ".join(parts)
+
+
 func _mx_claim_secret(id: String) -> String:
 	if id in progression.mx_secret_loot:
 		return ""
@@ -2058,6 +2121,8 @@ func _inv_stats_text(id: String) -> String:
 	elif progression.gear_slot(id) != "":
 		parts.append("دفاع +%d" % progression.gear_defence(id))
 		parts.append("خانة: %s" % String(INV_SLOT_AR.get(_inv_slot(id), "")))
+		if progression.gear_slot(id) == "armor":
+			parts.append("وزن: %s" % String(progression.WEIGHT_AR[progression.armor_weight(id)]))
 	var tier := int(progression.upgrades.get(id, 0))
 	if tier > 0:
 		parts.append("ترقية +%d" % tier)
@@ -2085,11 +2150,26 @@ func _inv_compare_text(id: String) -> String:
 		return "الخانة فارغة؛ تجهيزه مكسب صافٍ."
 	var diff := _inv_power(id) - _inv_power(current)
 	var unit := "ضرر" if slot == "weapon" else ("قوة" if slot == "tome" else "دفاع")
+	var weight := ""
+	if slot == "armor":
+		weight = " · وزن %s (تفادٍ ×%.2f، سحر ×%.2f)" % [String(progression.WEIGHT_AR[progression.armor_weight(id)]), {"heavy": 1.25, "leather": 1.0, "cloth": 0.90}[progression.armor_weight(id)], {"heavy": 0.95, "leather": 1.05, "cloth": 1.15}[progression.armor_weight(id)]]
 	if diff > 0:
-		return "أقوى من %s بمقدار %d %s." % [_inv_name(current), diff, unit]
+		return "▲ أقوى من %s بمقدار %d %s.%s" % [_inv_name(current), diff, unit, weight]
 	if diff < 0:
-		return "أضعف من %s بمقدار %d %s." % [_inv_name(current), -diff, unit]
-	return "مساوٍ لـ%s في %s؛ الفرق في الأثر الجانبي." % [_inv_name(current), unit]
+		return "▼ أضعف من %s بمقدار %d %s.%s" % [_inv_name(current), -diff, unit, weight]
+	return "● مساوٍ لـ%s في %s؛ الفرق في الأثر الجانبي.%s" % [_inv_name(current), unit, weight]
+
+
+func _inv_compare_color(id: String) -> Color:
+	# S03 green/red comparison before equipping.
+	var slot := _inv_slot(id)
+	if slot == "":
+		return Color("#D8D2C4")
+	var current := progression.equipped_weapon if slot == "weapon" else (progression.equipped_tome if slot == "tome" else progression.equipped_gear(slot))
+	if current == "" or current == id:
+		return Color("#7FB069")
+	var diff := _inv_power(id) - _inv_power(current)
+	return Color("#7FB069") if diff > 0 else (Color("#C0392B") if diff < 0 else Color("#D8D2C4"))
 
 
 func _inv_entries(filter_id: String, sort_id: String) -> Array:
@@ -2148,6 +2228,7 @@ func _inv_select(id: String) -> void:
 	inv_selected = id
 	if inv_detail_label:
 		inv_detail_label.text = _inv_detail_text(id)
+		inv_detail_label.add_theme_color_override("font_color", _inv_compare_color(id))
 	if inv_detail_icon:
 		var icon_path := "res://assets/sprites/btv_icon_shard_v01.png" if id == "seal_shards" else _polish_item_icon(id)
 		inv_detail_icon.texture = _tex(icon_path)

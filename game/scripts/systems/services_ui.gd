@@ -477,18 +477,32 @@ func _vs_buy(item: String, price: int) -> bool:
 	autosave(); return true
 
 
-func _vs_sell_all() -> int:
+func _vs_sell_junk() -> int:
+	# S07 sell all junk: stacked materials only; equipped, hotbar and
+	# accepted board quest targets are always kept.
+	var keep := {}
+	for id in [progression.equipped_weapon, progression.equipped_tome, progression.equipped_armor, progression.equipped_helm, progression.equipped_boots, progression.equipped_trinket, "fish_memory"]:
+		keep[id] = true
+	for id in progression.hotbar:
+		keep[String(id)] = true
+	for task in progression.board:
+		if String(task.get("state", "")) == "accepted":
+			keep[String(task.get("target", ""))] = true
 	var total := 0
 	for item in SELL_PRICES:
 		var n := progression.count(item)
-		if n > 0 and item != "fish_memory":
+		if n > 0 and not keep.has(item):
 			total += n * int(SELL_PRICES[item])
 			progression.add_item(item, -n)
 	progression.add_item("seal_fals", total)
 	play_sfx("merchant_coin")
-	_update_hud("بعتَ مواد بـ %d فلس." % total)
+	_update_hud("بعتَ الخردة بـ %d فلس." % total)
 	autosave()
 	return total
+
+
+func _vs_sell_all() -> int:
+	return _vs_sell_junk()
 
 
 func _vs_open_bank() -> void:

@@ -498,6 +498,59 @@ func defence() -> int:
 			d += gear_defence(id)
 	return d + set_defence_bonus() + enchant_bonus("defence")
 
+# ---------- S03 armor weights: heavy defence/slow dodge, cloth magic ----------
+# Weight follows the worn armor piece only; nobody is locked out of any piece.
+const WEIGHT_HEAVY := ["armor_salted_copper", "armor_marid", "armor_frost_iron", "armor_archive", "armor_void", "armor_balcony", "armor_rootheart", "armor_salt_crust", "armor_anvil_iron", "armor_tide_archive"]
+const WEIGHT_CLOTH := ["armor_shadow_cloak", "armor_shade_cloth", "armor_nebula_cloak", "armor_reed_silk", "armor_canyon_cloth"]
+const WEIGHT_AR := {"heavy": "ثقيل", "leather": "جلد", "cloth": "قماش", "none": "بلا درع"}
+func armor_weight(item_id: String) -> String:
+	if gear_slot(item_id) != "armor":
+		return "none"
+	if item_id in WEIGHT_HEAVY:
+		return "heavy"
+	if item_id in WEIGHT_CLOTH:
+		return "cloth"
+	return "leather"
+func worn_weight() -> String:
+	if equipped_armor == "" or count(equipped_armor) <= 0:
+		return "none"
+	return armor_weight(equipped_armor)
+func dodge_cooldown_mult() -> float:
+	return {"heavy": 1.25, "leather": 1.0, "cloth": 0.90, "none": 0.95}[worn_weight()]
+func magic_damage_mult() -> float:
+	return {"heavy": 0.95, "leather": 1.05, "cloth": 1.15, "none": 1.0}[worn_weight()]
+
+# ---------- S05 classes follow the weapon; switching is free ----------
+const CLASS_DEFS := {
+	"melee": {"name_ar": "محارب", "dmg_mult": 1.0, "skills": [[5, "whirlwind", "دوّامة الحديد"], [15, "shield_break", "كسر الدرع"], [30, "leap", "وثبة الرماد"]]},
+	"mage": {"name_ar": "ساحر", "dmg_mult": 1.10, "skills": [[5, "burst", "انفجار الجمر"], [15, "frost_ring", "حلقة الصقيع"], [30, "blink", "ومضة الحجاب"]]},
+	"archer": {"name_ar": "رامٍ", "dmg_mult": 1.0, "skills": [[5, "triple_shot", "ثلاثة سهام"], [15, "trap", "فخّ الظلّ"], [30, "back_step", "خطوة الوراء"]]},
+}
+const CLASS_PERKS := {
+	"melee": {5: ["دوّامة أوسع", "دوّامة أسرع عودة"], 15: ["كسر يصعق", "كسر يعيد العدّاد"], 30: ["وثبة أبعد", "وثبة مؤذية"]},
+	"mage": {5: ["انفجار أكبر", "انفجار أرخص كتابًا"], 15: ["حلقة تجمّد أطول", "حلقة أوسع"], 30: ["ومضة أبعد", "ومضة تترك جمرًا"]},
+	"archer": {5: ["سهم رابع أحيانًا", "سهام أسرع"], 15: ["فخّان معًا", "فخّ يسمّم"], 30: ["خطوة أبعد", "خطوة تطلق سهمًا"]},
+}
+func class_for_weapon(weapon_type: String, ranged: bool) -> String:
+	if weapon_type == "magic":
+		return "mage"
+	if ranged:
+		return "archer"
+	return "melee"
+func class_skills(cls: String, lvl: int) -> Array:
+	var out: Array = []
+	for s in CLASS_DEFS.get(cls, {}).get("skills", []):
+		if lvl >= int(s[0]):
+			out.append(String(s[1]))
+	return out
+func class_perk_choices(cls: String, lvl: int) -> Array:
+	return CLASS_PERKS.get(cls, {}).get(lvl, [])
+func class_dps(cls: String, lvl: int) -> float:
+	# S06 model: same gear tier per level, class multiplier from the plan table.
+	return (10.0 + float(lvl) * 1.6) * float(CLASS_DEFS.get(cls, {}).get("dmg_mult", 1.0))
+func class_kill_time(cls: String, lvl: int, target_hp: float) -> float:
+	return target_hp / maxf(1.0, class_dps(cls, lvl))
+
 # ---------- S02 enchantments ----------
 const ENCHANT_STATS := ["damage","crit","health","defence","speed","loot"]
 const ENCHANT_BASE := {"damage":2,"crit":2,"health":10,"defence":2,"speed":2,"loot":2}

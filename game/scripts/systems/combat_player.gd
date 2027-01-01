@@ -78,7 +78,7 @@ func try_dodge() -> bool:
 		st_cast_root = 0.0
 	play_sfx("dodge")
 	dodge_timer = DODGE_TIME
-	dodge_cooldown = DODGE_COOLDOWN
+	dodge_cooldown = DODGE_COOLDOWN * progression.dodge_cooldown_mult() # S03 armor weight
 	dodge_dir = stick_vector.normalized() if stick_active and stick_vector.length() > 0.15 else hero_facing # dodge toward stick
 	_fa_start_dodge()
 	idea_perfect_done = false
@@ -98,6 +98,10 @@ func try_heavy() -> bool:
 	_v01_event("heavy")
 	return true
 
+# S05 class follows weapon
+func hero_class() -> String:
+	var w := weapon()
+	return progression.class_for_weapon(String(w.get("type", "")), bool(w.get("ranged", false)))
 
 # ---------- P0-5 heavy tutorial (before first shielded mob) ----------
 func _p05_show_heavy_tutorial() -> void:
@@ -658,7 +662,7 @@ func _st_cast_raw(tome_id: String) -> float:
 		raw *= 1.10
 	if progression.endgame_path == "FALLEN":
 		raw *= 1.15
-	return raw + float(_p2_socket_dmg())
+	return raw * progression.magic_damage_mult() + float(_p2_socket_dmg()) # S03 cloth magic
 
 
 func _st_cast_time() -> float:

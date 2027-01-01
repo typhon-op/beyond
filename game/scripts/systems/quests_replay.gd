@@ -246,7 +246,7 @@ func _vs_open_shop() -> void:
 		var e: Array = entry
 		acts.append(["اشترِ %s — %d فلس" % [e[1], int(e[2])], func() -> void: _vs_buy(String(e[0]), int(e[2])); _vs_open_shop()])
 	acts.append(["المزيد من البضاعة...", func() -> void: _vs_open_shop2()])
-	acts.append(["بِع كل المواد", func() -> void: _vs_sell_all(); _vs_open_shop()])
+	acts.append(["بِع كل الخردة", func() -> void: _vs_sell_all(); _vs_open_shop()])
 	_vs_open_service("التاجر شُعَاع", _npc_stage_line("shuaa") + "\nأختامك: %d" % progression.count("seal_fals"), acts)
 
 

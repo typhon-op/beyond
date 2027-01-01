@@ -75,6 +75,7 @@ func _physics_process(delta: float) -> void:
 			dialogue_portrait.visible = false
 	attack_timer = maxf(0.0, attack_timer - delta)
 	dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
+	class_skill_cd = maxf(0.0, class_skill_cd - delta) # S05
 	st_swap_cd = maxf(0.0, st_swap_cd - delta)
 	st_cast_root = maxf(0.0, st_cast_root - delta)
 	meter_idle += delta

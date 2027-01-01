@@ -82,8 +82,8 @@ const WEAPONS := {
 }
 
 const MONSTER_TYPES := {
-	"crawler": {"name_ar": "عفريت الجمر", "hp": 30, "dmg": 6, "speed": 55.0, "acc": 8, "eva": 6, "def": 2, "aggro": 160.0, "respawn": 45.0, "xp": 12, "shield": 0, "color": Color("#E86A2C"), "size": Vector2(34, 30), "trick": "charger", "weak": {"weapon": "blunt", "mult": 1.25, "hint_ar": "يضعف أمام الضربات الثقيلة"}},
-	"dancer": {"name_ar": "سِعلاة الدخان", "hp": 48, "dmg": 9, "speed": 85.0, "acc": 12, "eva": 11, "def": 4, "aggro": 200.0, "respawn": 60.0, "xp": 22, "shield": 0, "color": Color("#5A4A44"), "size": Vector2(30, 46), "trick": "ambusher", "weak": {"weapon": "slashing", "mult": 1.25, "hint_ar": "يضعف أمام الضربات القاطعة"}},
+	"crawler": {"name_ar": "عفريت الجمر", "hp": 45, "dmg": 6, "speed": 55.0, "acc": 8, "eva": 6, "def": 2, "aggro": 160.0, "respawn": 45.0, "xp": 12, "shield": 0, "color": Color("#E86A2C"), "size": Vector2(34, 30), "trick": "charger", "weak": {"weapon": "blunt", "mult": 1.25, "hint_ar": "يضعف أمام الضربات الثقيلة"}},
+	"dancer": {"name_ar": "سِعلاة الدخان", "hp": 60, "dmg": 9, "speed": 85.0, "acc": 12, "eva": 11, "def": 4, "aggro": 200.0, "respawn": 60.0, "xp": 22, "shield": 0, "color": Color("#5A4A44"), "size": Vector2(30, 46), "trick": "ambusher", "weak": {"weapon": "slashing", "mult": 1.25, "hint_ar": "يضعف أمام الضربات القاطعة"}},
 	"blower": {"name_ar": "مارد الجمر", "hp": 85, "dmg": 13, "speed": 45.0, "acc": 11, "eva": 7, "def": 6, "aggro": 240.0, "respawn": 90.0, "xp": 45, "shield": 30, "color": Color("#7A2E22"), "size": Vector2(46, 54), "trick": "shielded", "weak": {"weapon": "blunt", "mult": 1.25, "hint_ar": "يضعف أمام الضربات الثقيلة"}},
 	# RA forest Lv10-20 / marsh Lv20-30
 	"ayn_alzill": {"name_ar": "غول الظلّ", "hp": 55, "dmg": 10, "speed": 95.0, "acc": 15, "eva": 14, "def": 4, "aggro": 260.0, "respawn": 60.0, "xp": 55, "shield": 0, "color": Color("#3B2E4F"), "size": Vector2(34, 40), "trick": "kiter", "weak": {"cond": "hero_in_light", "mult": 1.5, "hint_ar": "يضعف في ضوء المواقد"}},
