@@ -2,26 +2,47 @@
  "version": 1,
  "ui": {
   "title_ar": "سجل المهام والمذكرات",
+  "title_en": "Quest and Memory Journal",
   "quests_ar": "المهام",
+  "quests_en": "Quests",
   "memories_ar": "المذكرات",
+  "memories_en": "Memories",
   "all_ar": "الكل",
+  "all_en": "All",
   "main_ar": "رئيسية",
+  "main_en": "Main",
   "region_ar": "مناطق",
+  "region_en": "Regions",
   "side_ar": "جانبية",
+  "side_en": "Side",
   "boss_ar": "زعماء",
+  "boss_en": "Bosses",
   "active_ar": "نشطة",
+  "active_en": "Active",
   "accept_ar": "اقبل المهمة",
+  "accept_en": "Accept Quest",
   "track_ar": "تتبّع",
+  "track_en": "Track",
   "tracked_ar": "تُتتبّع الآن",
+  "tracked_en": "Now Tracking",
   "completed_ar": "أُتمّت",
+  "completed_en": "Completed",
   "locked_ar": "تُفتح بعد المهمة السابقة",
+  "locked_en": "Opens after the previous quest",
   "available_ar": "متاحة",
+  "available_en": "Available",
   "active_state_ar": "جارية",
+  "active_state_en": "In Progress",
   "reward_ar": "المكافأة",
+  "reward_en": "Reward",
   "objective_ar": "الهدف",
+  "objective_en": "Objective",
   "accepted_ar": "قبلتَ المهمة: %s",
+  "accepted_en": "Quest accepted: %s",
   "completed_msg_ar": "أتممتَ المهمة: %s",
-  "tracker_ar": "المهمة: %s — %s"
+  "completed_msg_en": "Quest completed: %s",
+  "tracker_ar": "المهمة: %s — %s",
+  "tracker_en": "Quest: %s — %s"
  },
  "quests": [
   {
@@ -30,7 +51,9 @@
    "region": "hub",
    "npc": "rasif",
    "title_ar": "حدّاد بلا ذاكرة",
+   "title_en": "A Smith Without Memory",
    "body_ar": "استيقظتَ في عَتَبَة الرَّماد ولا تذكر كيف عبرتَ الحِجاب. رَاسِف يعرف أكثر مما يقول. تحدّث معه، واسمع أول الحكاية.",
+   "body_en": "You woke in Atabat al-Ramad (the Threshold of Ash) and do not remember how you crossed the Veil. Rasif knows more than he says. Speak with him, and hear the first of the story.",
    "prereq": "",
    "objectives": [
     {
@@ -38,6 +61,7 @@
      "target": "rasif",
      "need": 1,
      "text_ar": "تحدّث مع رَاسِف في عَتَبَة الرَّماد",
+     "text_en": "Speak with Rasif in Atabat al-Ramad",
      "pos": [
       500,
       380
@@ -50,7 +74,8 @@
     "xp": 30,
     "item": "item_potion",
     "item_count": 1,
-    "text_ar": "مكافأة: 40 فلسًا و30 خبرة و1 × جرعة شفاء"
+    "text_ar": "مكافأة: 40 فلسًا و30 خبرة و1 × جرعة شفاء",
+    "text_en": "Reward: 40 fals, 30 XP, 1 × Healing Draught"
    }
   },
   {
@@ -59,7 +84,9 @@
    "region": "hub",
    "npc": "rasif",
    "title_ar": "حديد لا يلين للنار",
+   "title_en": "Iron That Does Not Soften for Fire",
    "body_ar": "الجنّ من نارٍ بلا دخان، ولا يستطيعون طرق المادة الباردة. لهذا احتاجوا حدّادًا من طين وحديد. اجمع خام الحديد البارد.",
+   "body_en": "The Jinn are of smokeless fire, and cannot hammer cold matter. That is why they needed a smith of clay and iron. Gather cold iron ore.",
    "prereq": "main_01_awakening",
    "objectives": [
     {
@@ -67,6 +94,7 @@
      "target": "mat_cold_iron_ore",
      "need": 3,
      "text_ar": "اجمع ٣ خام حديد بارد",
+     "text_en": "Gather 3 cold iron ore",
      "pos": [
       1400,
       450
@@ -79,7 +107,8 @@
     "xp": 40,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 50 فلسًا و40 خبرة"
+    "text_ar": "مكافأة: 50 فلسًا و40 خبرة",
+    "text_en": "Reward: 50 fals, 40 XP"
    }
   },
   {
@@ -88,7 +117,9 @@
    "region": "hub",
    "npc": "rasif",
    "title_ar": "أول سيف بارد",
+   "title_en": "First Cold Sword",
    "body_ar": "اصنع سيفًا عند السندان. الحديد البارد لا يخضع لوعود الهمّاس، ولهذا تخافه السلاسل.",
+   "body_en": "Make a sword at the anvil. Cold iron does not submit to al-Hammas's promises, and that is why the chains fear it.",
    "prereq": "main_02_cold_iron",
    "objectives": [
     {
@@ -96,6 +127,7 @@
      "target": "wpn_cold_sword",
      "need": 1,
      "text_ar": "اصنع سيف الحديد البارد عند السندان",
+     "text_en": "Forge the Cold Iron Sword at the anvil",
      "pos": [
       300,
       560
@@ -108,7 +140,8 @@
     "xp": 60,
     "item": "mat_cold_iron_bar",
     "item_count": 1,
-    "text_ar": "مكافأة: 70 فلسًا و60 خبرة و1 × سبيكة حديد بارد"
+    "text_ar": "مكافأة: 70 فلسًا و60 خبرة و1 × سبيكة حديد بارد",
+    "text_en": "Reward: 70 fals, 60 XP, 1 × Cold Iron Ingot"
    }
   },
   {
@@ -117,7 +150,9 @@
    "region": "hub",
    "npc": "rasif",
    "title_ar": "طريق الجمر",
+   "title_en": "Ember Road",
    "body_ar": "وادي الجَمْر أول مملكة، وحارس الجسر أول ملكٍ صدّق الوعد. طهّر الطريق من عفاريت الجمر.",
+   "body_en": "The Valley of Embers is the first kingdom, and the Bridge Keeper the first king who believed the promise. Clear the road of ember ifrits.",
    "prereq": "main_03_first_sword",
    "objectives": [
     {
@@ -125,6 +160,7 @@
      "target": "crawler",
      "need": 3,
      "text_ar": "اهزم ٣ جمرات زاحفة في وادي الجَمْر",
+     "text_en": "Defeat 3 crawling embers in the Valley of Embers",
      "pos": [
       1400,
       450
@@ -137,7 +173,8 @@
     "xp": 70,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 80 فلسًا و70 خبرة"
+    "text_ar": "مكافأة: 80 فلسًا و70 خبرة",
+    "text_en": "Reward: 80 fals, 70 XP"
    }
   },
   {
@@ -146,7 +183,9 @@
    "region": "hub",
    "npc": "rasif",
    "title_ar": "مقام الوادي",
+   "title_en": "Valley Shrine",
    "body_ar": "أشعل مقام الوادي. المقامات تحفظ الطريق، وتمنحك مكانًا آمنًا مهما اخترتَ من الملوك بعد ذلك.",
+   "body_en": "Light the valley shrine. Shrines keep the road, and give you a safe place whatever kings you choose after that.",
    "prereq": "main_04_ember_road",
    "objectives": [
     {
@@ -154,6 +193,7 @@
      "target": "valley",
      "need": 1,
      "text_ar": "أشعل مقام وادي الجَمْر",
+     "text_en": "Light the Valley of Embers shrine",
      "pos": [
       1760,
       450
@@ -166,7 +206,8 @@
     "xp": 80,
     "item": "item_potion",
     "item_count": 2,
-    "text_ar": "مكافأة: 90 فلسًا و80 خبرة و2 × جرعة شفاء"
+    "text_ar": "مكافأة: 90 فلسًا و80 خبرة و2 × جرعة شفاء",
+    "text_en": "Reward: 90 fals, 80 XP, 2 × Healing Draught"
    }
   },
   {
@@ -175,7 +216,9 @@
    "region": "hub",
    "npc": "rasif",
    "title_ar": "أول ملك وأول شظية",
+   "title_en": "First King, First Shard",
    "body_ar": "كان الختم واحدًا يحرس الحِجاب، ثم انكسر سبع قطع. ستّ منها عند الملوك، والسابعة صارت العرش. اهزم حارس الجسر وخذ شظيته، أو اختر ملكًا آخر أولًا؛ القصة تتبعك.",
+   "body_en": "The seal was one, guarding the Veil, then it broke into seven pieces. Six are with the kings, and the seventh became the throne. Defeat the Bridge Keeper and take his shard, or choose another king first; the story follows you.",
    "prereq": "main_05_valley_shrine",
    "objectives": [
     {
@@ -183,6 +226,7 @@
      "target": "boss:bridge",
      "need": 1,
      "text_ar": "اهزم حارس الجسر",
+     "text_en": "Defeat the Bridge Keeper",
      "pos": [
       2250,
       450
@@ -195,7 +239,8 @@
     "xp": 300,
     "item": "gem_ember",
     "item_count": 1,
-    "text_ar": "مكافأة: 250 فلسًا و300 خبرة و1 × جوهرة الجمر"
+    "text_ar": "مكافأة: 250 فلسًا و300 خبرة و1 × جوهرة الجمر",
+    "text_en": "Reward: 250 fals, 300 XP, 1 × Ember Gem"
    }
   },
   {
@@ -204,7 +249,9 @@
    "region": "hub",
    "npc": "rasif",
    "title_ar": "الوعد كان الفخّ",
+   "title_en": "The Promise Was the Trap",
    "body_ar": "كل ملكٍ نال ما وُعد به تمامًا، وكان الوعد نفسه هو القيد. ارجع إلى رَاسِف واسمع ما لم يقله أول مرة.",
+   "body_en": "Every king received exactly what he was promised, and the promise itself was the chain. Return to Rasif and hear what he did not say the first time.",
    "prereq": "main_06_first_king",
    "objectives": [
     {
@@ -212,6 +259,7 @@
      "target": "rasif",
      "need": 1,
      "text_ar": "تحدّث مع رَاسِف بعد أول شظية",
+     "text_en": "Speak with Rasif after the first shard",
      "pos": [
       500,
       380
@@ -224,7 +272,8 @@
     "xp": 120,
     "item": "tome_ember",
     "item_count": 3,
-    "text_ar": "مكافأة: 120 فلسًا و120 خبرة و3 × كتاب الجمر"
+    "text_ar": "مكافأة: 120 فلسًا و120 خبرة و3 × كتاب الجمر",
+    "text_en": "Reward: 120 fals, 120 XP, 3 × Book of Embers"
    }
   },
   {
@@ -233,7 +282,9 @@
    "region": "hub",
    "npc": "rasif",
    "title_ar": "ثلاث شظايا تكفي",
+   "title_en": "Three Shards Are Enough",
    "body_ar": "لا تحتاج الشظايا الستّ كلها. أيّ ثلاث تفتح باب عرش الحِجاب، وبأي ترتيب. اهزم ملكين آخرين من اختيارك.",
+   "body_en": "You do not need all six shards. Any three open the door of the Throne of the Veil, in any order. Defeat two more kings of your choosing.",
    "prereq": "main_07_promise_trap",
    "objectives": [
     {
@@ -241,6 +292,7 @@
      "target": "boss:any",
      "need": 2,
      "text_ar": "اهزم ملكين آخرين يحملان شظيتين بأي ترتيب",
+     "text_en": "Defeat two more kings bearing shards, in any order",
      "pos": [
       1200,
       -450
@@ -253,7 +305,8 @@
     "xp": 500,
     "item": "item_enchant_protection",
     "item_count": 1,
-    "text_ar": "مكافأة: 350 فلسًا و500 خبرة و1 × حجر حماية التسحير"
+    "text_ar": "مكافأة: 350 فلسًا و500 خبرة و1 × حجر حماية التسحير",
+    "text_en": "Reward: 350 fals, 500 XP, 1 × Enchant Protection Stone"
    }
   },
   {
@@ -262,7 +315,9 @@
    "region": "hub",
    "npc": "rasif",
    "title_ar": "باب العرش",
+   "title_en": "Door of the Throne",
    "body_ar": "الملك السابع هو من سحبك عبر الحِجاب، لأنه يحتاج يدًا تطرق الحديد البارد. ادخل عرش الحِجاب حين تكون مستعدًا.",
+   "body_en": "The Seventh King is the one who pulled you across the Veil, because he needs a hand that can hammer cold iron. Enter the Throne of the Veil when you are ready.",
    "prereq": "main_08_any_three",
    "objectives": [
     {
@@ -270,6 +325,7 @@
      "target": "throne",
      "need": 1,
      "text_ar": "ادخل منطقة عرش الحِجاب",
+     "text_en": "Enter the Throne of the Veil region",
      "pos": [
       -1800,
       -900
@@ -282,7 +338,8 @@
     "xp": 300,
     "item": "tome_void",
     "item_count": 3,
-    "text_ar": "مكافأة: 200 فلسًا و300 خبرة و3 × كتاب الفراغ"
+    "text_ar": "مكافأة: 200 فلسًا و300 خبرة و3 × كتاب الفراغ",
+    "text_en": "Reward: 200 fals, 300 XP, 3 × Book of the Void"
    }
   },
   {
@@ -291,7 +348,9 @@
    "region": "hub",
    "npc": "rasif",
    "title_ar": "الملك السابع",
+   "title_en": "The Seventh King",
    "body_ar": "القطعة السابعة لم تكن شظية في يد ملك، بل صارت العرش نفسه. اهزم الملك السابع، واسمع وعده الأخير قبل أن يسقط.",
+   "body_en": "The seventh piece was not a shard in a king's hand; it became the throne itself. Defeat the Seventh King, and hear his last promise before he falls.",
    "prereq": "main_09_throne_door",
    "objectives": [
     {
@@ -299,6 +358,7 @@
      "target": "boss:seventh",
      "need": 1,
      "text_ar": "اهزم الملك السابع",
+     "text_en": "Defeat the Seventh King",
      "pos": [
       -1800,
       -1350
@@ -311,7 +371,8 @@
     "xp": 1500,
     "item": "gem_void",
     "item_count": 1,
-    "text_ar": "مكافأة: 800 فلسًا و1500 خبرة و1 × جوهرة الفراغ"
+    "text_ar": "مكافأة: 800 فلسًا و1500 خبرة و1 × جوهرة الفراغ",
+    "text_en": "Reward: 800 fals, 1500 XP, 1 × Void Gem"
    }
   },
   {
@@ -320,7 +381,9 @@
    "region": "hub",
    "npc": "rasif",
    "title_ar": "حقيقة الشجرة",
+   "title_en": "Truth of the Tree",
    "body_ar": "خلف العرش تقف شجرة الرماد الخالد. ثمرتها تمنح القوة وتأخذ الذاكرة. تحدّث مع رَاسِف قبل أن تختار.",
+   "body_en": "Behind the throne stands the Tree of Eternal Ash. Its fruit grants strength and takes memory. Speak with Rasif before you choose.",
    "prereq": "main_10_seventh",
    "objectives": [
     {
@@ -328,6 +391,7 @@
      "target": "rasif",
      "need": 1,
      "text_ar": "تحدّث مع رَاسِف عن شجرة الرماد الخالد",
+     "text_en": "Speak with Rasif about the Tree of Eternal Ash",
      "pos": [
       500,
       380
@@ -340,7 +404,8 @@
     "xp": 500,
     "item": "item_potion",
     "item_count": 3,
-    "text_ar": "مكافأة: 300 فلسًا و500 خبرة و3 × جرعة شفاء"
+    "text_ar": "مكافأة: 300 فلسًا و500 خبرة و3 × جرعة شفاء",
+    "text_en": "Reward: 300 fals, 500 XP, 3 × Healing Draught"
    }
   },
   {
@@ -349,7 +414,9 @@
    "region": "hub",
    "npc": "rasif",
    "title_ar": "مسمار الختم",
+   "title_en": "The Seal Nail",
    "body_ar": "من يرفض الثمرة يمشي في أرض البوار ويطرق مسمار الختم، ليعيد إغلاق الحِجاب ويعود إلى بيته. اصنع المسمار عند مسبك الجذر.",
+   "body_en": "Whoever refuses the fruit walks the Land of Ruin and hammers the Seal Nail, to close the Veil again and return home. Forge the nail at the root foundry.",
    "prereq": "main_11_tree_truth",
    "objectives": [
     {
@@ -357,6 +424,7 @@
      "target": "item_seal_nail",
      "need": 1,
      "text_ar": "اصنع مسمار الختم",
+     "text_en": "Forge the Seal Nail",
      "pos": [
       -2600,
       300
@@ -369,7 +437,8 @@
     "xp": 1000,
     "item": "gem_void",
     "item_count": 1,
-    "text_ar": "مكافأة: 500 فلسًا و1000 خبرة و1 × جوهرة الفراغ"
+    "text_ar": "مكافأة: 500 فلسًا و1000 خبرة و1 × جوهرة الفراغ",
+    "text_en": "Reward: 500 fals, 1000 XP, 1 × Void Gem"
    }
   },
   {
@@ -378,7 +447,9 @@
    "region": "hub",
    "npc": "rasif",
    "title_ar": "الثابت",
+   "title_en": "The Steadfast",
    "body_ar": "ادخل أرض البوار وأشعل مقامها. الرفض ليس هربًا؛ إنه أن تبقى نفسك، وأن تُغلق الباب بيدك لا بوعد غيرك.",
+   "body_en": "Enter the Land of Ruin and light its shrine. Refusal is not flight; it is remaining yourself, and closing the door with your own hand, not another's promise.",
    "prereq": "main_12_seal_nail",
    "objectives": [
     {
@@ -386,6 +457,7 @@
      "target": "waste",
      "need": 1,
      "text_ar": "ادخل أرض البوار",
+     "text_en": "Enter the Land of Ruin",
      "pos": [
       -2700,
       200
@@ -397,6 +469,7 @@
      "target": "waste",
      "need": 1,
      "text_ar": "أشعل مقام أرض البوار",
+     "text_en": "Light the Land of Ruin shrine",
      "pos": [
       -2550,
       0
@@ -409,7 +482,8 @@
     "xp": 2000,
     "item": "item_enchant_protection",
     "item_count": 2,
-    "text_ar": "مكافأة: 1000 فلسًا و2000 خبرة و2 × حجر حماية التسحير"
+    "text_ar": "مكافأة: 1000 فلسًا و2000 خبرة و2 × حجر حماية التسحير",
+    "text_en": "Reward: 1000 fals, 2000 XP, 2 × Enchant Protection Stone"
    }
   },
   {
@@ -418,7 +492,9 @@
    "region": "valley",
    "npc": "rasif",
    "title_ar": "سلاسل الجسر",
+   "title_en": "Chains of the Bridge",
    "body_ar": "رَاسِف يطلب خبرًا عن سلاسل الجسر قبل أن يقترب منها أحد.",
+   "body_en": "Rasif asks for word of the bridge chains before anyone comes near them.",
    "prereq": "",
    "objectives": [
     {
@@ -426,6 +502,7 @@
      "target": "rasif",
      "need": 1,
      "text_ar": "تحدّث مع رَاسِف عن سلاسل الجسر",
+     "text_en": "Speak with Rasif about the bridge chains",
      "pos": [
       500,
       380
@@ -438,7 +515,8 @@
     "xp": 50,
     "item": "item_potion",
     "item_count": 1,
-    "text_ar": "مكافأة: 60 فلسًا و50 خبرة و1 × جرعة شفاء"
+    "text_ar": "مكافأة: 60 فلسًا و50 خبرة و1 × جرعة شفاء",
+    "text_en": "Reward: 60 fals, 50 XP, 1 × Healing Draught"
    }
   },
   {
@@ -447,7 +525,9 @@
    "region": "valley",
    "npc": "rasif",
    "title_ar": "خشب الرماد",
+   "title_en": "Ash Wood",
    "body_ar": "الوادي يحتاج خشبًا لا يحترق بسرعة لإصلاح العربات.",
+   "body_en": "The valley needs wood that does not burn quickly to mend the carts.",
    "prereq": "region_valley_01",
    "objectives": [
     {
@@ -455,6 +535,7 @@
      "target": "mat_ash_wood",
      "need": 4,
      "text_ar": "اجمع ٤ خشب رماد",
+     "text_en": "Gather 4 ash wood",
      "pos": [
       1400,
       450
@@ -467,7 +548,8 @@
     "xp": 60,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 70 فلسًا و60 خبرة"
+    "text_ar": "مكافأة: 70 فلسًا و60 خبرة",
+    "text_en": "Reward: 70 fals, 60 XP"
    }
   },
   {
@@ -476,7 +558,9 @@
    "region": "valley",
    "npc": "rasif",
    "title_ar": "راقصو الدخان",
+   "title_en": "Smoke Dancers",
    "body_ar": "راقصو الدخان يسرقون نور الفوانيس على الطريق الشرقي.",
+   "body_en": "Smoke dancers steal the lanterns' light on the eastern road.",
    "prereq": "region_valley_02",
    "objectives": [
     {
@@ -484,6 +568,7 @@
      "target": "dancer",
      "need": 4,
      "text_ar": "اهزم ٤ من سعالي الدخان",
+     "text_en": "Defeat 4 smoke si'las",
      "pos": [
       1400,
       450
@@ -496,7 +581,8 @@
     "xp": 90,
     "item": "mat_ember_iron",
     "item_count": 1,
-    "text_ar": "مكافأة: 100 فلسًا و90 خبرة و1 × حديد الجمر"
+    "text_ar": "مكافأة: 100 فلسًا و90 خبرة و1 × حديد الجمر",
+    "text_en": "Reward: 100 fals, 90 XP, 1 × Ember Iron"
    }
   },
   {
@@ -505,7 +591,9 @@
    "region": "valley",
    "npc": "rasif",
    "title_ar": "سبيكة باردة",
+   "title_en": "Cold Ingot",
    "body_ar": "قَطِير يعلّمك أن الصهر الصبور أقوى من الطرق الغاضب.",
+   "body_en": "Qatir teaches you that patient smelting is stronger than angry hammering.",
    "prereq": "region_valley_03",
    "objectives": [
     {
@@ -513,6 +601,7 @@
      "target": "mat_cold_iron_bar",
      "need": 1,
      "text_ar": "اصهر سبيكة حديد بارد",
+     "text_en": "Smelt a cold iron ingot",
      "pos": [
       240,
       500
@@ -525,7 +614,8 @@
     "xp": 100,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 110 فلسًا و100 خبرة"
+    "text_ar": "مكافأة: 110 فلسًا و100 خبرة",
+    "text_en": "Reward: 110 fals, 100 XP"
    }
   },
   {
@@ -534,7 +624,9 @@
    "region": "valley",
    "npc": "rasif",
    "title_ar": "مارد الجمر",
+   "title_en": "Ember Marid",
    "body_ar": "مارد الجمر يحرس ممرًّا ضيّقًا؛ درعه يحتاج ضربة الحديد.",
+   "body_en": "An ember marid guards a narrow pass; its armor needs the iron blow.",
    "prereq": "region_valley_04",
    "objectives": [
     {
@@ -542,6 +634,7 @@
      "target": "blower",
      "need": 2,
      "text_ar": "اهزم نافخَي جمر",
+     "text_en": "Defeat 2 ember-blowers",
      "pos": [
       1400,
       450
@@ -554,7 +647,8 @@
     "xp": 150,
     "item": "gem_ember",
     "item_count": 1,
-    "text_ar": "مكافأة: 160 فلسًا و150 خبرة و1 × جوهرة الجمر"
+    "text_ar": "مكافأة: 160 فلسًا و150 خبرة و1 × جوهرة الجمر",
+    "text_en": "Reward: 160 fals, 150 XP, 1 × Ember Gem"
    }
   },
   {
@@ -563,7 +657,9 @@
    "region": "valley",
    "npc": "rasif",
    "title_ar": "الضفة البعيدة",
+   "title_en": "The Far Bank",
    "body_ar": "بعد الجسر تبدأ أرضٌ لا تعرف اسمك بعد. أشعل مقام الضفة البعيدة.",
+   "body_en": "Beyond the bridge begins a land that does not know your name yet. Light the Far Bank shrine.",
    "prereq": "region_valley_05",
    "objectives": [
     {
@@ -571,6 +667,7 @@
      "target": "mx_valley_east",
      "need": 1,
      "text_ar": "أشعل مقام الضفة البعيدة",
+     "text_en": "Light the Far Bank shrine",
      "pos": [
       1760,
       450
@@ -583,7 +680,8 @@
     "xp": 220,
     "item": "item_potion",
     "item_count": 1,
-    "text_ar": "مكافأة: 220 فلسًا و220 خبرة و1 × جرعة شفاء"
+    "text_ar": "مكافأة: 220 فلسًا و220 خبرة و1 × جرعة شفاء",
+    "text_en": "Reward: 220 fals, 220 XP, 1 × Healing Draught"
    }
   },
   {
@@ -592,7 +690,9 @@
    "region": "forest",
    "npc": "lantern_town:3",
    "title_ar": "عتمة لا تنام",
+   "title_en": "Gloom That Does Not Sleep",
    "body_ar": "راوية بلدة الفوانيس تحذّر من عيونٍ تراقب من بين الشجر.",
+   "body_en": "The storyteller of Lantern Town warns of eyes watching from among the trees.",
    "prereq": "",
    "objectives": [
     {
@@ -600,6 +700,7 @@
      "target": "forest",
      "need": 1,
      "text_ar": "ادخل غابة العُتْمَة",
+     "text_en": "Enter the Forest of Gloom",
      "pos": [
       1200,
       -450
@@ -612,7 +713,8 @@
     "xp": 120,
     "item": "lantern_brass",
     "item_count": 1,
-    "text_ar": "مكافأة: 120 فلسًا و120 خبرة و1 × فانوس نحاسي"
+    "text_ar": "مكافأة: 120 فلسًا و120 خبرة و1 × فانوس نحاسي",
+    "text_en": "Reward: 120 fals, 120 XP, 1 × Brass Lantern"
    }
   },
   {
@@ -621,7 +723,9 @@
    "region": "forest",
    "npc": "lantern_town:3",
    "title_ar": "فطر مضيء",
+   "title_en": "Glowcap Mushroom",
    "body_ar": "الفطر المضيء يرسم طريقًا آمنًا لمن يعرف قراءته.",
+   "body_en": "Glowcap mushrooms draw a safe road for whoever knows how to read it.",
    "prereq": "region_forest_01",
    "objectives": [
     {
@@ -629,6 +733,7 @@
      "target": "mat_glowcap",
      "need": 4,
      "text_ar": "اجمع ٤ فطر مضيء",
+     "text_en": "Gather 4 glowcap mushrooms",
      "pos": [
       1200,
       -450
@@ -641,7 +746,8 @@
     "xp": 140,
     "item": "item_antidote",
     "item_count": 1,
-    "text_ar": "مكافأة: 140 فلسًا و140 خبرة و1 × ترياق"
+    "text_ar": "مكافأة: 140 فلسًا و140 خبرة و1 × ترياق",
+    "text_en": "Reward: 140 fals, 140 XP, 1 × Antidote"
    }
   },
   {
@@ -650,7 +756,9 @@
    "region": "forest",
    "npc": "lantern_town:3",
    "title_ar": "عيون الظلّ",
+   "title_en": "Shadow Eyes",
    "body_ar": "عيون الظلّ تضعف في ضوء المواقد، لا في العتمة.",
+   "body_en": "Shadow eyes weaken in brazier light, not in the gloom.",
    "prereq": "region_forest_02",
    "objectives": [
     {
@@ -658,6 +766,7 @@
      "target": "ayn_alzill",
      "need": 4,
      "text_ar": "اهزم ٤ من عيون الظلّ",
+     "text_en": "Defeat 4 shadow eyes",
      "pos": [
       1200,
       -450
@@ -670,7 +779,8 @@
     "xp": 190,
     "item": "mat_shadow_silk",
     "item_count": 1,
-    "text_ar": "مكافأة: 180 فلسًا و190 خبرة و1 × حرير العتمة"
+    "text_ar": "مكافأة: 180 فلسًا و190 خبرة و1 × حرير العتمة",
+    "text_en": "Reward: 180 fals, 190 XP, 1 × Gloom Silk"
    }
   },
   {
@@ -679,7 +789,9 @@
    "region": "forest",
    "npc": "lantern_town:3",
    "title_ar": "فانوس مطوّر",
+   "title_en": "Improved Lantern",
    "body_ar": "طوّر فانوسك؛ النور هنا سلاحٌ ودرع.",
+   "body_en": "Improve your lantern; here, light is both weapon and shield.",
    "prereq": "region_forest_03",
    "objectives": [
     {
@@ -687,6 +799,7 @@
      "target": "lantern_brass_up",
      "need": 1,
      "text_ar": "طوّر الفانوس النحاسي",
+     "text_en": "Improve the brass lantern",
      "pos": [
       400,
       -450
@@ -699,7 +812,8 @@
     "xp": 230,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 220 فلسًا و230 خبرة"
+    "text_ar": "مكافأة: 220 فلسًا و230 خبرة",
+    "text_en": "Reward: 220 fals, 230 XP"
    }
   },
   {
@@ -708,7 +822,9 @@
    "region": "forest",
    "npc": "lantern_town:3",
    "title_ar": "حراس الستار",
+   "title_en": "Curtain Wardens",
    "body_ar": "حراس الستار يخفون خيوط النسّاج عن العيون.",
+   "body_en": "Curtain wardens hide the Weaver's threads from eyes.",
    "prereq": "region_forest_04",
    "objectives": [
     {
@@ -716,6 +832,7 @@
      "target": "haris_alsitar",
      "need": 2,
      "text_ar": "اهزم حارسَي ستار",
+     "text_en": "Defeat 2 curtain wardens",
      "pos": [
       1200,
       -450
@@ -728,7 +845,8 @@
     "xp": 330,
     "item": "gem_shadow",
     "item_count": 1,
-    "text_ar": "مكافأة: 300 فلسًا و330 خبرة و1 × جوهرة الظلّ"
+    "text_ar": "مكافأة: 300 فلسًا و330 خبرة و1 × جوهرة الظلّ",
+    "text_en": "Reward: 300 fals, 330 XP, 1 × Shadow Gem"
    }
   },
   {
@@ -737,7 +855,9 @@
    "region": "forest",
    "npc": "lantern_town:3",
    "title_ar": "قلب العتمة",
+   "title_en": "Heart of the Gloom",
    "body_ar": "أشعل مقام قلب العتمة، حيث الظلّ أقدم من الشجر.",
+   "body_en": "Light the Heart of the Gloom shrine, where the shadow is older than the trees.",
    "prereq": "region_forest_05",
    "objectives": [
     {
@@ -745,6 +865,7 @@
      "target": "mx_forest_east",
      "need": 1,
      "text_ar": "أشعل مقام قلب العتمة",
+     "text_en": "Light the Heart of the Gloom shrine",
      "pos": [
       1200,
       -450
@@ -757,7 +878,8 @@
     "xp": 480,
     "item": "item_antidote",
     "item_count": 1,
-    "text_ar": "مكافأة: 420 فلسًا و480 خبرة و1 × ترياق"
+    "text_ar": "مكافأة: 420 فلسًا و480 خبرة و1 × ترياق",
+    "text_en": "Reward: 420 fals, 480 XP, 1 × Antidote"
    }
   },
   {
@@ -766,7 +888,9 @@
    "region": "marsh",
    "npc": "reed_port:3",
    "title_ar": "ماء صامت",
+   "title_en": "Silent Water",
    "body_ar": "الغوّاص العجوز يقول إن الماء الصامت يخفي أكثر مما يظهر.",
+   "body_en": "The old diver says silent water hides more than it shows.",
    "prereq": "",
    "objectives": [
     {
@@ -774,6 +898,7 @@
      "target": "reed_port:3",
      "need": 1,
      "text_ar": "تحدّث مع الغوّاص العجوز في ميناء القصب",
+     "text_en": "Speak with the old diver in Reed Port",
      "pos": [
       6400,
       3600
@@ -786,7 +911,8 @@
     "xp": 170,
     "item": "food_salt_cure",
     "item_count": 1,
-    "text_ar": "مكافأة: 160 فلسًا و170 خبرة و1 × سمك مملّح"
+    "text_ar": "مكافأة: 160 فلسًا و170 خبرة و1 × سمك مملّح",
+    "text_en": "Reward: 160 fals, 170 XP, 1 × Salted Fish"
    }
   },
   {
@@ -795,7 +921,9 @@
    "region": "marsh",
    "npc": "reed_port:3",
    "title_ar": "نحاس مملّح",
+   "title_en": "Salted Copper",
    "body_ar": "النحاس المملّح يخرج من الطين ببطء، ويُباع بسرعة.",
+   "body_en": "Salted copper comes out of the mud slowly, and sells quickly.",
    "prereq": "region_marsh_01",
    "objectives": [
     {
@@ -803,6 +931,7 @@
      "target": "mat_salted_copper",
      "need": 5,
      "text_ar": "اجمع ٥ نحاس مملّح",
+     "text_en": "Gather 5 salted copper",
      "pos": [
       1200,
       1350
@@ -815,7 +944,8 @@
     "xp": 200,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 190 فلسًا و200 خبرة"
+    "text_ar": "مكافأة: 190 فلسًا و200 خبرة",
+    "text_en": "Reward: 190 fals, 200 XP"
    }
   },
   {
@@ -824,7 +954,9 @@
    "region": "marsh",
    "npc": "reed_port:3",
    "title_ar": "سرطانات النحاس",
+   "title_en": "Copper Crabs",
    "body_ar": "قشرة السرطان تتشقق بالضربات الثقيلة.",
+   "body_en": "The crab's shell cracks under heavy blows.",
    "prereq": "region_marsh_02",
    "objectives": [
     {
@@ -832,6 +964,7 @@
      "target": "saratan_alnuhas",
      "need": 4,
      "text_ar": "اهزم ٤ سرطانات نحاس",
+     "text_en": "Defeat 4 copper crabs",
      "pos": [
       1200,
       1350
@@ -844,7 +977,8 @@
     "xp": 260,
     "item": "mat_mud_pearl",
     "item_count": 1,
-    "text_ar": "مكافأة: 240 فلسًا و260 خبرة و1 × لؤلؤة الطين"
+    "text_ar": "مكافأة: 240 فلسًا و260 خبرة و1 × لؤلؤة الطين",
+    "text_en": "Reward: 240 fals, 260 XP, 1 × Mud Pearl"
    }
   },
   {
@@ -853,7 +987,9 @@
    "region": "marsh",
    "npc": "reed_port:3",
    "title_ar": "حذاء السبخة",
+   "title_en": "Marsh Boots",
    "body_ar": "اصنع حذاء السبخة حتى لا يبتلع الطين خطوك.",
+   "body_en": "Make marsh boots so the mud does not swallow your step.",
    "prereq": "region_marsh_03",
    "objectives": [
     {
@@ -861,6 +997,7 @@
      "target": "armor_marsh_boots",
      "need": 1,
      "text_ar": "اصنع حذاء السبخة",
+     "text_en": "Forge the marsh boots",
      "pos": [
       400,
       1350
@@ -873,7 +1010,8 @@
     "xp": 320,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 300 فلسًا و320 خبرة"
+    "text_ar": "مكافأة: 300 فلسًا و320 خبرة",
+    "text_en": "Reward: 300 fals, 320 XP"
    }
   },
   {
@@ -882,7 +1020,9 @@
    "region": "marsh",
    "npc": "reed_port:3",
    "title_ar": "وحوش الطين",
+   "title_en": "Mud Beasts",
    "body_ar": "وحش الطين ينقسم حين يضعف؛ لا تتركه خلفك.",
+   "body_en": "A mud beast splits when it weakens; do not leave it behind you.",
    "prereq": "region_marsh_04",
    "objectives": [
     {
@@ -890,6 +1030,7 @@
      "target": "wahsh_altin",
      "need": 2,
      "text_ar": "اهزم وحشَي طين",
+     "text_en": "Defeat 2 mud beasts",
      "pos": [
       1200,
       1350
@@ -902,7 +1043,8 @@
     "xp": 470,
     "item": "gem_copper",
     "item_count": 1,
-    "text_ar": "مكافأة: 420 فلسًا و470 خبرة و1 × جوهرة النحاس"
+    "text_ar": "مكافأة: 420 فلسًا و470 خبرة و1 × جوهرة النحاس",
+    "text_en": "Reward: 420 fals, 470 XP, 1 × Copper Gem"
    }
   },
   {
@@ -911,7 +1053,9 @@
    "region": "marsh",
    "npc": "reed_port:3",
    "title_ar": "مصبّ النحاس",
+   "title_en": "Copper Mouth",
    "body_ar": "أشعل مقام مصبّ النحاس عند آخر الماء.",
+   "body_en": "Light the Copper Mouth shrine, at the water's end.",
    "prereq": "region_marsh_05",
    "objectives": [
     {
@@ -919,6 +1063,7 @@
      "target": "mx_marsh_south",
      "need": 1,
      "text_ar": "أشعل مقام مصبّ النحاس",
+     "text_en": "Light the Copper Mouth shrine",
      "pos": [
       1200,
       1350
@@ -931,7 +1076,8 @@
     "xp": 600,
     "item": "food_salt_cure",
     "item_count": 1,
-    "text_ar": "مكافأة: 520 فلسًا و600 خبرة و1 × سمك مملّح"
+    "text_ar": "مكافأة: 520 فلسًا و600 خبرة و1 × سمك مملّح",
+    "text_en": "Reward: 520 fals, 600 XP, 1 × Salted Fish"
    }
   },
   {
@@ -940,7 +1086,9 @@
    "region": "desert",
    "npc": "salama",
    "title_ar": "ظلّ سَلامة",
+   "title_en": "Salama's Shade",
    "body_ar": "سَلامة تبيع الظلّ بالماء، وتعرف سرّ المارِد.",
+   "body_en": "Salama sells shade for water, and knows the Marid's secret.",
    "prereq": "",
    "objectives": [
     {
@@ -948,6 +1096,7 @@
      "target": "salama",
      "need": 1,
      "text_ar": "تحدّث مع سَلامة في صحراء الصَّهْد",
+     "text_en": "Speak with Salama in the Desert of al-Sahd",
      "pos": [
       -300,
       620
@@ -960,7 +1109,8 @@
     "xp": 240,
     "item": "item_water_flask_big",
     "item_count": 1,
-    "text_ar": "مكافأة: 220 فلسًا و240 خبرة و1 × قارورة ماء كبيرة"
+    "text_ar": "مكافأة: 220 فلسًا و240 خبرة و1 × قارورة ماء كبيرة",
+    "text_en": "Reward: 220 fals, 240 XP, 1 × Large Water Flask"
    }
   },
   {
@@ -969,7 +1119,9 @@
    "region": "desert",
    "npc": "salama",
    "title_ar": "زجاج رملي",
+   "title_en": "Sandglass",
    "body_ar": "الزجاج الرملي يولد حين يغضب الصهد على الرمل.",
+   "body_en": "Sandglass is born when al-Sahd rages against the sand.",
    "prereq": "region_desert_01",
    "objectives": [
     {
@@ -977,6 +1129,7 @@
      "target": "mat_sandglass",
      "need": 5,
      "text_ar": "اجمع ٥ زجاج رملي",
+     "text_en": "Gather 5 sandglass",
      "pos": [
       -400,
       900
@@ -989,7 +1142,8 @@
     "xp": 280,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 260 فلسًا و280 خبرة"
+    "text_ar": "مكافأة: 260 فلسًا و280 خبرة",
+    "text_en": "Reward: 260 fals, 280 XP"
    }
   },
   {
@@ -998,7 +1152,9 @@
    "region": "desert",
    "npc": "salama",
    "title_ar": "سارقو الظلّ",
+   "title_en": "Shade Thieves",
    "body_ar": "سارق الظلّ يُرى بوضوح خارج الظلّ.",
+   "body_en": "A shade thief is seen clearly outside the shade.",
    "prereq": "region_desert_02",
    "objectives": [
     {
@@ -1006,6 +1162,7 @@
      "target": "shade_thief",
      "need": 4,
      "text_ar": "اهزم ٤ من سارقي الظلّ",
+     "text_en": "Defeat 4 shade thieves",
      "pos": [
       -400,
       900
@@ -1018,7 +1175,8 @@
     "xp": 360,
     "item": "mat_heat_heart",
     "item_count": 1,
-    "text_ar": "مكافأة: 330 فلسًا و360 خبرة و1 × قلب صهد"
+    "text_ar": "مكافأة: 330 فلسًا و360 خبرة و1 × قلب صهد",
+    "text_en": "Reward: 330 fals, 360 XP, 1 × Sahd Heart"
    }
   },
   {
@@ -1027,7 +1185,9 @@
    "region": "desert",
    "npc": "salama",
    "title_ar": "قارورة كبيرة",
+   "title_en": "Large Flask",
    "body_ar": "اصنع قارورة ماء كبيرة؛ العطش عدوٌّ لا ينام.",
+   "body_en": "Make a large water flask; thirst is an enemy that does not sleep.",
    "prereq": "region_desert_03",
    "objectives": [
     {
@@ -1035,6 +1195,7 @@
      "target": "item_water_flask_big",
      "need": 1,
      "text_ar": "اصنع قارورة ماء كبيرة",
+     "text_en": "Forge a large water flask",
      "pos": [
       -400,
       450
@@ -1047,7 +1208,8 @@
     "xp": 430,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 400 فلسًا و430 خبرة"
+    "text_ar": "مكافأة: 400 فلسًا و430 خبرة",
+    "text_en": "Reward: 400 fals, 430 XP"
    }
   },
   {
@@ -1056,7 +1218,9 @@
    "region": "desert",
    "npc": "salama",
    "title_ar": "جمال العظام",
+   "title_en": "Bone Camels",
    "body_ar": "جمل العظام لا يتعب، لكن مفاصله تخونه.",
+   "body_en": "A bone camel does not tire, but its joints betray it.",
    "prereq": "region_desert_04",
    "objectives": [
     {
@@ -1064,6 +1228,7 @@
      "target": "bone_camel",
      "need": 2,
      "text_ar": "اهزم جملَي عظام",
+     "text_en": "Defeat 2 bone camels",
      "pos": [
       -400,
       900
@@ -1076,7 +1241,8 @@
     "xp": 620,
     "item": "gem_mirage",
     "item_count": 1,
-    "text_ar": "مكافأة: 560 فلسًا و620 خبرة و1 × جوهرة السراب"
+    "text_ar": "مكافأة: 560 فلسًا و620 خبرة و1 × جوهرة السراب",
+    "text_en": "Reward: 560 fals, 620 XP, 1 × Mirage Gem"
    }
   },
   {
@@ -1085,7 +1251,9 @@
    "region": "desert",
    "npc": "salama",
    "title_ar": "بحر الرمال",
+   "title_en": "Sea of Sand",
    "body_ar": "أشعل مقام بحر الرمال، حيث الظلّ سفينة.",
+   "body_en": "Light the Sea of Sand shrine, where shade is a ship.",
    "prereq": "region_desert_05",
    "objectives": [
     {
@@ -1093,6 +1261,7 @@
      "target": "mx_desert_south",
      "need": 1,
      "text_ar": "أشعل مقام بحر الرمال",
+     "text_en": "Light the Sea of Sand shrine",
      "pos": [
       -400,
       900
@@ -1105,7 +1274,8 @@
     "xp": 760,
     "item": "food_salt_cure",
     "item_count": 1,
-    "text_ar": "مكافأة: 680 فلسًا و760 خبرة و1 × سمك مملّح"
+    "text_ar": "مكافأة: 680 فلسًا و760 خبرة و1 × سمك مملّح",
+    "text_en": "Reward: 680 fals, 760 XP, 1 × Salted Fish"
    }
   },
   {
@@ -1114,7 +1284,9 @@
    "region": "heights",
    "npc": "hajar",
    "title_ar": "يد البنّاء",
+   "title_en": "The Builder's Hand",
    "body_ar": "حَجَر يقول: اضرب اليد العالقة، لا الرجل.",
+   "body_en": "Hajar says: strike the stuck hand, not the man.",
    "prereq": "",
    "objectives": [
     {
@@ -1122,6 +1294,7 @@
      "target": "hajar",
      "need": 1,
      "text_ar": "تحدّث مع حَجَر في مرتفعات الحديد",
+     "text_en": "Speak with Hajar in the Iron Heights",
      "pos": [
       1050,
       -1200
@@ -1134,7 +1307,8 @@
     "xp": 340,
     "item": "food_frost_soup",
     "item_count": 1,
-    "text_ar": "مكافأة: 300 فلسًا و340 خبرة و1 × حساء صقيعي"
+    "text_ar": "مكافأة: 300 فلسًا و340 خبرة و1 × حساء صقيعي",
+    "text_en": "Reward: 300 fals, 340 XP, 1 × Frost Soup"
    }
   },
   {
@@ -1143,7 +1317,9 @@
    "region": "heights",
    "npc": "hajar",
    "title_ar": "حديد صقيعي",
+   "title_en": "Frost Iron",
    "body_ar": "حديد الصقيع لا يُطرق إلا صبرًا.",
+   "body_en": "Frost iron is hammered only with patience.",
    "prereq": "region_heights_01",
    "objectives": [
     {
@@ -1151,6 +1327,7 @@
      "target": "mat_frost_iron",
      "need": 5,
      "text_ar": "اجمع ٥ حديد صقيعي",
+     "text_en": "Gather 5 frost iron",
      "pos": [
       1400,
       -1350
@@ -1163,7 +1340,8 @@
     "xp": 390,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 350 فلسًا و390 خبرة"
+    "text_ar": "مكافأة: 350 فلسًا و390 خبرة",
+    "text_en": "Reward: 350 fals, 390 XP"
    }
   },
   {
@@ -1172,7 +1350,9 @@
    "region": "heights",
    "npc": "hajar",
    "title_ar": "ذئاب الصقيع",
+   "title_en": "Frost Wolves",
    "body_ar": "ذئاب الصقيع تصطاد في قطيع وتخاف المطرقة.",
+   "body_en": "Frost wolves hunt in a pack and fear the hammer.",
    "prereq": "region_heights_02",
    "objectives": [
     {
@@ -1180,6 +1360,7 @@
      "target": "frost_wolf",
      "need": 4,
      "text_ar": "اهزم ٤ ذئاب صقيع",
+     "text_en": "Defeat 4 frost wolves",
      "pos": [
       1400,
       -1350
@@ -1192,7 +1373,8 @@
     "xp": 500,
     "item": "mat_foundry_heart",
     "item_count": 1,
-    "text_ar": "مكافأة: 450 فلسًا و500 خبرة و1 × قلب مسبك"
+    "text_ar": "مكافأة: 450 فلسًا و500 خبرة و1 × قلب مسبك",
+    "text_en": "Reward: 450 fals, 500 XP, 1 × Foundry Heart"
    }
   },
   {
@@ -1201,7 +1383,9 @@
    "region": "heights",
    "npc": "hajar",
    "title_ar": "مطرقة الصقيع",
+   "title_en": "Frost Hammer",
    "body_ar": "اصنع مطرقة حديد صقيعي تليق بالقمم.",
+   "body_en": "Forge a frost iron hammer worthy of the peaks.",
    "prereq": "region_heights_03",
    "objectives": [
     {
@@ -1209,6 +1393,7 @@
      "target": "wpn_frost_hammer",
      "need": 1,
      "text_ar": "اصنع مطرقة حديد صقيعي",
+     "text_en": "Forge a frost iron hammer",
      "pos": [
       1200,
       -1350
@@ -1221,7 +1406,8 @@
     "xp": 620,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 560 فلسًا و620 خبرة"
+    "text_ar": "مكافأة: 560 فلسًا و620 خبرة",
+    "text_en": "Reward: 560 fals, 620 XP"
    }
   },
   {
@@ -1230,7 +1416,9 @@
    "region": "heights",
    "npc": "hajar",
    "title_ar": "دببة الحديد",
+   "title_en": "Iron Bears",
    "body_ar": "دبّ الحديد يزن كجدار ويسقط كجدار.",
+   "body_en": "An iron bear weighs like a wall and falls like a wall.",
    "prereq": "region_heights_04",
    "objectives": [
     {
@@ -1238,6 +1426,7 @@
      "target": "iron_bear",
      "need": 2,
      "text_ar": "اهزم دبَّي حديد",
+     "text_en": "Defeat 2 iron bears",
      "pos": [
       1400,
       -1350
@@ -1250,7 +1439,8 @@
     "xp": 860,
     "item": "gem_frost",
     "item_count": 1,
-    "text_ar": "مكافأة: 760 فلسًا و860 خبرة و1 × جوهرة الصقيع"
+    "text_ar": "مكافأة: 760 فلسًا و860 خبرة و1 × جوهرة الصقيع",
+    "text_en": "Reward: 760 fals, 860 XP, 1 × Frost Gem"
    }
   },
   {
@@ -1259,7 +1449,9 @@
    "region": "heights",
    "npc": "hajar",
    "title_ar": "قمم الحديد",
+   "title_en": "Iron Peaks",
    "body_ar": "أشعل مقام قمم الحديد، حيث يصلّي الحديد للبرد.",
+   "body_en": "Light the Iron Peaks shrine, where iron bows to the cold.",
    "prereq": "region_heights_05",
    "objectives": [
     {
@@ -1267,6 +1459,7 @@
      "target": "mx_heights_north",
      "need": 1,
      "text_ar": "أشعل مقام قمم الحديد",
+     "text_en": "Light the Iron Peaks shrine",
      "pos": [
       1400,
       -1350
@@ -1279,7 +1472,8 @@
     "xp": 1000,
     "item": "food_frost_soup",
     "item_count": 1,
-    "text_ar": "مكافأة: 900 فلسًا و1000 خبرة و1 × حساء صقيعي"
+    "text_ar": "مكافأة: 900 فلسًا و1000 خبرة و1 × حساء صقيعي",
+    "text_en": "Reward: 900 fals, 1000 XP, 1 × Frost Soup"
    }
   },
   {
@@ -1288,7 +1482,9 @@
    "region": "ruins",
    "npc": "tide_town:2",
    "title_ar": "مدينة غارقة",
+   "title_en": "Drowned City",
    "body_ar": "كاتبة الأرشيف تقرأ العقود التي غرقت ولم تمت.",
+   "body_en": "The archive scribe reads the contracts that drowned and did not die.",
    "prereq": "",
    "objectives": [
     {
@@ -1296,6 +1492,7 @@
      "target": "tide_town:2",
      "need": 1,
      "text_ar": "تحدّث مع كاتبة الأرشيف في بلدة المدّ",
+     "text_en": "Speak with the archive scribe in Tide Town",
      "pos": [
       -6000,
       3800
@@ -1308,7 +1505,8 @@
     "xp": 480,
     "item": "tome_lightning",
     "item_count": 1,
-    "text_ar": "مكافأة: 420 فلسًا و480 خبرة و1 × كتاب البرق"
+    "text_ar": "مكافأة: 420 فلسًا و480 خبرة و1 × كتاب البرق",
+    "text_en": "Reward: 420 fals, 480 XP, 1 × Book of Lightning"
    }
   },
   {
@@ -1317,7 +1515,9 @@
    "region": "ruins",
    "npc": "tide_town:2",
    "title_ar": "خام العاصفة",
+   "title_en": "Storm Ore",
    "body_ar": "خام العاصفة يلمع قبل أن يرعد.",
+   "body_en": "Storm ore gleams before it thunders.",
    "prereq": "region_ruins_01",
    "objectives": [
     {
@@ -1325,6 +1525,7 @@
      "target": "mat_storm_ore",
      "need": 5,
      "text_ar": "اجمع ٥ خام عاصفة",
+     "text_en": "Gather 5 storm ore",
      "pos": [
       -1800,
       900
@@ -1337,7 +1538,8 @@
     "xp": 540,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 480 فلسًا و540 خبرة"
+    "text_ar": "مكافأة: 480 فلسًا و540 خبرة",
+    "text_en": "Reward: 480 fals, 540 XP"
    }
   },
   {
@@ -1346,7 +1548,9 @@
    "region": "ruins",
    "npc": "tide_town:2",
    "title_ar": "كلاب العهد",
+   "title_en": "Covenant Hounds",
    "body_ar": "كلب العهد يطارد من كسر كلمته.",
+   "body_en": "A covenant hound hunts whoever broke his word.",
    "prereq": "region_ruins_02",
    "objectives": [
     {
@@ -1354,6 +1558,7 @@
      "target": "kalb_alahd",
      "need": 4,
      "text_ar": "اهزم ٤ كلاب عهد",
+     "text_en": "Defeat 4 covenant hounds",
      "pos": [
       -1800,
       900
@@ -1366,7 +1571,8 @@
     "xp": 680,
     "item": "mat_contract_page",
     "item_count": 1,
-    "text_ar": "مكافأة: 600 فلسًا و680 خبرة و1 × صفحة عقد"
+    "text_ar": "مكافأة: 600 فلسًا و680 خبرة و1 × صفحة عقد",
+    "text_en": "Reward: 600 fals, 680 XP, 1 × Contract Page"
    }
   },
   {
@@ -1375,7 +1581,9 @@
    "region": "ruins",
    "npc": "tide_town:2",
    "title_ar": "سيف العاصفة",
+   "title_en": "Storm Sword",
    "body_ar": "اصنع سيف العاصفة من خامٍ وخشبٍ غارق.",
+   "body_en": "Forge the Storm Sword from ore and drowned wood.",
    "prereq": "region_ruins_03",
    "objectives": [
     {
@@ -1383,6 +1591,7 @@
      "target": "wpn_storm_sword",
      "need": 1,
      "text_ar": "اصنع سيف العاصفة",
+     "text_en": "Forge the Storm Sword",
      "pos": [
       -1400,
       300
@@ -1395,7 +1604,8 @@
     "xp": 860,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 760 فلسًا و860 خبرة"
+    "text_ar": "مكافأة: 760 فلسًا و860 خبرة",
+    "text_en": "Reward: 760 fals, 860 XP"
    }
   },
   {
@@ -1404,7 +1614,9 @@
    "region": "ruins",
    "npc": "tide_town:2",
    "title_ar": "القاضي الغارق",
+   "title_en": "The Drowned Judge",
    "body_ar": "القاضي الغارق لا ينسى حكمًا صدر عنه.",
+   "body_en": "The drowned judge does not forget a sentence he passed.",
    "prereq": "region_ruins_04",
    "objectives": [
     {
@@ -1412,6 +1624,7 @@
      "target": "qadi_ghariq",
      "need": 1,
      "text_ar": "اهزم القاضي الغارق",
+     "text_en": "Defeat the drowned judge",
      "pos": [
       -1800,
       900
@@ -1424,7 +1637,8 @@
     "xp": 1100,
     "item": "gem_storm",
     "item_count": 1,
-    "text_ar": "مكافأة: 980 فلسًا و1100 خبرة و1 × جوهرة العاصفة"
+    "text_ar": "مكافأة: 980 فلسًا و1100 خبرة و1 × جوهرة العاصفة",
+    "text_en": "Reward: 980 fals, 1100 XP, 1 × Storm Gem"
    }
   },
   {
@@ -1433,7 +1647,9 @@
    "region": "ruins",
    "npc": "tide_town:2",
    "title_ar": "الأرشيف الغارق",
+   "title_en": "The Drowned Archive",
    "body_ar": "أشعل مقام الأرشيف الغارق، حيث كل عقدٍ ما زال يُقرأ.",
+   "body_en": "Light the Drowned Archive shrine, where every contract is still read.",
    "prereq": "region_ruins_05",
    "objectives": [
     {
@@ -1441,6 +1657,7 @@
      "target": "mx_ruins_south",
      "need": 1,
      "text_ar": "أشعل مقام الأرشيف الغارق",
+     "text_en": "Light the Drowned Archive shrine",
      "pos": [
       -1800,
       900
@@ -1453,7 +1670,8 @@
     "xp": 1300,
     "item": "tome_lightning",
     "item_count": 1,
-    "text_ar": "مكافأة: 1150 فلسًا و1300 خبرة و1 × كتاب البرق"
+    "text_ar": "مكافأة: 1150 فلسًا و1300 خبرة و1 × كتاب البرق",
+    "text_en": "Reward: 1150 fals, 1300 XP, 1 × Book of Lightning"
    }
   },
   {
@@ -1462,7 +1680,9 @@
    "region": "throne",
    "npc": "balcony_outpost:2",
    "title_ar": "كاتبة الفراغ",
+   "title_en": "Scribe of the Void",
    "body_ar": "كاتبة الفراغ تكتب ذاكرتك قبل أن يكتبها الحِجاب.",
+   "body_en": "The scribe of the void writes your memory before the Veil writes it.",
    "prereq": "",
    "objectives": [
     {
@@ -1470,6 +1690,7 @@
      "target": "balcony_outpost:2",
      "need": 1,
      "text_ar": "تحدّث مع كاتبة الفراغ في محطة الشرفة",
+     "text_en": "Speak with the scribe of the void at Balcony Station",
      "pos": [
       -6000,
       -3800
@@ -1482,7 +1703,8 @@
     "xp": 640,
     "item": "tome_void",
     "item_count": 1,
-    "text_ar": "مكافأة: 560 فلسًا و640 خبرة و1 × كتاب الفراغ"
+    "text_ar": "مكافأة: 560 فلسًا و640 خبرة و1 × كتاب الفراغ",
+    "text_en": "Reward: 560 fals, 640 XP, 1 × Book of the Void"
    }
   },
   {
@@ -1491,7 +1713,9 @@
    "region": "throne",
    "npc": "balcony_outpost:2",
    "title_ar": "حديد الفراغ",
+   "title_en": "Void Iron",
    "body_ar": "حديد الفراغ باردٌ حتى في النار.",
+   "body_en": "Void iron is cold even in fire.",
    "prereq": "region_throne_01",
    "objectives": [
     {
@@ -1499,6 +1723,7 @@
      "target": "mat_void_iron",
      "need": 5,
      "text_ar": "اجمع ٥ حديد فراغ",
+     "text_en": "Gather 5 void iron",
      "pos": [
       -1800,
       -900
@@ -1511,7 +1736,8 @@
     "xp": 720,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 640 فلسًا و720 خبرة"
+    "text_ar": "مكافأة: 640 فلسًا و720 خبرة",
+    "text_en": "Reward: 640 fals, 720 XP"
    }
   },
   {
@@ -1520,7 +1746,9 @@
    "region": "throne",
    "npc": "balcony_outpost:2",
    "title_ar": "همسات صغيرة",
+   "title_en": "Small Whispers",
    "body_ar": "الهمسة الصغيرة تكبر إن أصغيتَ لها.",
+   "body_en": "A small whisper grows if you listen to it.",
    "prereq": "region_throne_02",
    "objectives": [
     {
@@ -1528,6 +1756,7 @@
      "target": "hamsa_saghira",
      "need": 4,
      "text_ar": "اهزم ٤ همسات صغيرة",
+     "text_en": "Defeat 4 small whispers",
      "pos": [
       -1800,
       -900
@@ -1540,7 +1769,8 @@
     "xp": 900,
     "item": "mat_whisper_page",
     "item_count": 1,
-    "text_ar": "مكافأة: 800 فلسًا و900 خبرة و1 × صفحة همس"
+    "text_ar": "مكافأة: 800 فلسًا و900 خبرة و1 × صفحة همس",
+    "text_en": "Reward: 800 fals, 900 XP, 1 × Whisper Page"
    }
   },
   {
@@ -1549,7 +1779,9 @@
    "region": "throne",
    "npc": "balcony_outpost:2",
    "title_ar": "درع الفراغ",
+   "title_en": "Void Armor",
    "body_ar": "اصنع درع الفراغ؛ العرش لا يرحم العُزّل.",
+   "body_en": "Forge void armor; the throne does not spare the unarmed.",
    "prereq": "region_throne_03",
    "objectives": [
     {
@@ -1557,6 +1789,7 @@
      "target": "armor_void",
      "need": 1,
      "text_ar": "اصنع درع الفراغ",
+     "text_en": "Forge the void armor",
      "pos": [
       -1400,
       -1050
@@ -1569,7 +1802,8 @@
     "xp": 1150,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 1000 فلسًا و1150 خبرة"
+    "text_ar": "مكافأة: 1000 فلسًا و1150 خبرة",
+    "text_en": "Reward: 1000 fals, 1150 XP"
    }
   },
   {
@@ -1578,7 +1812,9 @@
    "region": "throne",
    "npc": "balcony_outpost:2",
    "title_ar": "حراس الفراغ",
+   "title_en": "Void Wardens",
    "body_ar": "حارس الفراغ يستدعي الظلال حين يضعف.",
+   "body_en": "A void warden summons shadows when he weakens.",
    "prereq": "region_throne_04",
    "objectives": [
     {
@@ -1586,6 +1822,7 @@
      "target": "haris_alfaragh",
      "need": 2,
      "text_ar": "اهزم حارسَي فراغ",
+     "text_en": "Defeat 2 void wardens",
      "pos": [
       -1800,
       -900
@@ -1598,7 +1835,8 @@
     "xp": 1500,
     "item": "gem_void",
     "item_count": 1,
-    "text_ar": "مكافأة: 1300 فلسًا و1500 خبرة و1 × جوهرة الفراغ"
+    "text_ar": "مكافأة: 1300 فلسًا و1500 خبرة و1 × جوهرة الفراغ",
+    "text_en": "Reward: 1300 fals, 1500 XP, 1 × Void Gem"
    }
   },
   {
@@ -1607,7 +1845,9 @@
    "region": "throne",
    "npc": "balcony_outpost:2",
    "title_ar": "شرفة الحِجاب",
+   "title_en": "Balcony of the Veil",
    "body_ar": "أشعل مقام شرفة الحِجاب، حيث ترى العرش ولا يراك.",
+   "body_en": "Light the Balcony of the Veil shrine, where you see the throne and it does not see you.",
    "prereq": "region_throne_05",
    "objectives": [
     {
@@ -1615,6 +1855,7 @@
      "target": "mx_throne_north",
      "need": 1,
      "text_ar": "أشعل مقام شرفة الحِجاب",
+     "text_en": "Light the Balcony of the Veil shrine",
      "pos": [
       -1800,
       -900
@@ -1627,7 +1868,8 @@
     "xp": 1750,
     "item": "tome_void",
     "item_count": 1,
-    "text_ar": "مكافأة: 1500 فلسًا و1750 خبرة و1 × كتاب الفراغ"
+    "text_ar": "مكافأة: 1500 فلسًا و1750 خبرة و1 × كتاب الفراغ",
+    "text_en": "Reward: 1500 fals, 1750 XP, 1 × Book of the Void"
    }
   },
   {
@@ -1636,7 +1878,9 @@
    "region": "hub",
    "npc": "barbour",
    "title_ar": "سمك بَرْبُور",
+   "title_en": "Barbour's Fish",
    "body_ar": "بَرْبُور يريد سمكًا طازجًا لعشاء الصيّادين.",
+   "body_en": "Barbour wants fresh fish for the fishermen's supper.",
    "prereq": "",
    "objectives": [
     {
@@ -1644,6 +1888,7 @@
      "target": "fish_ash",
      "need": 3,
      "text_ar": "اصطد أو اجمع ٣ سمك رماد",
+     "text_en": "Catch or gather 3 ash fish",
      "pos": [
       150,
       180
@@ -1656,7 +1901,8 @@
     "xp": 60,
     "item": "food_ash_fish",
     "item_count": 1,
-    "text_ar": "مكافأة: 80 فلسًا و60 خبرة و1 × سمك رماد مشوي"
+    "text_ar": "مكافأة: 80 فلسًا و60 خبرة و1 × سمك رماد مشوي",
+    "text_en": "Reward: 80 fals, 60 XP, 1 × Grilled Ash Fish"
    }
   },
   {
@@ -1665,7 +1911,9 @@
    "region": "hub",
    "npc": "barbour",
    "title_ar": "عشاء مشوي",
+   "title_en": "Grilled Supper",
    "body_ar": "اشوِ سمك الرماد عند اللهب الأزرق.",
+   "body_en": "Grill the ash fish by the blue flame.",
    "prereq": "",
    "objectives": [
     {
@@ -1673,6 +1921,7 @@
      "target": "food_ash_fish",
      "need": 2,
      "text_ar": "اطبخ سمكَي رماد مشوي",
+     "text_en": "Cook 2 grilled ash fish",
      "pos": [
       400,
       430
@@ -1685,7 +1934,8 @@
     "xp": 70,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 90 فلسًا و70 خبرة"
+    "text_ar": "مكافأة: 90 فلسًا و70 خبرة",
+    "text_en": "Reward: 90 fals, 70 XP"
    }
   },
   {
@@ -1694,7 +1944,9 @@
    "region": "hub",
    "npc": "shuaa",
    "title_ar": "بضاعة شُعَاع",
+   "title_en": "Shuaa's Goods",
    "body_ar": "شُعَاع يحتاج خيط دخان لربط بضاعته.",
+   "body_en": "Shuaa needs smoke thread to tie his goods.",
    "prereq": "",
    "objectives": [
     {
@@ -1702,6 +1954,7 @@
      "target": "mat_smoke_thread",
      "need": 4,
      "text_ar": "اجمع ٤ خيط دخان",
+     "text_en": "Gather 4 smoke thread",
      "pos": [
       1400,
       450
@@ -1714,7 +1967,8 @@
     "xp": 80,
     "item": "tome_ember",
     "item_count": 1,
-    "text_ar": "مكافأة: 100 فلسًا و80 خبرة و1 × كتاب الجمر"
+    "text_ar": "مكافأة: 100 فلسًا و80 خبرة و1 × كتاب الجمر",
+    "text_en": "Reward: 100 fals, 80 XP, 1 × Book of Embers"
    }
   },
   {
@@ -1723,7 +1977,9 @@
    "region": "hub",
    "npc": "qatir",
    "title_ar": "رمح الرماد",
+   "title_en": "Ash Spear",
    "body_ar": "قَطِير يطلب رمحًا خفيفًا لحارس السوق.",
+   "body_en": "Qatir asks for a light spear for the market warden.",
    "prereq": "",
    "objectives": [
     {
@@ -1731,6 +1987,7 @@
      "target": "wpn_ash_spear",
      "need": 1,
      "text_ar": "اصنع رمح خشب الرماد",
+     "text_en": "Forge the ash wood spear",
      "pos": [
       300,
       560
@@ -1743,7 +2000,8 @@
     "xp": 100,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 120 فلسًا و100 خبرة"
+    "text_ar": "مكافأة: 120 فلسًا و100 خبرة",
+    "text_en": "Reward: 120 fals, 100 XP"
    }
   },
   {
@@ -1752,7 +2010,9 @@
    "region": "nebula",
    "npc": "lantern_town:0",
    "title_ar": "كهف المرايا",
+   "title_en": "Mirror Cave",
    "body_ar": "بلدة الفوانيس تطلب خبرًا من كهف المرايا.",
+   "body_en": "Lantern Town asks for word from Mirror Cave.",
    "prereq": "",
    "objectives": [
     {
@@ -1760,6 +2020,7 @@
      "target": "mirror_cave",
      "need": 1,
      "text_ar": "ادخل كهف المرايا",
+     "text_en": "Enter Mirror Cave",
      "pos": [
       7600,
       -4800
@@ -1772,7 +2033,8 @@
     "xp": 300,
     "item": "mat_mirror_crystal",
     "item_count": 1,
-    "text_ar": "مكافأة: 260 فلسًا و300 خبرة و1 × بلّور المرايا"
+    "text_ar": "مكافأة: 260 فلسًا و300 خبرة و1 × بلّور المرايا",
+    "text_en": "Reward: 260 fals, 300 XP, 1 × Mirror Crystal"
    }
   },
   {
@@ -1781,7 +2043,9 @@
    "region": "salt",
    "npc": "salt_market:1",
    "title_ar": "منجم الملح",
+   "title_en": "Salt Mine",
    "body_ar": "سوق القوافل يحتاج ملحًا من المنجم العميق.",
+   "body_en": "The caravan market needs salt from the deep mine.",
    "prereq": "",
    "objectives": [
     {
@@ -1789,6 +2053,7 @@
      "target": "salt_mine",
      "need": 1,
      "text_ar": "ادخل منجم الملح العميق",
+     "text_en": "Enter the Deep Salt Mine",
      "pos": [
       8000,
       1400
@@ -1801,7 +2066,8 @@
     "xp": 320,
     "item": "mat_salt_brine",
     "item_count": 1,
-    "text_ar": "مكافأة: 280 فلسًا و320 خبرة و1 × محلول الملح"
+    "text_ar": "مكافأة: 280 فلسًا و320 خبرة و1 × محلول الملح",
+    "text_en": "Reward: 280 fals, 320 XP, 1 × Salt Brine"
    }
   },
   {
@@ -1810,7 +2076,9 @@
    "region": "reed",
    "npc": "reed_port:0",
    "title_ar": "غار الغوّاصين",
+   "title_en": "Divers' Cave",
    "body_ar": "ميناء القصب يخاف ما يسكن الغار.",
+   "body_en": "Reed Port fears what lives in the cave.",
    "prereq": "",
    "objectives": [
     {
@@ -1818,6 +2086,7 @@
      "target": "diver_grotto",
      "need": 1,
      "text_ar": "ادخل غار الغوّاصين",
+     "text_en": "Enter the Divers' Cave",
      "pos": [
       7800,
       4800
@@ -1830,7 +2099,8 @@
     "xp": 340,
     "item": "mat_reed_silk",
     "item_count": 1,
-    "text_ar": "مكافأة: 300 فلسًا و340 خبرة و1 × حرير القصب"
+    "text_ar": "مكافأة: 300 فلسًا و340 خبرة و1 × حرير القصب",
+    "text_en": "Reward: 300 fals, 340 XP, 1 × Reed Silk"
    }
   },
   {
@@ -1839,7 +2109,9 @@
    "region": "anvil",
    "npc": "mine_village:0",
    "title_ar": "قلب المسبك",
+   "title_en": "Heart of the Foundry",
    "body_ar": "قرية المناجم تريد قلب مسبكٍ قديم.",
+   "body_en": "Mine Village wants the heart of an old foundry.",
    "prereq": "",
    "objectives": [
     {
@@ -1847,6 +2119,7 @@
      "target": "foundry_heart",
      "need": 1,
      "text_ar": "ادخل قلب المسبك",
+     "text_en": "Enter the Heart of the Foundry",
      "pos": [
       1800,
       -4800
@@ -1859,7 +2132,8 @@
     "xp": 440,
     "item": "mat_foundry_heart",
     "item_count": 1,
-    "text_ar": "مكافأة: 380 فلسًا و440 خبرة و1 × قلب مسبك"
+    "text_ar": "مكافأة: 380 فلسًا و440 خبرة و1 × قلب مسبك",
+    "text_en": "Reward: 380 fals, 440 XP, 1 × Foundry Heart"
    }
   },
   {
@@ -1868,7 +2142,9 @@
    "region": "canyon",
    "npc": "well_town:3",
    "title_ar": "سرداب العقود",
+   "title_en": "Vault of Contracts",
    "body_ar": "بلدة الآبار تطلب صفحة عقدٍ ضائعة.",
+   "body_en": "Well Town asks for a lost contract page.",
    "prereq": "",
    "objectives": [
     {
@@ -1876,6 +2152,7 @@
      "target": "contract_cellar",
      "need": 1,
      "text_ar": "ادخل سرداب العقود",
+     "text_en": "Enter the Vault of Contracts",
      "pos": [
       1400,
       5000
@@ -1888,7 +2165,8 @@
     "xp": 480,
     "item": "mat_contract_page",
     "item_count": 1,
-    "text_ar": "مكافأة: 420 فلسًا و480 خبرة و1 × صفحة عقد"
+    "text_ar": "مكافأة: 420 فلسًا و480 خبرة و1 × صفحة عقد",
+    "text_en": "Reward: 420 fals, 480 XP, 1 × Contract Page"
    }
   },
   {
@@ -1897,7 +2175,9 @@
    "region": "balcony",
    "npc": "balcony_outpost:3",
    "title_ar": "قبو المقاعد",
+   "title_en": "Vault of Seats",
    "body_ar": "محطة الشرفة تراقب المقاعد الباردة.",
+   "body_en": "Balcony Station watches the cold seats.",
    "prereq": "",
    "objectives": [
     {
@@ -1905,6 +2185,7 @@
      "target": "seat_vault",
      "need": 1,
      "text_ar": "ادخل قبو المقاعد",
+     "text_en": "Enter the Vault of Seats",
      "pos": [
       -7200,
       -5000
@@ -1917,7 +2198,8 @@
     "xp": 600,
     "item": "tome_void",
     "item_count": 1,
-    "text_ar": "مكافأة: 520 فلسًا و600 خبرة و1 × كتاب الفراغ"
+    "text_ar": "مكافأة: 520 فلسًا و600 خبرة و1 × كتاب الفراغ",
+    "text_en": "Reward: 520 fals, 600 XP, 1 × Book of the Void"
    }
   },
   {
@@ -1926,7 +2208,9 @@
    "region": "drowned",
    "npc": "tide_town:2",
    "title_ar": "أرشيف الغرق",
+   "title_en": "Drowning Archive",
    "body_ar": "بلدة المدّ تريد حبرًا لا يمحوه الماء.",
+   "body_en": "Tide Town wants ink water cannot erase.",
    "prereq": "",
    "objectives": [
     {
@@ -1934,6 +2218,7 @@
      "target": "tide_archive",
      "need": 1,
      "text_ar": "ادخل أرشيف الغرق العميق",
+     "text_en": "Enter the Deep Drowning Archive",
      "pos": [
       -7200,
       5000
@@ -1946,7 +2231,8 @@
     "xp": 600,
     "item": "gem_storm",
     "item_count": 1,
-    "text_ar": "مكافأة: 520 فلسًا و600 خبرة و1 × جوهرة العاصفة"
+    "text_ar": "مكافأة: 520 فلسًا و600 خبرة و1 × جوهرة العاصفة",
+    "text_en": "Reward: 520 fals, 600 XP, 1 × Storm Gem"
    }
   },
   {
@@ -1955,7 +2241,9 @@
    "region": "waste",
    "npc": "rasif",
    "title_ar": "كهف الجذر",
+   "title_en": "Root Cave",
    "body_ar": "الجذور تسمع خطوك في كهف الجذر العميق.",
+   "body_en": "The roots hear your step in the Deep Root Cave.",
    "prereq": "",
    "objectives": [
     {
@@ -1963,6 +2251,7 @@
      "target": "root_cave",
      "need": 1,
      "text_ar": "ادخل كهف الجذر العميق",
+     "text_en": "Enter the Deep Root Cave",
      "pos": [
       -7200,
       -2200
@@ -1975,7 +2264,8 @@
     "xp": 760,
     "item": "gem_void",
     "item_count": 1,
-    "text_ar": "مكافأة: 650 فلسًا و760 خبرة و1 × جوهرة الفراغ"
+    "text_ar": "مكافأة: 650 فلسًا و760 خبرة و1 × جوهرة الفراغ",
+    "text_en": "Reward: 650 fals, 760 XP, 1 × Void Gem"
    }
   },
   {
@@ -1984,7 +2274,9 @@
    "region": "heights",
    "npc": "qatir",
    "title_ar": "برج الحِجاب",
+   "title_en": "Tower of the Veil",
    "body_ar": "تسع طبقات، وتسحيرٌ مضمون مرة في كل صعود.",
+   "body_en": "Nine floors, and one guaranteed enchantment on every climb.",
    "prereq": "",
    "objectives": [
     {
@@ -1992,6 +2284,7 @@
      "target": "tower",
      "need": 1,
      "text_ar": "ادخل برج الحِجاب",
+     "text_en": "Enter the Tower of the Veil",
      "pos": [
       2450,
       -2250
@@ -2004,7 +2297,8 @@
     "xp": 500,
     "item": "item_enchant_protection",
     "item_count": 1,
-    "text_ar": "مكافأة: 400 فلسًا و500 خبرة و1 × حجر حماية التسحير"
+    "text_ar": "مكافأة: 400 فلسًا و500 خبرة و1 × حجر حماية التسحير",
+    "text_en": "Reward: 400 fals, 500 XP, 1 × Enchant Protection Stone"
    }
   },
   {
@@ -2013,7 +2307,9 @@
    "region": "hub",
    "npc": "barbour",
    "title_ar": "طعام الرفيق",
+   "title_en": "Companion Food",
    "body_ar": "رفيقك يحتاج طعامًا قبل الطريق الطويل.",
+   "body_en": "Your companion needs food before the long road.",
    "prereq": "",
    "objectives": [
     {
@@ -2021,6 +2317,7 @@
      "target": "item_pet_food",
      "need": 2,
      "text_ar": "اجمع طعامَي رفيق",
+     "text_en": "Gather 2 companion food",
      "pos": [
       560,
       300
@@ -2033,7 +2330,8 @@
     "xp": 90,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 120 فلسًا و90 خبرة"
+    "text_ar": "مكافأة: 120 فلسًا و90 خبرة",
+    "text_en": "Reward: 120 fals, 90 XP"
    }
   },
   {
@@ -2042,7 +2340,9 @@
    "region": "desert",
    "npc": "salama",
    "title_ar": "تمر محشو",
+   "title_en": "Stuffed Date",
    "body_ar": "سَلامة تحب التمر المحشو بعد العطش.",
+   "body_en": "Salama loves stuffed dates after thirst.",
    "prereq": "",
    "objectives": [
     {
@@ -2050,6 +2350,7 @@
      "target": "food_stuffed_date",
      "need": 1,
      "text_ar": "اصنع تمرًا محشوًا",
+     "text_en": "Make stuffed dates",
      "pos": [
       -400,
       450
@@ -2062,7 +2363,8 @@
     "xp": 260,
     "item": "item_water_flask_big",
     "item_count": 1,
-    "text_ar": "مكافأة: 240 فلسًا و260 خبرة و1 × قارورة ماء كبيرة"
+    "text_ar": "مكافأة: 240 فلسًا و260 خبرة و1 × قارورة ماء كبيرة",
+    "text_en": "Reward: 240 fals, 260 XP, 1 × Large Water Flask"
    }
   },
   {
@@ -2071,7 +2373,9 @@
    "region": "heights",
    "npc": "hajar",
    "title_ar": "حساء صقيعي",
+   "title_en": "Frost Soup",
    "body_ar": "حَجَر لا يعمل بلا حساءٍ ساخن.",
+   "body_en": "Hajar does not work without hot soup.",
    "prereq": "",
    "objectives": [
     {
@@ -2079,6 +2383,7 @@
      "target": "food_frost_soup",
      "need": 1,
      "text_ar": "اجمع حساءً صقيعيًا",
+     "text_en": "Gather frost soup",
      "pos": [
       1400,
       -1350
@@ -2091,7 +2396,8 @@
     "xp": 360,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 320 فلسًا و360 خبرة"
+    "text_ar": "مكافأة: 320 فلسًا و360 خبرة",
+    "text_en": "Reward: 320 fals, 360 XP"
    }
   },
   {
@@ -2100,7 +2406,9 @@
    "region": "forest",
    "npc": "lantern_town:1",
    "title_ar": "كتاب السمّ",
+   "title_en": "Book of Poison",
    "body_ar": "نسج كتب السمّ يحتاج عشبًا وقصبًا.",
+   "body_en": "Weaving Books of Poison needs herb and reed.",
    "prereq": "",
    "objectives": [
     {
@@ -2108,6 +2416,7 @@
      "target": "tome_poison",
      "need": 1,
      "text_ar": "انسج كتاب سمّ",
+     "text_en": "Weave a Book of Poison",
      "pos": [
       400,
       -450
@@ -2120,7 +2429,8 @@
     "xp": 300,
     "item": "item_antidote",
     "item_count": 1,
-    "text_ar": "مكافأة: 260 فلسًا و300 خبرة و1 × ترياق"
+    "text_ar": "مكافأة: 260 فلسًا و300 خبرة و1 × ترياق",
+    "text_en": "Reward: 260 fals, 300 XP, 1 × Antidote"
    }
   },
   {
@@ -2129,7 +2439,9 @@
    "region": "salt",
    "npc": "salt_market:3",
    "title_ar": "سمك مملّح",
+   "title_en": "Salted Fish",
    "body_ar": "طبّاخ السوق يملّح سمك النحاس للطريق.",
+   "body_en": "The market cook salts copper fish for the road.",
    "prereq": "",
    "objectives": [
     {
@@ -2137,6 +2449,7 @@
      "target": "food_salt_cure",
      "need": 1,
      "text_ar": "اصنع سمكًا مملّحًا",
+     "text_en": "Make salted fish",
      "pos": [
       400,
       1350
@@ -2149,7 +2462,8 @@
     "xp": 320,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 280 فلسًا و320 خبرة"
+    "text_ar": "مكافأة: 280 فلسًا و320 خبرة",
+    "text_en": "Reward: 280 fals, 320 XP"
    }
   },
   {
@@ -2158,7 +2472,9 @@
    "region": "reed",
    "npc": "reed_port:2",
    "title_ar": "حرير القصب",
+   "title_en": "Reed Silk",
    "body_ar": "نسّاجة القصب تطلب حريرًا خفيفًا كالماء.",
+   "body_en": "The reed weaver asks for silk light as water.",
    "prereq": "",
    "objectives": [
     {
@@ -2166,6 +2482,7 @@
      "target": "mat_reed_silk",
      "need": 4,
      "text_ar": "اجمع ٤ حرير قصب",
+     "text_en": "Gather 4 reed silk",
      "pos": [
       6400,
       3600
@@ -2178,7 +2495,8 @@
     "xp": 390,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 340 فلسًا و390 خبرة"
+    "text_ar": "مكافأة: 340 فلسًا و390 خبرة",
+    "text_en": "Reward: 340 fals, 390 XP"
    }
   },
   {
@@ -2187,7 +2505,9 @@
    "region": "nebula",
    "npc": "lantern_town:0",
    "title_ar": "بلّور المرايا",
+   "title_en": "Mirror Crystal",
    "body_ar": "حارسة الفوانيس تصلح مرايا المواقد.",
+   "body_en": "The lantern keeper mends the brazier mirrors.",
    "prereq": "",
    "objectives": [
     {
@@ -2195,6 +2515,7 @@
      "target": "mat_mirror_crystal",
      "need": 3,
      "text_ar": "اجمع ٣ بلّور مرايا",
+     "text_en": "Gather 3 mirror crystal",
      "pos": [
       6200,
       -3600
@@ -2207,7 +2528,8 @@
     "xp": 410,
     "item": "gem_shadow",
     "item_count": 1,
-    "text_ar": "مكافأة: 360 فلسًا و410 خبرة و1 × جوهرة الظلّ"
+    "text_ar": "مكافأة: 360 فلسًا و410 خبرة و1 × جوهرة الظلّ",
+    "text_en": "Reward: 360 fals, 410 XP, 1 × Shadow Gem"
    }
   },
   {
@@ -2216,7 +2538,9 @@
    "region": "salt",
    "npc": "salt_market:1",
    "title_ar": "محلول الملح",
+   "title_en": "Salt Brine",
    "body_ar": "تاجر الملح يكسر قشرة الأمير بالماء والملح.",
+   "body_en": "The salt merchant breaks the Prince's crust with water and salt.",
    "prereq": "",
    "objectives": [
     {
@@ -2224,6 +2548,7 @@
      "target": "mat_salt_brine",
      "need": 3,
      "text_ar": "اجمع ٣ محلول ملح",
+     "text_en": "Gather 3 salt brine",
      "pos": [
       6600,
       300
@@ -2236,7 +2561,8 @@
     "xp": 430,
     "item": "",
     "item_count": 0,
-    "text_ar": "مكافأة: 380 فلسًا و430 خبرة"
+    "text_ar": "مكافأة: 380 فلسًا و430 خبرة",
+    "text_en": "Reward: 380 fals, 430 XP"
    }
   },
   {
@@ -2245,7 +2571,9 @@
    "region": "anvil",
    "npc": "mine_village:1",
    "title_ar": "خبر القمم",
+   "title_en": "Word of the Peaks",
    "body_ar": "تلميذ الحدّاد يريد سماع خبر حدّاد القمم.",
+   "body_en": "The smith's apprentice wants to hear word of the Smith of the Peaks.",
    "prereq": "",
    "objectives": [
     {
@@ -2253,6 +2581,7 @@
      "target": "mine_village:1",
      "need": 1,
      "text_ar": "تحدّث مع تلميذ الحدّاد في قرية المناجم",
+     "text_en": "Speak with the smith's apprentice in Mine Village",
      "pos": [
       -600,
       -3800
@@ -2265,7 +2594,8 @@
     "xp": 340,
     "item": "mat_foundry_heart",
     "item_count": 1,
-    "text_ar": "مكافأة: 300 فلسًا و340 خبرة و1 × قلب مسبك"
+    "text_ar": "مكافأة: 300 فلسًا و340 خبرة و1 × قلب مسبك",
+    "text_en": "Reward: 300 fals, 340 XP, 1 × Foundry Heart"
    }
   },
   {
@@ -2274,7 +2604,9 @@
    "region": "canyon",
    "npc": "well_town:0",
    "title_ar": "ماء الغرباء",
+   "title_en": "Water of Strangers",
    "body_ar": "حارسة الآبار تقول: شارك الماء، يشاركك الطريق.",
+   "body_en": "The well keeper says: share water, and the road shares with you.",
    "prereq": "",
    "objectives": [
     {
@@ -2282,6 +2614,7 @@
      "target": "well_town:0",
      "need": 1,
      "text_ar": "تحدّث مع حارسة الآبار",
+     "text_en": "Speak with the well keeper",
      "pos": [
       200,
       3800
@@ -2294,7 +2627,8 @@
     "xp": 320,
     "item": "item_water_flask_big",
     "item_count": 1,
-    "text_ar": "مكافأة: 280 فلسًا و320 خبرة و1 × قارورة ماء كبيرة"
+    "text_ar": "مكافأة: 280 فلسًا و320 خبرة و1 × قارورة ماء كبيرة",
+    "text_en": "Reward: 280 fals, 320 XP, 1 × Large Water Flask"
    }
   },
   {
@@ -2303,7 +2637,9 @@
    "region": "drowned",
    "npc": "tide_town:1",
    "title_ar": "حطام المدّ",
+   "title_en": "Tide Wreckage",
    "body_ar": "تاجرة الحطام تشتري ما يعيده المدّ.",
+   "body_en": "The wreckage merchant buys what the tide brings back.",
    "prereq": "",
    "objectives": [
     {
@@ -2311,6 +2647,7 @@
      "target": "tide_town:1",
      "need": 1,
      "text_ar": "تحدّث مع تاجرة الحطام في بلدة المدّ",
+     "text_en": "Speak with the wreckage merchant in Tide Town",
      "pos": [
       -6000,
       3800
@@ -2323,7 +2660,8 @@
     "xp": 480,
     "item": "gem_copper",
     "item_count": 1,
-    "text_ar": "مكافأة: 420 فلسًا و480 خبرة و1 × جوهرة النحاس"
+    "text_ar": "مكافأة: 420 فلسًا و480 خبرة و1 × جوهرة النحاس",
+    "text_en": "Reward: 420 fals, 480 XP, 1 × Copper Gem"
    }
   },
   {
@@ -2332,7 +2670,9 @@
    "region": "hub",
    "npc": "rasif",
    "title_ar": "قبل المواجهة: حارس الجسر",
+   "title_en": "Before the Fight: Bridge Keeper",
    "body_ar": "وُعد أن لا يعبر أحدٌ إلا بإذنه، فصار هو نفسه لا يستطيع العبور. اكسر مراسي السلاسل الأربع.",
+   "body_en": "He was promised that no one would cross except by his leave, so he himself can no longer cross. Break the four chain anchors.",
    "prereq": "",
    "objectives": [
     {
@@ -2340,6 +2680,7 @@
      "target": "boss:bridge",
      "need": 1,
      "text_ar": "اهزم حارس الجسر",
+     "text_en": "Defeat the Bridge Keeper",
      "pos": [
       2250,
       450
@@ -2351,6 +2692,7 @@
      "target": "rasif",
      "need": 1,
      "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "text_en": "Return and speak of what happened after the fight",
      "pos": [
       2250,
       450
@@ -2363,12 +2705,16 @@
     "xp": 500,
     "item": "gem_ember",
     "item_count": 1,
-    "text_ar": "مكافأة: 300 فلسًا و500 خبرة و1 × جوهرة الجمر"
+    "text_ar": "مكافأة: 300 فلسًا و500 خبرة و1 × جوهرة الجمر",
+    "text_en": "Reward: 300 fals, 500 XP, 1 × Ember Gem"
    },
    "boss": "bridge",
    "pre_ar": "وُعد أن لا يعبر أحدٌ إلا بإذنه، فصار هو نفسه لا يستطيع العبور. اكسر مراسي السلاسل الأربع.",
+   "pre_en": "He was promised that no one would cross except by his leave, so he himself can no longer cross. Break the four chain anchors.",
    "aftermath_ar": "سقط حارس الجسر، وصار العبور حرًّا. السلاسل صامتة أخيرًا.",
-   "npc_aftermath_ar": "رَاسِف: «سمعتُ السلاسل تسقط من هنا. الوادي يتنفّس يا {hero}.»"
+   "aftermath_en": "The Bridge Keeper has fallen, and crossing is free. The chains are silent at last.",
+   "npc_aftermath_ar": "رَاسِف: «سمعتُ السلاسل تسقط من هنا. الوادي يتنفّس يا {hero}.»",
+   "npc_aftermath_en": "Rasif: “I heard the chains fall from here. The valley breathes, {hero}.”"
   },
   {
    "id": "boss_nassaj",
@@ -2376,7 +2722,9 @@
    "region": "hub",
    "npc": "lantern_town:3",
    "title_ar": "قبل المواجهة: نسّاج الظلّ",
+   "title_en": "Before the Fight: Shadow Weaver",
    "body_ar": "وُعد بظلٍّ لا ينكشف، فصار يخاف النور. أشعل المواقد الأربعة لتعميه.",
+   "body_en": "He was promised a shadow that would never be exposed, so he came to fear the light. Light the four braziers to blind him.",
    "prereq": "",
    "objectives": [
     {
@@ -2384,6 +2732,7 @@
      "target": "boss:nassaj",
      "need": 1,
      "text_ar": "اهزم نسّاج الظلّ",
+     "text_en": "Defeat the Shadow Weaver",
      "pos": [
       2000,
       -450
@@ -2395,6 +2744,7 @@
      "target": "lantern_town:3",
      "need": 1,
      "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "text_en": "Return and speak of what happened after the fight",
      "pos": [
       500,
       380
@@ -2407,12 +2757,16 @@
     "xp": 800,
     "item": "gem_shadow",
     "item_count": 1,
-    "text_ar": "مكافأة: 500 فلسًا و800 خبرة و1 × جوهرة الظلّ"
+    "text_ar": "مكافأة: 500 فلسًا و800 خبرة و1 × جوهرة الظلّ",
+    "text_en": "Reward: 500 fals, 800 XP, 1 × Shadow Gem"
    },
    "boss": "nassaj",
    "pre_ar": "وُعد بظلٍّ لا ينكشف، فصار يخاف النور. أشعل المواقد الأربعة لتعميه.",
+   "pre_en": "He was promised a shadow that would never be exposed, so he came to fear the light. Light the four braziers to blind him.",
    "aftermath_ar": "انقطع نسيج الظلّ، وعاد ضوء الغابة إلى الشجر.",
-   "npc_aftermath_ar": "راوية البلدة: «الفوانيس لا ترتجف الليلة. شكرًا يا حدّاد.»"
+   "aftermath_en": "The shadow weaving is cut, and the forest light has returned to the trees.",
+   "npc_aftermath_ar": "راوية البلدة: «الفوانيس لا ترتجف الليلة. شكرًا يا حدّاد.»",
+   "npc_aftermath_en": "Town storyteller: “The lanterns do not tremble tonight. Thank you, smith.”"
   },
   {
    "id": "boss_ghawwas",
@@ -2420,7 +2774,9 @@
    "region": "hub",
    "npc": "reed_port:3",
    "title_ar": "قبل المواجهة: الغوّاص",
+   "title_en": "Before the Fight: The Diver",
    "body_ar": "وُعد أن لا يغرق شيءٌ منه، فصار لا يترك شيئًا يطفو. ارمِ الطُعم عند الأحواض.",
+   "body_en": "He was promised that nothing of his would sink, so he came to let nothing float. Cast the bait at the basins.",
    "prereq": "",
    "objectives": [
     {
@@ -2428,6 +2784,7 @@
      "target": "boss:ghawwas",
      "need": 1,
      "text_ar": "اهزم الغوّاص",
+     "text_en": "Defeat the Diver",
      "pos": [
       2000,
       1350
@@ -2439,6 +2796,7 @@
      "target": "reed_port:3",
      "need": 1,
      "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "text_en": "Return and speak of what happened after the fight",
      "pos": [
       500,
       380
@@ -2451,12 +2809,16 @@
     "xp": 1000,
     "item": "gem_copper",
     "item_count": 1,
-    "text_ar": "مكافأة: 650 فلسًا و1000 خبرة و1 × جوهرة النحاس"
+    "text_ar": "مكافأة: 650 فلسًا و1000 خبرة و1 × جوهرة النحاس",
+    "text_en": "Reward: 650 fals, 1000 XP, 1 × Copper Gem"
    },
    "boss": "ghawwas",
    "pre_ar": "وُعد أن لا يغرق شيءٌ منه، فصار لا يترك شيئًا يطفو. ارمِ الطُعم عند الأحواض.",
+   "pre_en": "He was promised that nothing of his would sink, so he came to let nothing float. Cast the bait at the basins.",
    "aftermath_ar": "طفا ما كان غارقًا، وسكن ماء السبخة.",
-   "npc_aftermath_ar": "الغوّاص العجوز: «المدّ ردّ ما أخذ أخيرًا.»"
+   "aftermath_en": "What was drowned has floated up, and the salt-marsh water is calm.",
+   "npc_aftermath_ar": "الغوّاص العجوز: «المدّ ردّ ما أخذ أخيرًا.»",
+   "npc_aftermath_en": "Old diver: “The tide has given back what it took, at last.”"
   },
   {
    "id": "boss_marid",
@@ -2464,7 +2826,9 @@
    "region": "hub",
    "npc": "salama",
    "title_ar": "قبل المواجهة: المارِد",
+   "title_en": "Before the Fight: The Marid",
    "body_ar": "وُعد بصهدٍ لا يرحم أعداءه، فصار لا يرحم نفسه. الظلّ والماء يكسرانه.",
+   "body_en": "He was promised a scorching heat that would not spare his enemies, so he came to spare not even himself. Shade and water break him.",
    "prereq": "",
    "objectives": [
     {
@@ -2472,6 +2836,7 @@
      "target": "boss:marid",
      "need": 1,
      "text_ar": "اهزم المارِد",
+     "text_en": "Defeat the Marid",
      "pos": [
       -800,
       450
@@ -2483,6 +2848,7 @@
      "target": "salama",
      "need": 1,
      "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "text_en": "Return and speak of what happened after the fight",
      "pos": [
       -800,
       450
@@ -2495,12 +2861,16 @@
     "xp": 1300,
     "item": "gem_mirage",
     "item_count": 1,
-    "text_ar": "مكافأة: 800 فلسًا و1300 خبرة و1 × جوهرة السراب"
+    "text_ar": "مكافأة: 800 فلسًا و1300 خبرة و1 × جوهرة السراب",
+    "text_en": "Reward: 800 fals, 1300 XP, 1 × Mirage Gem"
    },
    "boss": "marid",
    "pre_ar": "وُعد بصهدٍ لا يرحم أعداءه، فصار لا يرحم نفسه. الظلّ والماء يكسرانه.",
+   "pre_en": "He was promised a scorching heat that would not spare his enemies, so he came to spare not even himself. Shade and water break him.",
    "aftermath_ar": "بردت رمال الصحراء، وعاد الظلّ ملاذًا.",
-   "npc_aftermath_ar": "سَلامة: «اجلس في ظلّي. الحساب انتهى، والماء على حسابي.»"
+   "aftermath_en": "The desert sands have cooled, and shade is a refuge again.",
+   "npc_aftermath_ar": "سَلامة: «اجلس في ظلّي. الحساب انتهى، والماء على حسابي.»",
+   "npc_aftermath_en": "Salama: “Sit in my shade. The account is settled, and the water is on me.”"
   },
   {
    "id": "boss_banna",
@@ -2508,7 +2878,9 @@
    "region": "hub",
    "npc": "hajar",
    "title_ar": "قبل المواجهة: البنّاء",
+   "title_en": "Before the Fight: The Builder",
    "body_ar": "وُعد أن يبني عرشًا لا يموت، فأخذ الحديد يديه. اضرب اليد العالقة.",
+   "body_en": "He was promised he would build a throne that never dies, so iron took his hands. Strike the stuck hand.",
    "prereq": "",
    "objectives": [
     {
@@ -2516,6 +2888,7 @@
      "target": "boss:banna",
      "need": 1,
      "text_ar": "اهزم البنّاء",
+     "text_en": "Defeat the Builder",
      "pos": [
       2050,
       -1350
@@ -2527,6 +2900,7 @@
      "target": "hajar",
      "need": 1,
      "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "text_en": "Return and speak of what happened after the fight",
      "pos": [
       2050,
       -1350
@@ -2539,12 +2913,16 @@
     "xp": 1600,
     "item": "gem_frost",
     "item_count": 1,
-    "text_ar": "مكافأة: 1000 فلسًا و1600 خبرة و1 × جوهرة الصقيع"
+    "text_ar": "مكافأة: 1000 فلسًا و1600 خبرة و1 × جوهرة الصقيع",
+    "text_en": "Reward: 1000 fals, 1600 XP, 1 × Frost Gem"
    },
    "boss": "banna",
    "pre_ar": "وُعد أن يبني عرشًا لا يموت، فأخذ الحديد يديه. اضرب اليد العالقة.",
+   "pre_en": "He was promised he would build a throne that never dies, so iron took his hands. Strike the stuck hand.",
    "aftermath_ar": "توقّف البناء، وبقي ما بُني شاهدًا لا سجنًا.",
-   "npc_aftermath_ar": "حَجَر: «بنيتَ شيئًا يبقى يا {hero}: طريقًا حرًّا.»"
+   "aftermath_en": "The building has stopped, and what was built remains a witness, not a prison.",
+   "npc_aftermath_ar": "حَجَر: «بنيتَ شيئًا يبقى يا {hero}: طريقًا حرًّا.»",
+   "npc_aftermath_en": "Hajar: “You built something that remains, {hero}: a free road.”"
   },
   {
    "id": "boss_katib",
@@ -2552,7 +2930,9 @@
    "region": "hub",
    "npc": "tide_town:2",
    "title_ar": "قبل المواجهة: كاتب العهد",
+   "title_en": "Before the Fight: Scribe of the Covenant",
    "body_ar": "وُعد أن يُكتب عهده فلا يُمحى، فصار عبدًا لما كتب. قاطع كتابته وحطّم مكاتبه.",
+   "body_en": "He was promised his covenant would be written and never erased, so he became a slave to what he wrote. Interrupt his writing and smash his desks.",
    "prereq": "",
    "objectives": [
     {
@@ -2560,6 +2940,7 @@
      "target": "boss:katib",
      "need": 1,
      "text_ar": "اهزم كاتب العهد",
+     "text_en": "Defeat the Scribe of the Covenant",
      "pos": [
       -1800,
       900
@@ -2571,6 +2952,7 @@
      "target": "tide_town:2",
      "need": 1,
      "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "text_en": "Return and speak of what happened after the fight",
      "pos": [
       500,
       380
@@ -2583,12 +2965,16 @@
     "xp": 1900,
     "item": "gem_storm",
     "item_count": 1,
-    "text_ar": "مكافأة: 1200 فلسًا و1900 خبرة و1 × جوهرة العاصفة"
+    "text_ar": "مكافأة: 1200 فلسًا و1900 خبرة و1 × جوهرة العاصفة",
+    "text_en": "Reward: 1200 fals, 1900 XP, 1 × Storm Gem"
    },
    "boss": "katib",
    "pre_ar": "وُعد أن يُكتب عهده فلا يُمحى، فصار عبدًا لما كتب. قاطع كتابته وحطّم مكاتبه.",
+   "pre_en": "He was promised his covenant would be written and never erased, so he became a slave to what he wrote. Interrupt his writing and smash his desks.",
    "aftermath_ar": "انقطع الحبر، وصارت العقود قابلة للمحو والرحمة.",
-   "npc_aftermath_ar": "كاتبة الأرشيف: «أول صفحةٍ بيضاء منذ مئة عام.»"
+   "aftermath_en": "The ink is cut, and contracts can be erased, and shown mercy.",
+   "npc_aftermath_ar": "كاتبة الأرشيف: «أول صفحةٍ بيضاء منذ مئة عام.»",
+   "npc_aftermath_en": "Archive scribe: “The first blank page in a hundred years.”"
   },
   {
    "id": "boss_seventh",
@@ -2596,7 +2982,9 @@
    "region": "hub",
    "npc": "rasif",
    "title_ar": "قبل المواجهة: الملك السابع",
+   "title_en": "Before the Fight: The Seventh King",
    "body_ar": "وُعد بعرشٍ مكتمل، فاكتمل العرش وصار قفصه. اكسر المقاعد الباردة حوله.",
+   "body_en": "He was promised a complete throne, so the throne was completed and became his cage. Break the cold seats around him.",
    "prereq": "",
    "objectives": [
     {
@@ -2604,6 +2992,7 @@
      "target": "boss:seventh",
      "need": 1,
      "text_ar": "اهزم الملك السابع",
+     "text_en": "Defeat the Seventh King",
      "pos": [
       -1800,
       -1350
@@ -2615,6 +3004,7 @@
      "target": "rasif",
      "need": 1,
      "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "text_en": "Return and speak of what happened after the fight",
      "pos": [
       -1800,
       -1350
@@ -2627,12 +3017,16 @@
     "xp": 3000,
     "item": "gem_void",
     "item_count": 1,
-    "text_ar": "مكافأة: 1800 فلسًا و3000 خبرة و1 × جوهرة الفراغ"
+    "text_ar": "مكافأة: 1800 فلسًا و3000 خبرة و1 × جوهرة الفراغ",
+    "text_en": "Reward: 1800 fals, 3000 XP, 1 × Void Gem"
    },
    "boss": "seventh",
    "pre_ar": "وُعد بعرشٍ مكتمل، فاكتمل العرش وصار قفصه. اكسر المقاعد الباردة حوله.",
+   "pre_en": "He was promised a complete throne, so the throne was completed and became his cage. Break the cold seats around him.",
    "aftermath_ar": "سقط الملك السابع، وبقي العرش فارغًا ينتظر اختيارك.",
-   "npc_aftermath_ar": "رَاسِف: «العرش فارغ يا {hero}. لا تجلس قبل أن تعرف الثمن.»"
+   "aftermath_en": "The Seventh King has fallen, and the throne remains empty, waiting for your choice.",
+   "npc_aftermath_ar": "رَاسِف: «العرش فارغ يا {hero}. لا تجلس قبل أن تعرف الثمن.»",
+   "npc_aftermath_en": "Rasif: “The throne is empty, {hero}. Do not sit before you know the price.”"
   },
   {
    "id": "boss_rootheart",
@@ -2640,7 +3034,9 @@
    "region": "hub",
    "npc": "rasif",
    "title_ar": "قبل المواجهة: قلب الجذر",
+   "title_en": "Before the Fight: Rootheart",
    "body_ar": "وُعد بجذرٍ لا يموت، فصار قلبه مكشوفًا للنار. أشعل المواقد الثلاثة.",
+   "body_en": "It was promised a root that never dies, so its heart became exposed to fire. Light the three braziers.",
    "prereq": "",
    "objectives": [
     {
@@ -2648,6 +3044,7 @@
      "target": "boss:rootheart",
      "need": 1,
      "text_ar": "اهزم قلب الجذر",
+     "text_en": "Defeat Rootheart",
      "pos": [
       -2700,
       650
@@ -2659,6 +3056,7 @@
      "target": "rasif",
      "need": 1,
      "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "text_en": "Return and speak of what happened after the fight",
      "pos": [
       -2700,
       650
@@ -2671,12 +3069,16 @@
     "xp": 2400,
     "item": "gem_void",
     "item_count": 1,
-    "text_ar": "مكافأة: 1500 فلسًا و2400 خبرة و1 × جوهرة الفراغ"
+    "text_ar": "مكافأة: 1500 فلسًا و2400 خبرة و1 × جوهرة الفراغ",
+    "text_en": "Reward: 1500 fals, 2400 XP, 1 × Void Gem"
    },
    "boss": "rootheart",
    "pre_ar": "وُعد بجذرٍ لا يموت، فصار قلبه مكشوفًا للنار. أشعل المواقد الثلاثة.",
+   "pre_en": "It was promised a root that never dies, so its heart became exposed to fire. Light the three braziers.",
    "aftermath_ar": "سكن قلب الجذر، وهدأت جذور البوار.",
-   "npc_aftermath_ar": "رَاسِف: «الجذور لا تنادي اسمك بعد اليوم.»"
+   "aftermath_en": "Rootheart is still, and the roots of Ruin have calmed.",
+   "npc_aftermath_ar": "رَاسِف: «الجذور لا تنادي اسمك بعد اليوم.»",
+   "npc_aftermath_en": "Rasif: “The roots will not call your name after today.”"
   },
   {
    "id": "boss_proud",
@@ -2684,7 +3086,9 @@
    "region": "hub",
    "npc": "qatir",
    "title_ar": "قبل المواجهة: الملك المتكبّر",
+   "title_en": "Before the Fight: The Proud King",
    "body_ar": "وُعد بمرآةٍ لا تكذب، فصار لا يرى إلا نفسه. تجنّب شظايا المرآة.",
+   "body_en": "He was promised a mirror that does not lie, so he came to see only himself. Avoid the mirror shards.",
    "prereq": "",
    "objectives": [
     {
@@ -2692,6 +3096,7 @@
      "target": "boss:proud",
      "need": 1,
      "text_ar": "اهزم الملك المتكبّر",
+     "text_en": "Defeat the Proud King",
      "pos": [
       2450,
       -2250
@@ -2703,6 +3108,7 @@
      "target": "qatir",
      "need": 1,
      "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "text_en": "Return and speak of what happened after the fight",
      "pos": [
       2450,
       -2250
@@ -2715,12 +3121,16 @@
     "xp": 1400,
     "item": "item_enchant_protection",
     "item_count": 1,
-    "text_ar": "مكافأة: 900 فلسًا و1400 خبرة و1 × حجر حماية التسحير"
+    "text_ar": "مكافأة: 900 فلسًا و1400 خبرة و1 × حجر حماية التسحير",
+    "text_en": "Reward: 900 fals, 1400 XP, 1 × Enchant Protection Stone"
    },
    "boss": "proud",
    "pre_ar": "وُعد بمرآةٍ لا تكذب، فصار لا يرى إلا نفسه. تجنّب شظايا المرآة.",
+   "pre_en": "He was promised a mirror that does not lie, so he came to see only himself. Avoid the mirror shards.",
    "aftermath_ar": "انكسرت المرآة، وظهر الحدّاد الصامت في الطابق السادس.",
-   "npc_aftermath_ar": "قَطِير: «البرج أخفّ اليوم. حتى المطرقة تبتسم.»"
+   "aftermath_en": "The mirror is broken, and the silent smith has appeared on the sixth floor.",
+   "npc_aftermath_ar": "قَطِير: «البرج أخفّ اليوم. حتى المطرقة تبتسم.»",
+   "npc_aftermath_en": "Qatir: “The tower is lighter today. Even the hammer smiles.”"
   },
   {
    "id": "boss_qabid",
@@ -2728,7 +3138,9 @@
    "region": "hub",
    "npc": "qatir",
    "title_ar": "قبل المواجهة: قابض الرماد",
+   "title_en": "Before the Fight: Grasper of Ash",
    "body_ar": "وُعد أن يقبض رماد العالم، فصارت الدوّامة تقبضه. أشعل مواقد الطابق التاسع.",
+   "body_en": "He was promised he would grasp the ash of the world, so the whirlwind came to grasp him. Light the ninth-floor braziers.",
    "prereq": "",
    "objectives": [
     {
@@ -2736,6 +3148,7 @@
      "target": "boss:qabid",
      "need": 1,
      "text_ar": "اهزم قابض الرماد",
+     "text_en": "Defeat the Grasper of Ash",
      "pos": [
       2450,
       -2250
@@ -2747,6 +3160,7 @@
      "target": "qatir",
      "need": 1,
      "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "text_en": "Return and speak of what happened after the fight",
      "pos": [
       2450,
       -2250
@@ -2759,12 +3173,16 @@
     "xp": 2600,
     "item": "gem_ember",
     "item_count": 1,
-    "text_ar": "مكافأة: 1600 فلسًا و2600 خبرة و1 × جوهرة الجمر"
+    "text_ar": "مكافأة: 1600 فلسًا و2600 خبرة و1 × جوهرة الجمر",
+    "text_en": "Reward: 1600 fals, 2600 XP, 1 × Ember Gem"
    },
    "boss": "qabid",
    "pre_ar": "وُعد أن يقبض رماد العالم، فصارت الدوّامة تقبضه. أشعل مواقد الطابق التاسع.",
+   "pre_en": "He was promised he would grasp the ash of the world, so the whirlwind came to grasp him. Light the ninth-floor braziers.",
    "aftermath_ar": "انطفأت دوّامة الرماد، واكتمل صعود البرج.",
-   "npc_aftermath_ar": "قَطِير: «قابض الرماد سقط. البرج يعرف اسمك الآن.»"
+   "aftermath_en": "The ash whirlwind has gone out, and the tower climb is complete.",
+   "npc_aftermath_ar": "قَطِير: «قابض الرماد سقط. البرج يعرف اسمك الآن.»",
+   "npc_aftermath_en": "Qatir: “The Grasper of Ash has fallen. The tower knows your name now.”"
   },
   {
    "id": "boss_nebula",
@@ -2772,7 +3190,9 @@
    "region": "hub",
    "npc": "lantern_town:0",
    "title_ar": "قبل المواجهة: حارس السديم",
+   "title_en": "Before the Fight: Nebula Warden",
    "body_ar": "وُعد بنجومٍ تحرسه، فصارت تسقط عليه. أشعل مرايا المواقد الثلاثة.",
+   "body_en": "He was promised stars to guard him, so they came to fall on him. Light the three brazier mirrors.",
    "prereq": "",
    "objectives": [
     {
@@ -2780,6 +3200,7 @@
      "target": "boss:nebula",
      "need": 1,
      "text_ar": "اهزم حارس السديم",
+     "text_en": "Defeat the Nebula Warden",
      "pos": [
       8800,
       -3800
@@ -2791,6 +3212,7 @@
      "target": "lantern_town:0",
      "need": 1,
      "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "text_en": "Return and speak of what happened after the fight",
      "pos": [
       500,
       380
@@ -2803,12 +3225,16 @@
     "xp": 1100,
     "item": "gem_shadow",
     "item_count": 1,
-    "text_ar": "مكافأة: 700 فلسًا و1100 خبرة و1 × جوهرة الظلّ"
+    "text_ar": "مكافأة: 700 فلسًا و1100 خبرة و1 × جوهرة الظلّ",
+    "text_en": "Reward: 700 fals, 1100 XP, 1 × Shadow Gem"
    },
    "boss": "nebula",
    "pre_ar": "وُعد بنجومٍ تحرسه، فصارت تسقط عليه. أشعل مرايا المواقد الثلاثة.",
+   "pre_en": "He was promised stars to guard him, so they came to fall on him. Light the three brazier mirrors.",
    "aftermath_ar": "سكن السديم، وعادت النجوم إلى أماكنها.",
-   "npc_aftermath_ar": "حارسة الفوانيس: «فانوسك أهدأ، وسماؤنا أصفى.»"
+   "aftermath_en": "The nebula is still, and the stars have returned to their places.",
+   "npc_aftermath_ar": "حارسة الفوانيس: «فانوسك أهدأ، وسماؤنا أصفى.»",
+   "npc_aftermath_en": "Lantern keeper: “Your lantern is calmer, and our sky clearer.”"
   },
   {
    "id": "boss_salt",
@@ -2816,7 +3242,9 @@
    "region": "hub",
    "npc": "salt_market:1",
    "title_ar": "قبل المواجهة: أمير الملح",
+   "title_en": "Before the Fight: Prince of Salt",
    "body_ar": "وُعد بقشرةٍ لا تنكسر، فحبس نفسه داخلها. بلّل أحواض الملح الثلاثة.",
+   "body_en": "He was promised a crust that does not break, so he shut himself inside it. Wet the three salt basins.",
    "prereq": "",
    "objectives": [
     {
@@ -2824,6 +3252,7 @@
      "target": "boss:salt",
      "need": 1,
      "text_ar": "اهزم أمير الملح",
+     "text_en": "Defeat the Prince of Salt",
      "pos": [
       9000,
       300
@@ -2835,6 +3264,7 @@
      "target": "salt_market:1",
      "need": 1,
      "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "text_en": "Return and speak of what happened after the fight",
      "pos": [
       500,
       380
@@ -2847,12 +3277,16 @@
     "xp": 1250,
     "item": "gem_mirage",
     "item_count": 1,
-    "text_ar": "مكافأة: 800 فلسًا و1250 خبرة و1 × جوهرة السراب"
+    "text_ar": "مكافأة: 800 فلسًا و1250 خبرة و1 × جوهرة السراب",
+    "text_en": "Reward: 800 fals, 1250 XP, 1 × Mirage Gem"
    },
    "boss": "salt",
    "pre_ar": "وُعد بقشرةٍ لا تنكسر، فحبس نفسه داخلها. بلّل أحواض الملح الثلاثة.",
+   "pre_en": "He was promised a crust that does not break, so he shut himself inside it. Wet the three salt basins.",
    "aftermath_ar": "انكسرت قشرة الأمير، وعادت القوافل تعبر.",
-   "npc_aftermath_ar": "تاجر الملح: «الطريق مفتوح، والملح بلا خوف.»"
+   "aftermath_en": "The Prince's crust is broken, and the caravans cross again.",
+   "npc_aftermath_ar": "تاجر الملح: «الطريق مفتوح، والملح بلا خوف.»",
+   "npc_aftermath_en": "Salt merchant: “The road is open, and salt without fear.”"
   },
   {
    "id": "boss_reed",
@@ -2860,7 +3294,9 @@
    "region": "hub",
    "npc": "reed_port:1",
    "title_ar": "قبل المواجهة: سيّدة القصب",
+   "title_en": "Before the Fight: Lady of the Reeds",
    "body_ar": "وُعدت بماءٍ يطيعها، فصارت لا تطفو إلا بطُعم. ارمِ الطُعم عند الأحواض الثلاثة.",
+   "body_en": "She was promised water that obeys her, so she came to float only for bait. Cast the bait at the three basins.",
    "prereq": "",
    "objectives": [
     {
@@ -2868,6 +3304,7 @@
      "target": "boss:reed",
      "need": 1,
      "text_ar": "اهزم سيّدة القصب",
+     "text_en": "Defeat the Lady of the Reeds",
      "pos": [
       9000,
       4200
@@ -2879,6 +3316,7 @@
      "target": "reed_port:1",
      "need": 1,
      "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "text_en": "Return and speak of what happened after the fight",
      "pos": [
       500,
       380
@@ -2891,12 +3329,16 @@
     "xp": 1200,
     "item": "gem_copper",
     "item_count": 1,
-    "text_ar": "مكافأة: 750 فلسًا و1200 خبرة و1 × جوهرة النحاس"
+    "text_ar": "مكافأة: 750 فلسًا و1200 خبرة و1 × جوهرة النحاس",
+    "text_en": "Reward: 750 fals, 1200 XP, 1 × Copper Gem"
    },
    "boss": "reed",
    "pre_ar": "وُعدت بماءٍ يطيعها، فصارت لا تطفو إلا بطُعم. ارمِ الطُعم عند الأحواض الثلاثة.",
+   "pre_en": "She was promised water that obeys her, so she came to float only for bait. Cast the bait at the three basins.",
    "aftermath_ar": "هدأ ميناء القصب، وعادت السفن تطفو بسلام.",
-   "npc_aftermath_ar": "تاجرة السمك: «الماء لا يأخذ أجرةً بعد اليوم.»"
+   "aftermath_en": "Reed Port is calm, and the ships float in peace again.",
+   "npc_aftermath_ar": "تاجرة السمك: «الماء لا يأخذ أجرةً بعد اليوم.»",
+   "npc_aftermath_en": "Fish merchant: “The water takes no fee after today.”"
   },
   {
    "id": "boss_anvil",
@@ -2904,7 +3346,9 @@
    "region": "hub",
    "npc": "mine_village:1",
    "title_ar": "قبل المواجهة: حدّاد القمم",
+   "title_en": "Before the Fight: Smith of the Peaks",
    "body_ar": "وُعد بمطرقةٍ لا تتعب، فصارت يده تعلق في الجليد. اكسر مفاصلها.",
+   "body_en": "He was promised a hammer that does not tire, so his hand came to catch in the ice. Break its joints.",
    "prereq": "",
    "objectives": [
     {
@@ -2912,6 +3356,7 @@
      "target": "boss:anvil",
      "need": 1,
      "text_ar": "اهزم حدّاد القمم",
+     "text_en": "Defeat the Smith of the Peaks",
      "pos": [
       3800,
       -4400
@@ -2923,6 +3368,7 @@
      "target": "mine_village:1",
      "need": 1,
      "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "text_en": "Return and speak of what happened after the fight",
      "pos": [
       500,
       380
@@ -2935,12 +3381,16 @@
     "xp": 1750,
     "item": "gem_frost",
     "item_count": 1,
-    "text_ar": "مكافأة: 1100 فلسًا و1750 خبرة و1 × جوهرة الصقيع"
+    "text_ar": "مكافأة: 1100 فلسًا و1750 خبرة و1 × جوهرة الصقيع",
+    "text_en": "Reward: 1100 fals, 1750 XP, 1 × Frost Gem"
    },
    "boss": "anvil",
    "pre_ar": "وُعد بمطرقةٍ لا تتعب، فصارت يده تعلق في الجليد. اكسر مفاصلها.",
+   "pre_en": "He was promised a hammer that does not tire, so his hand came to catch in the ice. Break its joints.",
    "aftermath_ar": "سكتت مطارق القمم، وعاد صوت السندان بشريًّا.",
-   "npc_aftermath_ar": "تلميذ الحدّاد: «سمعتُ الصمت في المسبك. إنه جميل.»"
+   "aftermath_en": "The hammers of the peaks have fallen silent, and the anvil's sound is human again.",
+   "npc_aftermath_ar": "تلميذ الحدّاد: «سمعتُ الصمت في المسبك. إنه جميل.»",
+   "npc_aftermath_en": "Smith's apprentice: “I heard the silence in the foundry. It is beautiful.”"
   },
   {
    "id": "boss_canyon",
@@ -2948,7 +3398,9 @@
    "region": "hub",
    "npc": "well_town:3",
    "title_ar": "قبل المواجهة: كاتب الآبار",
+   "title_en": "Before the Fight: Scribe of the Wells",
    "body_ar": "وُعد أن يكتب أسماء العطشى، فصارت الآبار تنفجر حيث وقف. قاطع كتابته.",
+   "body_en": "He was promised he would write the names of the thirsty, so the wells came to burst where he stood. Interrupt his writing.",
    "prereq": "",
    "objectives": [
     {
@@ -2956,6 +3408,7 @@
      "target": "boss:canyon",
      "need": 1,
      "text_ar": "اهزم كاتب الآبار",
+     "text_en": "Defeat the Scribe of the Wells",
      "pos": [
       3600,
       4600
@@ -2967,6 +3420,7 @@
      "target": "well_town:3",
      "need": 1,
      "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "text_en": "Return and speak of what happened after the fight",
      "pos": [
       500,
       380
@@ -2979,12 +3433,16 @@
     "xp": 1700,
     "item": "gem_mirage",
     "item_count": 1,
-    "text_ar": "مكافأة: 1050 فلسًا و1700 خبرة و1 × جوهرة السراب"
+    "text_ar": "مكافأة: 1050 فلسًا و1700 خبرة و1 × جوهرة السراب",
+    "text_en": "Reward: 1050 fals, 1700 XP, 1 × Mirage Gem"
    },
    "boss": "canyon",
    "pre_ar": "وُعد أن يكتب أسماء العطشى، فصارت الآبار تنفجر حيث وقف. قاطع كتابته.",
+   "pre_en": "He was promised he would write the names of the thirsty, so the wells came to burst where he stood. Interrupt his writing.",
    "aftermath_ar": "سكنت الآبار، وصار الماء يُقسم بالعدل.",
-   "npc_aftermath_ar": "كاتب البلدة: «أكتب اليوم أسماء الشاربين، لا العطشى.»"
+   "aftermath_en": "The wells are still, and water is divided justly.",
+   "npc_aftermath_ar": "كاتب البلدة: «أكتب اليوم أسماء الشاربين، لا العطشى.»",
+   "npc_aftermath_en": "Town scribe: “Today I write the names of those who drink, not the thirsty.”"
   },
   {
    "id": "boss_balcony",
@@ -2992,7 +3450,9 @@
    "region": "hub",
    "npc": "balcony_outpost:0",
    "title_ar": "قبل المواجهة: حارس الشرفة",
+   "title_en": "Before the Fight: Balcony Warden",
    "body_ar": "وُعد بمقعدٍ يرى الحِجاب، فصار لا يستطيع القيام. اكسر المقاعد الباردة الثلاثة.",
+   "body_en": "He was promised a seat that sees the Veil, so he came to be unable to rise. Break the three cold seats.",
    "prereq": "",
    "objectives": [
     {
@@ -3000,6 +3460,7 @@
      "target": "boss:balcony",
      "need": 1,
      "text_ar": "اهزم حارس الشرفة",
+     "text_en": "Defeat the Balcony Warden",
      "pos": [
       -8000,
       -4400
@@ -3011,6 +3472,7 @@
      "target": "balcony_outpost:0",
      "need": 1,
      "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "text_en": "Return and speak of what happened after the fight",
      "pos": [
       500,
       380
@@ -3023,12 +3485,16 @@
     "xp": 2100,
     "item": "gem_void",
     "item_count": 1,
-    "text_ar": "مكافأة: 1300 فلسًا و2100 خبرة و1 × جوهرة الفراغ"
+    "text_ar": "مكافأة: 1300 فلسًا و2100 خبرة و1 × جوهرة الفراغ",
+    "text_en": "Reward: 1300 fals, 2100 XP, 1 × Void Gem"
    },
    "boss": "balcony",
    "pre_ar": "وُعد بمقعدٍ يرى الحِجاب، فصار لا يستطيع القيام. اكسر المقاعد الباردة الثلاثة.",
+   "pre_en": "He was promised a seat that sees the Veil, so he came to be unable to rise. Break the three cold seats.",
    "aftermath_ar": "هدأت ريح الشرفة، وبقي الحِجاب بعيدًا كما يجب.",
-   "npc_aftermath_ar": "المراقبة: «المقاعد فارغة. ننام الليلة بلا همس.»"
+   "aftermath_en": "The balcony wind is calm, and the Veil remains far, as it should.",
+   "npc_aftermath_ar": "المراقبة: «المقاعد فارغة. ننام الليلة بلا همس.»",
+   "npc_aftermath_en": "The watcher: “The seats are empty. Tonight we sleep without whispers.”"
   },
   {
    "id": "boss_drowned",
@@ -3036,7 +3502,9 @@
    "region": "hub",
    "npc": "tide_town:0",
    "title_ar": "قبل المواجهة: قاضي المدّ",
+   "title_en": "Before the Fight: Judge of the Tide",
    "body_ar": "وُعد بحكمٍ لا يُستأنف، فصار المدّ يحاكمه. فعّل قضبان البرق الثلاثة.",
+   "body_en": "He was promised a judgment that cannot be appealed, so the tide came to judge him. Charge the three lightning rods.",
    "prereq": "",
    "objectives": [
     {
@@ -3044,6 +3512,7 @@
      "target": "boss:drowned",
      "need": 1,
      "text_ar": "اهزم قاضي المدّ",
+     "text_en": "Defeat the Judge of the Tide",
      "pos": [
       -8000,
       4400
@@ -3055,6 +3524,7 @@
      "target": "tide_town:0",
      "need": 1,
      "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "text_en": "Return and speak of what happened after the fight",
      "pos": [
       500,
       380
@@ -3067,12 +3537,16 @@
     "xp": 2000,
     "item": "gem_storm",
     "item_count": 1,
-    "text_ar": "مكافأة: 1250 فلسًا و2000 خبرة و1 × جوهرة العاصفة"
+    "text_ar": "مكافأة: 1250 فلسًا و2000 خبرة و1 × جوهرة العاصفة",
+    "text_en": "Reward: 1250 fals, 2000 XP, 1 × Storm Gem"
    },
    "boss": "drowned",
    "pre_ar": "وُعد بحكمٍ لا يُستأنف، فصار المدّ يحاكمه. فعّل قضبان البرق الثلاثة.",
+   "pre_en": "He was promised a judgment that cannot be appealed, so the tide came to judge him. Charge the three lightning rods.",
    "aftermath_ar": "انتهى حكم المدّ، وعاد البحر يردّ بلا ثمن.",
-   "npc_aftermath_ar": "حارس المدّ: «المدّ هادئ. الحكم الأخير كان عادلًا.»"
+   "aftermath_en": "The tide's judgment has ended, and the sea gives back without price.",
+   "npc_aftermath_ar": "حارس المدّ: «المدّ هادئ. الحكم الأخير كان عادلًا.»",
+   "npc_aftermath_en": "Tide warden: “The tide is calm. The last judgment was just.”"
   },
   {
    "id": "boss_waste_deep",
@@ -3080,7 +3554,9 @@
    "region": "hub",
    "npc": "rasif",
    "title_ar": "قبل المواجهة: جذر البوار",
+   "title_en": "Before the Fight: Root of Ruin",
    "body_ar": "وُعد بجذرٍ يبتلع الوعود المكسورة، فابتلع نفسه. أشعل مواقد الجذور الثلاثة.",
+   "body_en": "It was promised a root that swallows broken promises, so it swallowed itself. Light the three root braziers.",
    "prereq": "",
    "objectives": [
     {
@@ -3088,6 +3564,7 @@
      "target": "boss:waste_deep",
      "need": 1,
      "text_ar": "اهزم جذر البوار",
+     "text_en": "Defeat the Root of Ruin",
      "pos": [
       -8000,
       0
@@ -3099,6 +3576,7 @@
      "target": "rasif",
      "need": 1,
      "text_ar": "عد وتحدّث عمّا حدث بعد المواجهة",
+     "text_en": "Return and speak of what happened after the fight",
      "pos": [
       -8000,
       0
@@ -3111,12 +3589,16 @@
     "xp": 2800,
     "item": "gem_void",
     "item_count": 1,
-    "text_ar": "مكافأة: 1700 فلسًا و2800 خبرة و1 × جوهرة الفراغ"
+    "text_ar": "مكافأة: 1700 فلسًا و2800 خبرة و1 × جوهرة الفراغ",
+    "text_en": "Reward: 1700 fals, 2800 XP, 1 × Void Gem"
    },
    "boss": "waste_deep",
    "pre_ar": "وُعد بجذرٍ يبتلع الوعود المكسورة، فابتلع نفسه. أشعل مواقد الجذور الثلاثة.",
+   "pre_en": "It was promised a root that swallows broken promises, so it swallowed itself. Light the three root braziers.",
    "aftermath_ar": "سكن جذر البوار، وصارت الوعود المكسورة رمادًا فقط.",
-   "npc_aftermath_ar": "رَاسِف: «أعمق جذرٍ سقط يا {hero}. الطريق إلى البيت أقرب.»"
+   "aftermath_en": "The Root of Ruin is still, and broken promises are only ash now.",
+   "npc_aftermath_ar": "رَاسِف: «أعمق جذرٍ سقط يا {hero}. الطريق إلى البيت أقرب.»",
+   "npc_aftermath_en": "Rasif: “The deepest root has fallen, {hero}. The road home is nearer.”"
   }
  ]
 }

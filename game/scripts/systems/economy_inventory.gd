@@ -9,7 +9,7 @@ extends "res://scripts/systems/lair_system.gd"
 
 func _journal_text(key: String) -> String:
 	var ui: Dictionary = narrative_json.get("journal_ui", {})
-	return String(ui.get(key, ""))
+	return _locf(ui, key)
 
 
 func _fragment_entries() -> Array:
@@ -41,7 +41,7 @@ func _narrative_trigger(trigger: String) -> bool:
 		narrative.memory_fragments.append(fid)
 		narrative.lore_flags[fid + "_seen"] = true
 		if memory_card and memory_label:
-			memory_label.text = String(entry.get("title_ar", "")) + "\n\n" + String(entry.get("text_ar", "")) + "\n\n" + _journal_text("close_hint_ar")
+			memory_label.text = _locf(entry, "title_ar") + "\n\n" + _locf(entry, "text_ar") + "\n\n" + _journal_text("close_hint_ar")
 			memory_card.visible = true
 			memory_label.visible = true
 			memory_timer = 7.0
@@ -92,6 +92,7 @@ func _strike_monster(m: Dictionary, mult: float, guaranteed: bool) -> bool:
 	var dmg := mitigate(raw, _def)
 	play_sfx("hit", true)
 	if int(m["shield"]) > 0 and not guaranteed:
+		_sig_on_hit(m, dmg) # D1 shield-strip signatures (diver/builder/crossing)
 		if String(w["type"]) == "blunt" and cf_combo_step >= 3: # K06 blunt finisher breaks shields (chip 35%); normal hits absorbed
 			m["shield"] = maxi(0, int(m["shield"]) - maxi(1, int(round(float(dmg) * 0.35))))
 			if int(m["shield"]) <= 0:
@@ -673,12 +674,14 @@ func _ra_damage_boss(dmg: int, guaranteed: bool) -> bool:
 	var b: Dictionary = ra_bosses[ra_boss_active]
 	var def: Dictionary = RA_BOSS_DEFS[ra_boss_active]
 	if int(b["shield"]) > 0 and not guaranteed:
+		_sig_on_hit(b, dmg, true) # D1 shield-strip signatures work on bosses
 		_floater("%d (درع)" % dmg, b["pos"], Color("#8A8D93"))
 		play_sfx("hit", true)
 		return true
 	var mult := 2.0 if float(b["stagger"]) > 0.0 else 1.0
 	var final := mitigate(float(dmg) * mult, int(def["def"]))
 	b["hp"] = int(b["hp"]) - final
+	if int(b["hp"]) > 0: _sig_on_hit(b, final, true)
 	b["flash"] = 0.12
 	play_sfx("hit", true)
 	_floater(str(final), b["pos"], Color("#F2B544") if mult > 1.0 else Color("#D8D2C4"))
@@ -848,12 +851,14 @@ func _rb_damage_boss(dmg: int, guaranteed: bool) -> bool:
 	var b: Dictionary = rb_bosses[rb_boss_active]
 	var def: Dictionary = RB_BOSS_DEFS[rb_boss_active]
 	if int(b["shield"]) > 0 and not guaranteed:
+		_sig_on_hit(b, dmg, true) # D1 shield-strip signatures work on bosses
 		_floater("%d (درع)" % dmg, b["pos"], Color("#8A8D93"))
 		play_sfx("hit", true)
 		return true
 	var mult := 2.0 if float(b["stagger"]) > 0.0 or float(b.get("hands_stuck", 0.0)) > 0.0 else 1.0
 	var final := mitigate(float(dmg) * mult, int(def["def"]))
 	b["hp"] = int(b["hp"]) - final
+	if int(b["hp"]) > 0: _sig_on_hit(b, final, true)
 	b["flash"] = 0.12
 	play_sfx("hit", true)
 	_floater(str(final), b["pos"], Color("#F2B544") if mult > 1.0 else Color("#D8D2C4"))
@@ -998,8 +1003,27 @@ const BOSS_NAME_AR := {
 	"warden_anvil": "حدّاد القمم", "warden_canyon": "كاتب الآبار", "warden_balcony": "حارس الشرفة",
 	"warden_drowned": "قاضي المدّ", "warden_waste_deep": "جذر البوار",
 }
+const BOSS_NAME_EN := {
+	"boss_bridge_keeper": "Bridge Keeper", "boss_nassaj_alzill": "Shadow Weaver",
+	"boss_alghawwas": "The Diver", "boss_almarid": "The Marid", "boss_albanna": "The Builder",
+	"boss_katib_alahd": "Scribe of the Covenant", "boss_almalik_alsabi": "The Seventh King",
+	"boss_qalb_aljidhr": "Rootheart", "boss_almalik_almutakabbir": "The Proud King",
+	"boss_qabid_alramad": "Grasper of Ash",
+	"warden_nebula": "Nebula Warden", "warden_salt": "Prince of Salt", "warden_reed": "Lady of the Reeds",
+	"warden_anvil": "Smith of the Peaks", "warden_canyon": "Scribe of the Wells", "warden_balcony": "Balcony Warden",
+	"warden_drowned": "Judge of the Tide", "warden_waste_deep": "Root of Ruin",
+}
 func _boss_name_ar(bid: String) -> String:
 	return String(BOSS_NAME_AR.get(bid, ""))
+
+
+func _boss_name_loc(bid: String) -> String:
+	return String(BOSS_NAME_EN.get(bid, "")) if _lang() == "en" else _boss_name_ar(bid)
+
+
+func _title_loc(title: String) -> String:
+	# Stored first-choice titles are Arabic save data; display-localize only.
+	return {"الساقط": "The Fallen", "الثابت": "The Steadfast"}.get(title, title) if _lang() == "en" else title
 
 # ---- N06 ending scenes built from the player's choices ----
 # Snapshot BEFORE NG+ clears bosses/shards; paged service panels,
@@ -1040,70 +1064,70 @@ func _n06_n04_done() -> int:
 func _n06_ending_pages(kind: String, snap: Dictionary) -> Array:
 	var pages: Array = []
 	var bosses: Array = snap["bosses"]
-	var road := "مشيتَ في أرض المَارِج بلا طريق مفروض، يا %s." % snap["hero"]
+	var road := _tr("مشيتَ في أرض المَارِج بلا طريق مفروض، يا %s.", "You walked Ard al-Marij with no road imposed on you, %s.") % snap["hero"]
 	if not bosses.is_empty():
-		road += "\nأول من سقط بيدك: %s." % _boss_name_ar(String(bosses[0]))
+		road += _tr("\nأول من سقط بيدك: %s.", "\nThe first to fall by your hand: %s.") % _boss_name_loc(String(bosses[0]))
 		if bosses.size() > 1:
-			road += "\nوآخرهم: %s. الترتيب كان اختيارك، والقصة تبعتك." % _boss_name_ar(String(bosses[bosses.size() - 1]))
+			road += _tr("\nوآخرهم: %s. الترتيب كان اختيارك، والقصة تبعتك.", "\nAnd the last of them: %s. The order was your choice, and the story followed you.") % _boss_name_loc(String(bosses[bosses.size() - 1]))
 	pages.append(road)
 	var hand := ""
 	var dom := String(snap["dominant_class"])
 	if dom != "" and progression.CLASS_DEFS.has(dom):
-		hand += "يدك التي حسمت أكثر المعارك: يد %s.\n" % String(progression.CLASS_DEFS[dom]["name_ar"])
+		hand += _tr("يدك التي حسمت أكثر المعارك: يد %s.\n", "The hand that settled most of your battles: the %s hand.\n") % _locf(progression.CLASS_DEFS[dom], "name_ar")
 	if int(snap["deaths"]) == 0:
-		hand += "لم تسقط قطّ في الطريق كله."
+		hand += _tr("لم تسقط قطّ في الطريق كله.", "You never fell on the whole road.")
 	elif int(snap["max_fell"]) >= 3:
-		hand += "وقعتَ وقمتَ %d مرّات، وخصم واحد أخذ منك أكثر من غيره، ثم سقط." % int(snap["deaths"])
+		hand += _tr("وقعتَ وقمتَ %d مرّات، وخصم واحد أخذ منك أكثر من غيره، ثم سقط.", "You fell and rose %d times, and one foe took more from you than any other, then fell.") % int(snap["deaths"])
 	else:
-		hand += "سقطتَ وقمتَ %d مرّات، والرماد حفظ مالك كل مرة." % int(snap["deaths"])
+		hand += _tr("سقطتَ وقمتَ %d مرّات، والرماد حفظ مالك كل مرة.", "You fell and rose %d times, and the ash kept your money every time.") % int(snap["deaths"])
 	pages.append(hand)
 	var people := ""
 	if int(snap["mercy"]) >= 20:
-		people += "اسمك يمشي قبلك طيّبًا في المجالس.\n"
+		people += _tr("اسمك يمشي قبلك طيّبًا في المجالس.\n", "Your name walks before you, kindly, in the gatherings.\n")
 	elif int(snap["mercy"]) <= -20:
-		people += "الأبواب تُغلق حين تقترب، والأسعار تثقل عليك.\n"
+		people += _tr("الأبواب تُغلق حين تقترب، والأسعار تثقل عليك.\n", "Doors close when you approach, and prices weigh on you.\n")
 	if String(snap["wahaj"]) == "taught":
-		people += "وَهَج يطرق الحديد البارد الآن ولا يحترق.\n"
+		people += _tr("وَهَج يطرق الحديد البارد الآن ولا يحترق.\n", "Wahaj hammers cold iron now and does not burn.\n")
 	elif String(snap["wahaj"]) == "refused":
-		people += "وَهَج ما زال يعدّ قرعات السلاسل، ويحترم بابًا لم يُفتح.\n"
+		people += _tr("وَهَج ما زال يعدّ قرعات السلاسل، ويحترم بابًا لم يُفتح.\n", "Wahaj still counts the chains\u2019 clinks, and respects a door that was not opened.\n")
 	if String(snap["thread"]) == "returned":
-		people += "وفي الغابة طفل ينادي أمه باسمها."
+		people += _tr("وفي الغابة طفل ينادي أمه باسمها.", "And in the forest a child calls his mother by her name.")
 	elif String(snap["thread"]) == "traded":
-		people += "وفي الغابة غصن فارغ ينتظر جرسًا لن يأتي."
+		people += _tr("وفي الغابة غصن فارغ ينتظر جرسًا لن يأتي.", "And in the forest an empty branch waits for a bell that will not come.")
 	if int(snap.get("n04_done", 0)) > 0:
-		people += "\nأتممتَ %d من حكايات أهل المناطق، فصارت تُروى بعدك." % int(snap["n04_done"])
+		people += _tr("\nأتممتَ %d من حكايات أهل المناطق، فصارت تُروى بعدك.", "\nYou completed %d of the region folk\u2019s stories, and they are told after you now.") % int(snap["n04_done"])
 	if people == "":
-		people = "مررتَ بالناس خفيفًا، فلم يترك مرورك أثرًا يُروى."
+		people = _tr("مررتَ بالناس خفيفًا، فلم يترك مرورك أثرًا يُروى.", "You passed by people lightly, and your passing left no tale to tell.")
 	pages.append(people.strip_edges())
 	match kind:
 		"fallen":
-			var close := "أكلتَ من شجرة الرماد الخالد، وعلامة الثمرة على يدك."
-			close += "\nلقبك الأول: الساقط." if String(snap["title"]) == "" else "\nلقبك الأول يبقى: %s." % snap["title"]
-			close += "\nاستيقظتَ في عَتَبَة الرَّماد، والدورة %d بدأت. العالم نسي، والهمّاس لم ينسَ." % (int(snap["cycle"]) + 1)
+			var close := _tr("أكلتَ من شجرة الرماد الخالد، وعلامة الثمرة على يدك.", "You ate of the Tree of Eternal Ash, and the fruit\u2019s mark is on your hand.")
+			close += _tr("\nلقبك الأول: الساقط.", "\nYour first title: The Fallen.") if String(snap["title"]) == "" else _tr("\nلقبك الأول يبقى: %s.", "\nYour first title remains: %s.") % _title_loc(String(snap["title"]))
+			close += _tr("\nاستيقظتَ في عَتَبَة الرَّماد، والدورة %d بدأت. العالم نسي، والهمّاس لم ينسَ.", "\nYou woke in Atabat al-Ramad, and cycle %d began. The world forgot; al-Hammas did not.") % (int(snap["cycle"]) + 1)
 			pages.append(close)
 		"steadfast":
-			pages.append("رفضتَ الثمرة.\nأرض البوار لا تملك من رفضها، يا %s.\nاصنع مسمار الختم، وأغلق الحِجاب من الداخل." % snap["hero"])
+			pages.append(_tr("رفضتَ الثمرة.\nأرض البوار لا تملك من رفضها، يا %s.\nاصنع مسمار الختم، وأغلق الحِجاب من الداخل.", "You refused the fruit.\nThe Land of Ruin does not own whoever refuses it, %s.\nForge the Seal Nail, and close the Veil from within.") % snap["hero"])
 		"resealed":
-			var close2 := "دفعتَ مسمار الختم في قلب الجذر، فانغلق الحِجاب من الداخل."
-			close2 += "\nمشيتَ نحو بيتك وذاكرتك كاملة، يا %s." % snap["hero"]
+			var close2 := _tr("دفعتَ مسمار الختم في قلب الجذر، فانغلق الحِجاب من الداخل.", "You drove the Seal Nail into the root\u2019s heart, and the Veil closed from within.")
+			close2 += _tr("\nمشيتَ نحو بيتك وذاكرتك كاملة، يا %s.", "\nYou walked toward your home with your memory whole, %s.") % snap["hero"]
 			if String(snap["title"]) != "":
-				close2 += "\nالنهاية: إغلاق الحِجاب — %s." % snap["title"]
-			close2 += "\nشكرًا للعب ما وراء الحِجاب."
+				close2 += _tr("\nالنهاية: إغلاق الحِجاب — %s.", "\nEnding: Closing the Veil — %s.") % _title_loc(String(snap["title"]))
+			close2 += _tr("\nشكرًا للعب ما وراء الحِجاب.", "\nThank you for playing Beyond the Veil.")
 			pages.append(close2)
 	return pages
 
 func _n06_show_ending(kind: String, snap: Dictionary) -> void:
-	var titles := {"fallen": "النهاية: الساقط", "steadfast": "الثابت", "resealed": "إغلاق الحِجاب"}
-	_n06_show_page(String(titles.get(kind, "النهاية")), _n06_ending_pages(kind, snap), 0)
+	var titles := {"fallen": _tr("النهاية: الساقط", "Ending: The Fallen"), "steadfast": _tr("الثابت", "The Steadfast"), "resealed": _tr("إغلاق الحِجاب", "Closing the Veil")}
+	_n06_show_page(String(titles.get(kind, _tr("النهاية", "Ending"))), _n06_ending_pages(kind, snap), 0)
 
 func _n06_show_page(title: String, pages: Array, idx: int) -> void:
 	if idx >= pages.size():
 		_vs_close_service()
 		return
 	var last := idx >= pages.size() - 1
-	var acts: Array = [["متابعة اللعب" if last else "التالي", func() -> void: _n06_show_page(title, pages, idx + 1)]]
+	var acts: Array = [[_tr("متابعة اللعب", "Keep Playing") if last else _tr("التالي", "Next"), func() -> void: _n06_show_page(title, pages, idx + 1)]]
 	if not last:
-		acts.append(["تخطي »", func() -> void: _vs_close_service()]) # A04: skip whole ending
+		acts.append([_tr("تخطي »", "Skip »"), func() -> void: _vs_close_service()]) # A04: skip whole ending
 	_vs_open_service(title, String(pages[idx]), acts)
 
 func _rc_tree_choice(eat: bool) -> String:
@@ -1221,6 +1245,7 @@ func _rc_damage_boss(dmg: int, guaranteed: bool) -> bool:
 	var b: Dictionary = rc_bosses[rc_boss_active]
 	var def: Dictionary = RC_BOSS_DEFS[rc_boss_active]
 	if int(b["shield"]) > 0 and not guaranteed:
+		_sig_on_hit(b, dmg, true) # D1 shield-strip signatures work on bosses
 		_floater("%d (درع)" % dmg, b["pos"], Color("#8A8D93"))
 		play_sfx("hit", true)
 		return true
@@ -1230,6 +1255,7 @@ func _rc_damage_boss(dmg: int, guaranteed: bool) -> bool:
 	elif float(b.get("exposed", 0.0)) > 0.0: mult = 2.5
 	var final := mitigate(float(dmg) * mult, int(def["def"]))
 	b["hp"] = int(b["hp"]) - final
+	if int(b["hp"]) > 0: _sig_on_hit(b, final, true)
 	b["flash"] = 0.12
 	play_sfx("hit", true)
 	_floater(str(final), b["pos"], Color("#F2B544") if mult > 1.0 else Color("#D8D2C4"))
@@ -1301,7 +1327,7 @@ func _loot_line(loot: Dictionary) -> String:
 	# S07: all loot in one line.
 	var parts: Array = []
 	for item in loot:
-		parts.append("%s ×%d" % [ITEM_AR.get(item, item), int(loot[item])])
+		parts.append("%s ×%d" % [_item_name(item), int(loot[item])])
 	return "، ".join(parts)
 
 
@@ -1313,7 +1339,7 @@ func _mx_claim_secret(id: String) -> String:
 	var parts: Array = []
 	for item in loot:
 		progression.add_item(item, int(loot[item]))
-		parts.append("%s ×%d" % [ITEM_AR.get(item, item), int(loot[item])])
+		parts.append("%s ×%d" % [_item_name(item), int(loot[item])])
 	if mx_secret_sprites.has(id):
 		(mx_secret_sprites[id] as Sprite2D).visible = false
 	play_sfx("shard_pickup")
@@ -1366,7 +1392,7 @@ func _st_cycle_tome() -> String:
 	var i := owned.find(progression.equipped_tome)
 	progression.equipped_tome = owned[(i + 1) % owned.size()]
 	play_sfx("ui_click")
-	_update_hud("الكتاب المحمّل: %s ×%d%s" % [ITEM_AR[progression.equipped_tome], progression.count(progression.equipped_tome), " — مطابق +٢٠٪" if _st_match_mult() > 1.0 else ""])
+	_update_hud("الكتاب المحمّل: %s ×%d%s" % [_item_name(progression.equipped_tome), progression.count(progression.equipped_tome), " — مطابق +٢٠٪" if _st_match_mult() > 1.0 else ""])
 	return "cycle_" + progression.equipped_tome
 
 
@@ -1576,11 +1602,11 @@ func _st_monster_tome_drop(m: Dictionary) -> void:
 	var typ := String(m["type"])
 	if elites.has(typ):
 		progression.add_item(elites[typ], 5)
-		_popup("+٥ %s" % ITEM_AR[elites[typ]])
+		_popup("+٥ %s" % _item_name(elites[typ]))
 	elif caster_tomes.has(typ) and rng.randf() < 0.25:
 		var n := rng.randi_range(1, 3)
 		progression.add_item(caster_tomes[typ], n)
-		_popup("+%d %s" % [n, ITEM_AR[caster_tomes[typ]]])
+		_popup("+%d %s" % [n, _item_name(caster_tomes[typ])])
 
 
 func _st_boss_loot(key: String, first: bool) -> void:
@@ -1627,7 +1653,7 @@ func _st_bind_tome(elem: String, quiet := false) -> bool:
 	progression.equipped_tome = recipe["tome"]
 	play_sfx("craft")
 	_gain_xp("spellbinding", int(recipe["xp"]))
-	_update_hud("نسجتَ %d × %s." % [amount, ITEM_AR[recipe["tome"]]])
+	_update_hud("نسجتَ %d × %s." % [amount, _item_name(recipe["tome"])])
 	autosave()
 	return true
 
@@ -1660,7 +1686,7 @@ func _st_open_craft(region_id: String) -> void:
 		"العصا سلاح، والكتاب وقود: كل إلقاء يحرق كتابًا إلا إن حُفظت الصفحة.\nمطابقة العنصر: ضرر +٢٠٪ وحفظ أكثر.\nسحر: مستوى %d · كتبك: %d" % [progression.skill_level("magic"), _st_total_tomes()],
 		[
 			["صنع %s: %s" % [WEAPONS[staff_recipe["staff"]]["name_ar"], _st_cost_text(_st_recipe_cost(staff_recipe["mats"]))], func() -> void: _st_craft_staff(elem); _st_open_craft(region_id)],
-			["نسج %s ×%d: %s" % [ITEM_AR[tome_recipe["tome"]], int(tome_recipe["yield"]) + _st_bind_yield_bonus(), _st_cost_text(_st_recipe_cost(tome_recipe["mats"]))], func() -> void: _st_bind_tome(elem); _st_open_craft(region_id)],
+			["نسج %s ×%d: %s" % [_item_name(tome_recipe["tome"]), int(tome_recipe["yield"]) + _st_bind_yield_bonus(), _st_cost_text(_st_recipe_cost(tome_recipe["mats"]))], func() -> void: _st_bind_tome(elem); _st_open_craft(region_id)],
 			["نسج كتاب الرماد ×%d" % (5 + _st_bind_yield_bonus()), func() -> void: _st_bind_tome("ash"); _st_open_craft(region_id)],
 			["نسج كتاب الجمر ×%d" % (5 + _st_bind_yield_bonus()), func() -> void: _st_bind_tome("ember"); _st_open_craft(region_id)],
 			["اختر كتاب الوقود...", func() -> void: _vs_close_service(); _st_open_tome_picker()],
@@ -1792,7 +1818,7 @@ func _fr_event_reward(seals: int, item := "", amount := 0, flag := "") -> void:
 		progression.add_item(item, amount)
 	if flag != "":
 		progression.ev_flags[flag] = true
-	_update_hud("انتهى الحدث: +%d فلسًا%s" % [seals, (" و" + ITEM_AR.get(item, item)) if item != "" else ""])
+	_update_hud("انتهى الحدث: +%d فلسًا%s" % [seals, (" و" + _item_name(item)) if item != "" else ""])
 	_vs_close_service()
 	_fr_end_event(true)
 
@@ -2149,7 +2175,7 @@ func _inv_name(id: String) -> String:
 	if WEAPONS.has(id):
 		return String(WEAPONS[id]["name_ar"])
 	if ITEM_AR.has(id):
-		return String(ITEM_AR[id])
+		return String(_item_name(id))
 	return String(INV_EXTRA_AR.get(id, id))
 
 
@@ -2805,7 +2831,7 @@ func _p24_region_for_level(level: int) -> String:
 
 func _p24_item_name(item_id: String) -> String:
 	if ITEM_AR.has(item_id):
-		return String(ITEM_AR[item_id])
+		return String(_item_name(item_id))
 	if WEAPONS.has(item_id):
 		return String(WEAPONS[item_id]["name_ar"])
 	return item_id
@@ -3028,7 +3054,8 @@ func _qst_load() -> bool:
 
 func _qst_ui(key: String) -> String:
 	_qst_load()
-	return String((qst_data.get("ui", {}) as Dictionary).get(key, key))
+	var ui_text := _locf(qst_data.get("ui", {}) as Dictionary, key)
+	return ui_text if ui_text != "" else key
 
 
 func _qst_all() -> Array:
@@ -3130,8 +3157,8 @@ func _qst_maybe_complete(qid: String) -> bool:
 	narrative.record_helped(String(def.get("npc", ""))) # N01
 	if String(st.get("tracked", "")) == qid:
 		st["tracked"] = "" # N05: never auto-track the next quest; player chooses
-	_popup(_qst_ui("completed_msg_ar") % String(def.get("title_ar", "")))
-	_update_hud("%s — %s" % [_qst_ui("completed_msg_ar") % String(def.get("title_ar", "")), String(reward.get("text_ar", ""))])
+	_popup(_qst_ui("completed_msg_ar") % _locf(def, "title_ar"))
+	_update_hud("%s — %s" % [_qst_ui("completed_msg_ar") % _locf(def, "title_ar"), _locf(reward, "text_ar")])
 	play_sfx("board_complete")
 	_p24_refresh_tracker()
 	_r04_check() # R04
@@ -3170,6 +3197,6 @@ func _qst_tracker_text() -> String:
 	var def := _qst_def(qid)
 	var obj: Dictionary = _qst_current_objective(qid)
 	if obj.is_empty():
-		return _qst_ui("tracker_ar") % [String(def.get("title_ar", "")), _qst_ui("completed_ar")]
-	return _qst_ui("tracker_ar") % [String(def.get("title_ar", "")),
-		"%s (%d/%d)" % [String(obj.get("text_ar", "")), int(obj.get("have", 0)), int(obj.get("need", 1))]]
+		return _qst_ui("tracker_ar") % [_locf(def, "title_ar"), _qst_ui("completed_ar")]
+	return _qst_ui("tracker_ar") % [_locf(def, "title_ar"),
+		"%s (%d/%d)" % [_locf(obj, "text_ar"), int(obj.get("have", 0)), int(obj.get("need", 1))]]

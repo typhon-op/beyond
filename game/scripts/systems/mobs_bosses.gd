@@ -13,11 +13,11 @@ func _boss_entry(key: String) -> Dictionary:
 
 func _boss_line(key: String, field: String) -> String:
 	var entry := _boss_entry(key)
-	var text := String(entry.get(field, ""))
+	var text := _locf(entry, field)
 	if text == "":
 		return ""
-	var name_ar := String(entry.get("name_ar", ""))
-	return name_ar + ": " + text if name_ar != "" else text
+	var boss_name := _locf(entry, "name_ar")
+	return boss_name + ": " + text if boss_name != "" else text
 
 
 func _boss_portrait_path(name_ar: String) -> String:

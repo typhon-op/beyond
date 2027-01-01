@@ -810,7 +810,7 @@ func _fr_interact() -> String:
 			var parts: Array = []
 			for item in FR_SECRETS[id]["loot"]:
 				progression.add_item(item, int(FR_SECRETS[id]["loot"][item]))
-				parts.append("%s ×%d" % [ITEM_AR.get(item, item), int(FR_SECRETS[id]["loot"][item])])
+				parts.append("%s ×%d" % [_item_name(item), int(FR_SECRETS[id]["loot"][item])])
 			(fr_secret_sprites[id] as Sprite2D).visible = false
 			play_sfx("shard_pickup")
 			_update_hud("وجدتَ %s: %s" % [FR_SECRETS[id]["name_ar"], "، ".join(parts)])

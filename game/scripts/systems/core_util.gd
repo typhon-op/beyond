@@ -29,6 +29,7 @@ func _setup_audio() -> void:
 	sfx_streams["heavy"] = sfx_streams["heavy_strike"] # V06: callers used "heavy", was silent
 	sfx_streams["footstep"] = _v06_footstep_stream() # V06: original procedural ash step
 	sfx_streams["boss_roar"] = _a05_boss_roar_stream() # A05: miniboss roar was a missing-file fallback to shard_pickup
+	sfx_streams["boss_intro_valley"] = _d1_valley_sting_stream() # D1 Bridge Keeper unique sting (no valley file existed)
 	for i in range(12):
 		var pl := AudioStreamPlayer.new()
 		pl.bus = "SFX"
@@ -105,6 +106,32 @@ func _a05_boss_roar_stream() -> AudioStreamWAV:
 	wav.data = data
 	return wav
 
+
+func _d1_valley_sting_stream() -> AudioStreamWAV:
+	# D1 original procedural sting: anvil toll (inharmonic partials) over a
+	# low chain-rattle noise bed, ~1.4s. No external sample, no binary asset.
+	var rate := 22050
+	var frames := int(rate * 1.4)
+	var data := PackedByteArray()
+	data.resize(frames * 2)
+	var seed_v := 424242
+	var lp := 0.0
+	for i in frames:
+		var t := float(i) / rate
+		seed_v = (seed_v * 1103515245 + 12345) & 0x7fffffff
+		var noise := float(seed_v % 2000) / 1000.0 - 1.0
+		lp = lp * 0.55 + noise * 0.45
+		var toll := (sin(TAU * 196.0 * t) * 0.42 + sin(TAU * 196.0 * 2.76 * t) * 0.24 + sin(TAU * 196.0 * 5.40 * t) * 0.12) * exp(-3.2 * t)
+		var toll2 := (sin(TAU * 147.0 * maxf(0.0, t - 0.45)) * 0.36 + sin(TAU * 147.0 * 2.76 * maxf(0.0, t - 0.45)) * 0.18) * (exp(-3.0 * maxf(0.0, t - 0.45)) if t >= 0.45 else 0.0)
+		var chain := lp * 0.16 * exp(-1.6 * t) * (0.6 + 0.4 * sin(TAU * 23.0 * t))
+		var v := int(clampf(toll + toll2 + chain, -1.0, 1.0) * 32767.0)
+		data[i * 2] = v & 0xff
+		data[i * 2 + 1] = (v >> 8) & 0xff
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = rate
+	wav.data = data
+	return wav
 
 func _v06_footstep_tick(delta: float) -> void:
 	v06_step_timer -= delta
@@ -193,22 +220,31 @@ func rasif_line() -> String:
 		if String(entry.get("id", "")) in narrative.seen_dialogue and stage == "first_visit":
 			var repeat_entry := _npc_line("rasif", "repeat")
 			if not repeat_entry.is_empty():
-				return "رَاسِف: " + String(repeat_entry.get("text_ar", "")).replace("{hero}", progression.hero_name)
+				return _locf(repeat_entry, "npc_name_ar") + ": " + _locf(repeat_entry, "text_ar").replace("{hero}", progression.hero_name)
 		narrative.mark_seen(String(entry.get("id", "")))
-		return "رَاسِف: " + String(entry.get("text_ar", "")).replace("{hero}", progression.hero_name)
-	return "رَاسِف: «...»"
+		return _locf(entry, "npc_name_ar") + ": " + _locf(entry, "text_ar").replace("{hero}", progression.hero_name)
+	return _tr("رَاسِف: «...»", "Rasif: \u201c...\u201d")
 
 
 func _item_entry(id: String) -> Dictionary:
 	return _narrative_find("item_descriptions", "id", id)
 
 
+func _item_name(id: String) -> String:
+	# D3: English item name from narrative name_en; Arabic ITEM_AR is default.
+	if _lang() == "en":
+		var en := String(_item_entry(id).get("name_en", ""))
+		if en != "":
+			return en
+	return String(ITEM_AR.get(id, id))
+
+
 func _item_description(id: String) -> String:
-	return String(_item_entry(id).get("description_ar", ""))
+	return _locf(_item_entry(id), "description_ar")
 
 
 func _item_source(id: String) -> String:
-	return String(_item_entry(id).get("source_ar", ""))
+	return _locf(_item_entry(id), "source_ar")
 
 
 # ---------- world (designer sprites, camera, depth) ----------
@@ -466,13 +502,33 @@ func _checkbox_icon(checked: bool) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
-# R02: Arabic is the default; English covers core UI (title/pause/settings/help).
-# Story/world text stays Arabic until a full translation pass.
+# R02+D3: Arabic is the default and source of truth; English covers core UI
+# plus story text (every *_ar field in narrative/quests/jinn JSON has an
+# *_en twin, shown only when settings language=en via _locf).
 func _lang() -> String:
 	return "en" if String(settings.get("language", "ar")) == "en" else "ar"
 
 func _tr(ar: String, en: String) -> String:
 	return en if _lang() == "en" else ar
+
+
+# D3: localized field from a data entry. Callers keep asking for the *_ar
+# field; English mode returns the *_en twin when present, else Arabic.
+func _locf(entry: Dictionary, field: String) -> String:
+	if _lang() == "en":
+		var en_key := field.substr(0, field.length() - 3) + "_en" if field.ends_with("_ar") else field + "_en"
+		var en := String(entry.get(en_key, ""))
+		if en != "":
+			return en
+	return String(entry.get(field, ""))
+
+
+func _rank_text(rank: int) -> String:
+	return String(RANK_EN.get(rank, "")) if _lang() == "en" else String(RANK_AR.get(rank, ""))
+
+
+func _seals_text(amount: int) -> String:
+	return ProgressionData.format_seals_en(amount) if _lang() == "en" else ProgressionData.format_seals_ar(amount)
 
 func _apply_language() -> void:
 	settings["language"] = _lang()

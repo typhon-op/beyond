@@ -69,9 +69,9 @@ func _run() -> void:
 				break
 		if visible:
 			strings.append(lit.c_unescape())
-	# Narrative JSON visible text.
-	var narrative = JSON.parse_string(FileAccess.get_file_as_string("res://data/narrative_data.json"))
-	_collect_strings(narrative, strings)
+	# Narrative/quests/jinn JSON visible text (Arabic + D3 English twins).
+	for json_path in ["res://data/narrative_data.json", "res://data/quests.json", "res://data/jinn_world.json"]:
+		_collect_strings(JSON.parse_string(FileAccess.get_file_as_string(json_path)), strings)
 	# Digits/Latin/punctuation used in HUD formats.
 	strings.append("0123456789٠١٢٣٤٥٦٧٨٩%٪+/:()[]-–—.·×«»… TYPHON BEYOND THE VEIL")
 

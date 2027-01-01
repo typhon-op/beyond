@@ -35,7 +35,7 @@ func _update_hud(status := "") -> void:
 		var w: Dictionary = weapon()
 		var tome_line := ""
 		if String(w.get("type", "")) == "magic":
-			tome_line = " · %s ×%d %s" % [ITEM_AR.get(progression.equipped_tome, progression.equipped_tome), progression.count(progression.equipped_tome), "مطابق" if _st_match_mult() > 1.0 else ""]
+			tome_line = " · %s ×%d %s" % [_item_name(progression.equipped_tome), progression.count(progression.equipped_tome), "مطابق" if _st_match_mult() > 1.0 else ""]
 		hud_inv.text = "السلاح: %s%s%s\nقتال: %d · سحر: %d · تعدين: %d · حدادة: %d\nالأختام: %s" % [
 			w["name_ar"], tome_line, (" · " + progression.equipped_title) if progression.equipped_title != "" else "",
 			progression.skill_level("melee"), progression.skill_level("magic"),
@@ -278,14 +278,14 @@ func _ra_boss_summon(key: String, phase: int) -> void:
 
 
 func _ra_boss_start(key: String) -> void:
-	if has_method("_boss_splash"): call("_boss_splash", key, bool(ra_bosses[key].get("echo", false)))
+	if has_method("_boss_splash"): call("_boss_splash", key, bool(ra_bosses[key].get("echo", false)), true)
 	ra_boss_active = key
 	var b: Dictionary = ra_bosses[key]
 	b["active"] = true
 	play_sfx("boss_intro_forest" if key == "nassaj" else "boss_intro_marsh")
 	_set_music("boss")
 	boss_bar.visible = true; boss_bar_bg.visible = true; boss_name_label.visible = true
-	boss_name_label.text = "%s · مستوى %d · %s" % [String(RA_BOSS_DEFS[key]["echo_ar"] if b["echo"] else RA_BOSS_DEFS[key]["name_ar"]), int(BOSS_LAIR[key]["echo_level"] if b["echo"] else BOSS_LAIR[key]["level"]), RANK_AR[int(BOSS_LAIR[key]["rank"])]]
+	boss_name_label.text = _tr("%s · مستوى %d · %s", "%s · Level %d · %s") % [(_tr(String(RA_BOSS_DEFS[key]["echo_ar"]), "Echo of " + _locf(_boss_entry(key), "name_ar")) if b["echo"] else _locf(_boss_entry(key), "name_ar")), int(BOSS_LAIR[key]["echo_level"] if b["echo"] else BOSS_LAIR[key]["level"]), _rank_text(int(BOSS_LAIR[key]["rank"]))]
 	if key == "nassaj":
 		_boss_say("nassaj", "intro_ar")
 		_show_region("محكمة النسيج")
@@ -327,14 +327,14 @@ func _rb_boss_summon(key: String, phase: int) -> void:
 
 
 func _rb_boss_start(key: String) -> void:
-	if has_method("_boss_splash"): call("_boss_splash", key, bool(rb_bosses[key].get("echo", false)))
+	if has_method("_boss_splash"): call("_boss_splash", key, bool(rb_bosses[key].get("echo", false)), true)
 	rb_boss_active = key
 	var b: Dictionary = rb_bosses[key]
 	b["active"] = true
 	play_sfx("boss_intro_desert" if key == "marid" else "boss_intro_heights")
 	_set_music("boss")
 	boss_bar.visible = true; boss_bar_bg.visible = true; boss_name_label.visible = true
-	boss_name_label.text = "%s · مستوى %d · %s" % [String(RB_BOSS_DEFS[key]["echo_ar"] if b["echo"] else RB_BOSS_DEFS[key]["name_ar"]), int(BOSS_LAIR[key]["echo_level"] if b["echo"] else BOSS_LAIR[key]["level"]), RANK_AR[int(BOSS_LAIR[key]["rank"])]]
+	boss_name_label.text = _tr("%s · مستوى %d · %s", "%s · Level %d · %s") % [(_tr(String(RB_BOSS_DEFS[key]["echo_ar"]), "Echo of " + _locf(_boss_entry(key), "name_ar")) if b["echo"] else _locf(_boss_entry(key), "name_ar")), int(BOSS_LAIR[key]["echo_level"] if b["echo"] else BOSS_LAIR[key]["level"]), _rank_text(int(BOSS_LAIR[key]["rank"]))]
 	if key == "marid":
 		_boss_say("marid", "intro_ar")
 		_show_region("محكمة البئر الجافة")
@@ -355,14 +355,14 @@ func _rc_boss_summon(key: String, phase: int) -> void:
 
 
 func _rc_boss_start(key: String) -> void:
-	if has_method("_boss_splash"): call("_boss_splash", key, bool(rc_bosses[key].get("echo", false)))
+	if has_method("_boss_splash"): call("_boss_splash", key, bool(rc_bosses[key].get("echo", false)), true)
 	rc_boss_active = key
 	var b: Dictionary = rc_bosses[key]
 	b["active"] = true
 	play_sfx("boss_intro_" + String(RC_BOSS_DEFS[key]["region"]))
 	_set_music("boss")
 	boss_bar.visible = true; boss_bar_bg.visible = true; boss_name_label.visible = true
-	boss_name_label.text = "%s · مستوى %d · %s" % [String(RC_BOSS_DEFS[key]["echo_ar"] if b["echo"] else RC_BOSS_DEFS[key]["name_ar"]), int(BOSS_LAIR[key]["echo_level"] if b["echo"] else BOSS_LAIR[key]["level"]), RANK_AR[int(BOSS_LAIR[key]["rank"])]]
+	boss_name_label.text = _tr("%s · مستوى %d · %s", "%s · Level %d · %s") % [(_tr(String(RC_BOSS_DEFS[key]["echo_ar"]), "Echo of " + _locf(_boss_entry(key), "name_ar")) if b["echo"] else _locf(_boss_entry(key), "name_ar")), int(BOSS_LAIR[key]["echo_level"] if b["echo"] else BOSS_LAIR[key]["level"]), _rank_text(int(BOSS_LAIR[key]["rank"]))]
 	if key == "katib":
 		_boss_say("katib", "intro_ar")
 		_show_region("المخطوطة الغارقة")
@@ -382,10 +382,10 @@ func _st_open_tome_picker() -> void:
 		var tid := String(id)
 		var n := progression.count(tid)
 		var match_txt := "مطابق +٢٠٪" if _st_is_match(tid) else ("مختلف" if _st_match_mult(tid) < 1.0 else "محايد")
-		acts.append(["%s ×%d · قوة %d · %s" % [ITEM_AR[tid], n, int(TOMES[tid]["power"]), match_txt], func() -> void:
+		acts.append(["%s ×%d · قوة %d · %s" % [_item_name(tid), n, int(TOMES[tid]["power"]), match_txt], func() -> void:
 			progression.equipped_tome = tid
 			_vs_close_service()
-			_update_hud("الكتاب المحمّل: %s ×%d" % [ITEM_AR[tid], progression.count(tid)])])
+			_update_hud("الكتاب المحمّل: %s ×%d" % [_item_name(tid), progression.count(tid)])])
 	_vs_open_service("اختر كتاب الوقود", "العصا: %s · اضغط مطولًا على خانة الكتاب لفتح هذا دائمًا." % weapon()["name_ar"], acts)
 
 
@@ -407,8 +407,8 @@ func _st_consume_tome(tome_id: String) -> bool:
 	if progression.count(tome_id) <= 0 and _st_total_tomes() > 0:
 		var old := tome_id
 		_st_ensure_tome()
-		_floater("نفد الكتاب — بدّلتَ إلى %s" % ITEM_AR[progression.equipped_tome], progression.player_pos, Color("#F2B544"))
-		_update_hud("نفد %s. الكتاب المحمّل الآن: %s" % [ITEM_AR[old], ITEM_AR[progression.equipped_tome]])
+		_floater("نفد الكتاب — بدّلتَ إلى %s" % _item_name(progression.equipped_tome), progression.player_pos, Color("#F2B544"))
+		_update_hud("نفد %s. الكتاب المحمّل الآن: %s" % [_item_name(old), _item_name(progression.equipped_tome)])
 	return true
 
 

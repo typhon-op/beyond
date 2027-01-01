@@ -1103,7 +1103,7 @@ func _td_item_rarity(item: String) -> String:
 func _td_item_name(item: String) -> String:
 	if WEAPONS.has(item):
 		return String(WEAPONS[item]["name_ar"])
-	return String(ITEM_AR.get(item, item))
+	return String(_item_name(item))
 
 
 func _td_collect(drop: Dictionary) -> void:

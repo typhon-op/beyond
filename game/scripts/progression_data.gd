@@ -287,6 +287,18 @@ static func format_seals_ar(amount: int) -> String:
 	if fals > 0 or parts.is_empty(): parts.append("%d فلس ختم" % fals)
 	return " و".join(parts)
 
+
+static func format_seals_en(amount: int) -> String:
+	var total := maxi(0, amount)
+	var rings := total / 100
+	var dirhams := (total % 100) / 10
+	var fals := total % 10
+	var parts: Array = []
+	if rings > 0: parts.append("%d Ember Ring%s" % [rings, "s" if rings != 1 else ""])
+	if dirhams > 0: parts.append("%d dirham%s of the Seal" % [dirhams, "s" if dirhams != 1 else ""])
+	if fals > 0 or parts.is_empty(): parts.append("%d seal fals" % fals)
+	return ", ".join(parts)
+
 func add_item(item_id: String, amount: int = 1) -> void:
 	var id := _id(item_id)
 	if SEAL_VALUES.has(id):
@@ -531,9 +543,9 @@ func magic_damage_mult() -> float:
 
 # ---------- S05 classes follow the weapon; switching is free ----------
 const CLASS_DEFS := {
-	"melee": {"name_ar": "محارب", "dmg_mult": 1.0, "skills": [[5, "whirlwind", "دوّامة الحديد"], [15, "shield_break", "كسر الدرع"], [30, "leap", "وثبة الرماد"]]},
-	"mage": {"name_ar": "ساحر", "dmg_mult": 1.10, "skills": [[5, "burst", "انفجار الجمر"], [15, "frost_ring", "حلقة الصقيع"], [30, "blink", "ومضة الحجاب"]]},
-	"archer": {"name_ar": "رامٍ", "dmg_mult": 1.0, "skills": [[5, "triple_shot", "ثلاثة سهام"], [15, "trap", "فخّ الظلّ"], [30, "back_step", "خطوة الوراء"]]},
+	"melee": {"name_ar": "محارب", "name_en": "Warrior", "dmg_mult": 1.0, "skills": [[5, "whirlwind", "دوّامة الحديد"], [15, "shield_break", "كسر الدرع"], [30, "leap", "وثبة الرماد"]]},
+	"mage": {"name_ar": "ساحر", "name_en": "Mage", "dmg_mult": 1.10, "skills": [[5, "burst", "انفجار الجمر"], [15, "frost_ring", "حلقة الصقيع"], [30, "blink", "ومضة الحجاب"]]},
+	"archer": {"name_ar": "رامٍ", "name_en": "Archer", "dmg_mult": 1.0, "skills": [[5, "triple_shot", "ثلاثة سهام"], [15, "trap", "فخّ الظلّ"], [30, "back_step", "خطوة الوراء"]]},
 }
 const CLASS_PERKS := {
 	"melee": {5: ["دوّامة أوسع", "دوّامة أسرع عودة"], 15: ["كسر يصعق", "كسر يعيد العدّاد"], 30: ["وثبة أبعد", "وثبة مؤذية"]},

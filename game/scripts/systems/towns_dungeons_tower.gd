@@ -142,7 +142,7 @@ func strike_node(n: Dictionary) -> String:
 	(n["poly"] as Sprite2D).modulate.a = 0.3
 	play_sfx("pickup")
 	_gain_xp(String(t["skill"]), int(t["xp"]))
-	_update_hud("+%d %s" % [amount, ITEM_AR[t["yield_id"]]])
+	_update_hud("+%d %s" % [amount, _item_name(t["yield_id"])])
 	return "depleted"
 
 
@@ -1102,7 +1102,7 @@ func _p2_enchant_chance(item_id: String) -> int:
 func _p2_item_name(item_id: String) -> String:
 	if WEAPONS.has(item_id):
 		return String(WEAPONS[item_id]["name_ar"])
-	return String(ITEM_AR.get(item_id, item_id))
+	return String(_item_name(item_id))
 
 
 func _p2_enchant_attempt(item_id: String, gem_id: String, use_protection: bool) -> String:
@@ -1150,7 +1150,7 @@ func _p2_enchant_attempt(item_id: String, gem_id: String, use_protection: bool) 
 func _p2_carve_gem(gem_id: String) -> bool:
 	var g: Dictionary = P2_GEMS[gem_id]
 	if progression.count(String(g["mat"])) < int(g["mat_n"]):
-		_update_hud("تحتاج %s ×%d لنحت %s." % [ITEM_AR.get(String(g["mat"]), String(g["mat"])), int(g["mat_n"]), String(g["name_ar"])])
+		_update_hud("تحتاج %s ×%d لنحت %s." % [_item_name(String(g["mat"])), int(g["mat_n"]), String(g["name_ar"])])
 		return false
 	progression.add_item(String(g["mat"]), -int(g["mat_n"]))
 	progression.add_item(gem_id, 1)
@@ -1227,7 +1227,7 @@ func _p2_open_carve() -> void:
 	for gem_id in P2_GEMS:
 		var gid := String(gem_id)
 		var g: Dictionary = P2_GEMS[gid]
-		acts.append(["انحت %s (%s ×%d، عندك %d)" % [String(g["name_ar"]), ITEM_AR.get(String(g["mat"]), String(g["mat"])), int(g["mat_n"]), progression.count(String(g["mat"]))],
+		acts.append(["انحت %s (%s ×%d، عندك %d)" % [String(g["name_ar"]), _item_name(String(g["mat"])), int(g["mat_n"]), progression.count(String(g["mat"]))],
 			func() -> void: _p2_carve_gem(gid); _p2_open_carve()])
 	acts.append(["رجوع", func() -> void: _p2_open_enchant()])
 	_vs_open_service("نحت الجواهر", "النحت يرفع فرصة نجاح التسحير.", acts)
@@ -1921,7 +1921,7 @@ func _fr_warden_physics(delta: float) -> void:
 		if fr_warden_active == "" and arena.has_point(progression.player_pos):
 			fr_warden_active = key
 			boss_bar_bg.visible = true; boss_bar.visible = true; boss_name_label.visible = true
-			boss_name_label.text = "%s%s · مستوى %d · %s" % [def["name_ar"], " — صدى" if b["echo"] else "", int(BOSS_LAIR[key]["echo_level"] if b["echo"] else BOSS_LAIR[key]["level"]), RANK_AR[int(BOSS_LAIR[key]["rank"])]]
+			boss_name_label.text = "%s%s · مستوى %d · %s" % [def["name_ar"], " — صدى" if b["echo"] else "", int(BOSS_LAIR[key]["echo_level"] if b["echo"] else BOSS_LAIR[key]["level"]), _rank_text(int(BOSS_LAIR[key]["rank"]))]
 			_boss_say(key, "intro_ar")
 			_boss_splash(key, bool(b["echo"]))
 			_popup("%s — %s" % [def["name_ar"], def["weak_ar"]])
@@ -2484,12 +2484,12 @@ func _p22_chest() -> String:
 	for item in FR_DUNGEONS[did]["reward"]:
 		var n := maxi(1, int(round(float(FR_DUNGEONS[did]["reward"][item]) * scale_f)))
 		progression.add_item(item, n)
-		parts.append("%s ×%d" % [ITEM_AR.get(item, item), n])
+		parts.append("%s ×%d" % [_item_name(item), n])
 	fr_dungeon_chest_claimed = true
 	var _dungeon_key: String = {"mirror_cave": "nassaj", "salt_mine": "salt", "diver_grotto": "reed", "foundry_heart": "anvil", "contract_cellar": "canyon", "seat_vault": "balcony", "tide_archive": "drowned", "root_cave": "waste_deep"}.get(did, "")
 	if _dungeon_key != "" and not (_dungeon_key in progression.lair_opened) and progression.count(String(BOSS_LAIR[_dungeon_key]["key"])) == 0:
 		progression.add_item(String(BOSS_LAIR[_dungeon_key]["key"]), 1)
-		parts.append(ITEM_AR[String(BOSS_LAIR[_dungeon_key]["key"])])
+		parts.append(_item_name(String(BOSS_LAIR[_dungeon_key]["key"])))
 	if fr_dungeon_chest_spr and is_instance_valid(fr_dungeon_chest_spr):
 		fr_dungeon_chest_spr.modulate = Color(1.3, 1.15, 0.7)
 	_popup("فتحتَ صندوق %s!" % FR_DUNGEONS[did]["name_ar"])

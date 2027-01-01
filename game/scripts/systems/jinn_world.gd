@@ -292,7 +292,7 @@ func _jinn_tick(delta: float) -> void:
 			sp3.position.x = -40.0
 
 func _seal_text(amount: int) -> String:
-	return ProgressionData.format_seals_ar(amount)
+	return _seals_text(amount)
 
 func _seal_wallet_text() -> String:
-	return ProgressionData.format_seals_ar(progression.seal_total())
+	return _seals_text(progression.seal_total())

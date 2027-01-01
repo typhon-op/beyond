@@ -40,7 +40,10 @@ func hero_damage() -> int: # expected raw (pre-mitigation) for HUD/tests
 	var tier := clampi(int(progression.upgrades.get(progression.equipped_weapon, 0)), 0, 5)
 	var mult: float = 1.0 + [0.0,0.08,0.16,0.25,0.35,0.50][tier]
 	var mark := 1.15 if progression.endgame_path == "FALLEN" else 1.0
-	return int(round((float(weapon()["dmg"]) + progression.strength() * 0.6 + float(progression.stat_value("strength")) * 0.5) * mult * mark * cf_swing_mult)) + _p2_socket_dmg()
+	# D2: ranged weapons scale with marksmanship as the hero screen promises
+	# (+0.5/point); was strength-only, so a pure archer gained nothing.
+	var class_stat := progression.stat_value("marksmanship") if bool(weapon().get("ranged", false)) else progression.stat_value("strength")
+	return int(round((float(weapon()["dmg"]) + progression.strength() * 0.6 + float(class_stat) * 0.5) * mult * mark * cf_swing_mult)) + _p2_socket_dmg()
 
 
 func hit_chance(acc: int, eva: int) -> int:
@@ -789,7 +792,7 @@ func _st_pay(cost: Dictionary) -> bool:
 func _st_cost_text(cost: Dictionary) -> String:
 	var parts: Array = []
 	for item in cost:
-		parts.append("%s ×%d (معك %d)" % [ITEM_AR.get(item, item), int(cost[item]), progression.count(item)])
+		parts.append("%s ×%d (معك %d)" % [_item_name(item), int(cost[item]), progression.count(item)])
 	return "، ".join(parts)
 
 

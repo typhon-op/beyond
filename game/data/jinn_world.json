@@ -2,143 +2,198 @@
   "classes": [
     {
       "bearing_ar": "سريع الحركة، ينحني كثيرًا، صوته قريب من الهمس",
+      "bearing_en": "Fast-moving, bows often, voice close to a whisper",
       "color_ar": "رمادي فاتح يميل إلى الأزرق البارد عند الأطراف",
+      "color_en": "Pale gray leaning to cold blue at the edges",
       "density_ar": "خفيف وشفاف، يُرى ما خلفه بوضوح",
+      "density_en": "Light and translucent; what is behind it is clearly seen",
       "id": "flame_ashen",
       "name_ar": "اللهب الرمادي الخفيف",
+      "name_en": "Light Ashen Flame",
       "note_ar": "خفّة اللهب ليست ضعفًا؛ أصحابه أسرع من يمرّ بين الأزقة والضباب.",
+      "note_en": "Lightness of flame is not weakness; its people are the fastest to pass between alleys and fog.",
       "regions": [
         "hub",
         "east_towns",
         "marsh"
       ],
-      "typical_roles_ar": "أهل الأكشاك الصغيرة والخدم والرسل وحمّالو البخور"
+      "typical_roles_ar": "أهل الأكشاك الصغيرة والخدم والرسل وحمّالو البخور",
+      "typical_roles_en": "Small stall folk, servants, messengers, and incense porters"
     },
     {
       "bearing_ar": "ثابت الخطوة، كلامه واضح وحضوره مريح",
+      "bearing_en": "Steady of step, clear of speech, comfortable in presence",
       "color_ar": "برتقالي دافئ كجمر الموقد",
+      "color_en": "Warm orange, like hearth ember",
       "density_ar": "متوسط، متماسك الشكل ولا يهتز إلا مع الضحك أو الغضب",
+      "density_en": "Medium, coherent in shape, trembling only with laughter or anger",
       "id": "flame_warm",
       "name_ar": "اللهب البرتقالي الدافئ",
+      "name_en": "Warm Orange Flame",
       "note_ar": "هذا لهب أغلب أهل الأسواق، وبه تُقاس حرارة المكان وطمأنينته.",
+      "note_en": "This is the flame of most market folk, and by it a place's warmth and ease are measured.",
       "regions": [
         "hub",
         "valley",
         "east_towns",
         "desert"
       ],
-      "typical_roles_ar": "التجّار والحرفيون وأصحاب البيوت والمقاهي الصغيرة"
+      "typical_roles_ar": "التجّار والحرفيون وأصحاب البيوت والمقاهي الصغيرة",
+      "typical_roles_en": "Merchants, craftsmen, householders, and small coffee-house keepers"
     },
     {
       "bearing_ar": "بطيء وواثق، يقف طويلًا في مكان واحد كأنه جزء من الباب",
+      "bearing_en": "Slow and confident; stands long in one place as if part of the door",
       "color_ar": "نحاسي غامق فيه لمعة معدن ساخن",
+      "color_en": "Dark copper with a hot metal gleam",
       "density_ar": "كثيف وثقيل، يترك أثر حرارة على الحجر الذي يقف عليه",
+      "density_en": "Dense and heavy; leaves a trace of heat on the stone it stands on",
       "id": "flame_copper",
       "name_ar": "اللهب النحاسي الكثيف",
+      "name_en": "Dense Copper Flame",
       "note_ar": "كثافة اللهب تُقرأ كهيبة في العرف، لكنها لا تمنح صاحبها حقًا على أحد.",
+      "note_en": "Density of flame is read as majesty by custom, but it grants its owner no right over anyone.",
       "regions": [
         "heights",
         "valley",
         "ruins",
         "east_towns"
       ],
-      "typical_roles_ar": "حرّاس الأبواب المختومة وأصحاب الأكشاك الكبيرة وقادة القوافل"
+      "typical_roles_ar": "حرّاس الأبواب المختومة وأصحاب الأكشاك الكبيرة وقادة القوافل",
+      "typical_roles_en": "Wardens of sealed doors, large stall owners, and caravan leaders"
     },
     {
       "bearing_ar": "هادئ ودقيق، يختار كلماته كما يختار الكاتب حروفه",
+      "bearing_en": "Calm and precise; chooses his words as a scribe chooses his letters",
       "color_ar": "أزرق صافٍ لا يرفّ، كشعلة عَتَبَة الرَّماد",
+      "color_en": "Pure blue that does not flicker, like the flame of Atabat al-Ramad",
       "density_ar": "متوسط الكثافة، لكنه ثابت تمامًا لا يميل مع الريح",
+      "density_en": "Medium density, but perfectly steady, not leaning with the wind",
       "id": "flame_blue",
       "name_ar": "اللهب الأزرق الثابت",
+      "name_en": "Steady Blue Flame",
       "note_ar": "ثبات اللهب علامة صبر طويل، لهذا تُسلَّم الأختام والألواح لأصحابه غالبًا.",
+      "note_en": "Steadiness of flame is a sign of long patience, which is why seals and tablets are usually entrusted to its people.",
       "regions": [
         "ruins",
         "hub",
         "throne"
       ],
-      "typical_roles_ar": "كتّاب العهود وحفظة الأختام وقرّاء الألواح والصرّافون"
+      "typical_roles_ar": "كتّاب العهود وحفظة الأختام وقرّاء الألواح والصرّافون",
+      "typical_roles_en": "Covenant scribes, keepers of seals, readers of tablets, and money-changers"
     },
     {
       "bearing_ar": "مهيب وبطيء، كلامه قليل وكل كلمة محسوبة",
+      "bearing_en": "Majestic and slow; speech is little and every word weighed",
       "color_ar": "أبيض مائل إلى الفضي، يضيء ما حوله كقمر صغير",
+      "color_en": "White leaning to silver; lights what is around it like a small moon",
       "density_ar": "كثيف جدًا ومضيء، يصعب النظر إليه مباشرة من قرب",
+      "density_en": "Very dense and luminous; hard to look at directly from near",
       "id": "flame_white",
       "name_ar": "اللهب الأبيض الفضي",
+      "name_en": "Silver White Flame",
       "note_ar": "نور اللهب الأبيض يفضح صاحبه في العتمة، فهو هيبة وعبء في وقت واحد.",
+      "note_en": "The white flame's light exposes its owner in the gloom, so it is majesty and burden at once.",
       "regions": [
         "throne",
         "heights",
         "forest"
       ],
-      "typical_roles_ar": "الملوك وحاشيتهم وحمَلة الشظايا في البلاطات القديمة"
+      "typical_roles_ar": "الملوك وحاشيتهم وحمَلة الشظايا في البلاطات القديمة",
+      "typical_roles_en": "Kings and their courts, and shard-bearers in the old courts"
     },
     {
       "bearing_ar": "منعزل وقليل الكلام، يظهر عند الأطراف ويختفي قبل أن يُسأل",
+      "bearing_en": "Withdrawn and sparing of speech; appears at the edges and vanishes before he is asked",
       "color_ar": "داكن بلا توهّج تقريبًا، يُعرف بحرارته لا بنوره",
+      "color_en": "Dark with almost no glow; known by its heat, not its light",
       "density_ar": "كثيف وصامت، يمتص الضوء حوله بدل أن يمنحه",
+      "density_en": "Dense and silent; absorbs the light around it instead of giving it",
       "id": "flame_dark",
       "name_ar": "اللهب الداكن الصامت",
+      "name_en": "Silent Dark Flame",
       "note_ar": "لا يعني اللهب الداكن شرًّا؛ يعني غالبًا تعبًا طويلًا أو جوع بخور لم يُشبَع.",
+      "note_en": "A dark flame does not mean evil; it usually means long weariness, or an incense hunger not yet fed.",
       "regions": [
         "waste",
         "forest",
         "marsh"
       ],
-      "typical_roles_ar": "المنسيّون وأهل الأطراف ومن كسر عهدًا ولم يجد بابًا يعود منه"
+      "typical_roles_ar": "المنسيّون وأهل الأطراف ومن كسر عهدًا ولم يجد بابًا يعود منه",
+      "typical_roles_en": "The forgotten, the edge folk, and whoever broke a covenant and found no door back"
     }
   ],
   "classes_note_ar": "لون اللهب وكثافته وصفٌ اجتماعي يُقرأ بالعين، لا رتبة مقفلة ولا شرط لأي مكان أو مهمة. يخفت اللهب مع التعب والجوع ويشتد مع البخور والراحة، والإنسان وحده يمشي في هذا العالم بلا لهب، وهذا ما يجعل رائحة الطين فيه غريبة على كل من يقابله.",
+  "classes_note_en": "Flame color and density are a social description read by the eye, not a locked rank nor a condition for any place or quest. A flame dims with weariness and hunger and strengthens with incense and rest, and the human alone walks this world without a flame, which is why the smell of clay in him is strange to everyone he meets.",
   "currency": {
     "conversions": [
       {
         "from": "seal_fals",
         "rate": 10,
         "text_ar": "عشرة فلوس ختم تساوي درهم ختم واحدًا",
+        "text_en": "Ten seal fulus equal one dirham of the Seal",
         "to": "seal_dirham"
       },
       {
         "from": "seal_dirham",
         "rate": 10,
         "text_ar": "عشرة دراهم ختم تساوي حلقة جمر واحدة",
+        "text_en": "Ten dirhams of the Seal equal one Ember Ring",
         "to": "ember_ring"
       },
       {
         "from": "seal_fals",
         "rate": 100,
         "text_ar": "مئة فلس ختم تساوي حلقة جمر واحدة",
+        "text_en": "One hundred seal fulus equal one Ember Ring",
         "to": "ember_ring"
       }
     ],
     "display_ar": "تُعرض العملة بأكبر وحدة ممكنة: حلقات ثم دراهم ثم فلوس، مثل: حلقة جمر ودرهمان وثلاثة فلوس.",
+    "display_en": "Currency is shown in the largest unit possible: rings, then dirhams, then fulus, as in: one Ember Ring, two dirhams, and three fulus.",
     "id": "seal_currency",
     "lore_ar": "في أرض المَارِج لا تسكن القيمة في المعدن وحده، بل في الختم المضروب عليه. قطعة بلا ختم مجرد نحاس، وقطعة مختومة وعدٌ صغير يمشي من يد إلى يد. لهذا يقلّب التجّار القطعة على وجهيها قبل أن يقبلوها: وجهٌ للمادة، ووجهٌ للعهد.",
+    "lore_en": "In Ard al-Marij, value does not live in the metal alone, but in the seal struck on it. A piece without a seal is mere copper, and a sealed piece is a small promise walking from hand to hand. That is why merchants turn a piece over on both faces before accepting it: one face for the material, one face for the covenant.",
     "migration": {
       "note_ar": "التحويل صامت وتلقائي عند أول تحميل بعد التفعيل، ويظهر سطر واحد في اليوميات يشرح ما حدث. لا يُطلب من اللاعب فعل أي شيء.",
+      "note_en": "Conversion is silent and automatic at the first load after activation, and one line appears in the journal explaining what happened. The player is not asked to do anything.",
       "old_item_id": "copper_dinars",
       "old_name_ar": "دنانير نحاسية",
-      "rule_ar": "كل دينار نحاسي قديم يساوي فلس ختم واحدًا عند التحويل، بلا زيادة ولا نقصان، حتى لا يخسر اللاعب شيئًا من ماله المحفوظ."
+      "old_name_en": "Copper dinars",
+      "rule_ar": "كل دينار نحاسي قديم يساوي فلس ختم واحدًا عند التحويل، بلا زيادة ولا نقصان، حتى لا يخسر اللاعب شيئًا من ماله المحفوظ.",
+      "rule_en": "Every old copper dinar equals one seal fals at conversion, no more and no less, so the player loses nothing of his saved money."
     },
     "name_ar": "عملة الختم",
+    "name_en": "Seal Currency",
     "units": [
       {
         "id": "seal_fals",
         "material_ar": "نحاس رقيق مسوّد بالسخام، ختمه نقطة جمر صغيرة في الوسط",
+        "material_en": "Thin copper blackened by soot, its seal a small ember-dot at the center",
         "name_ar": "فلس الختم",
+        "name_en": "Seal Fals",
         "use_ar": "للأثمان الصغيرة: كعكة بخور، رسم عبور، شحذ سريع",
+        "use_en": "For small prices: an incense cake, a crossing fee, a quick sharpening",
         "value_in_fals": 1
       },
       {
         "id": "seal_dirham",
         "material_ar": "برونز أثقل، على وجهه باب مختوم وعلى الآخر شعلة",
+        "material_en": "Heavier bronze, a sealed door on one face and a flame on the other",
         "name_ar": "درهم الختم",
+        "name_en": "Dirham of the Seal",
         "use_ar": "عملة السوق اليومية: أجرة الحرفيين وثمن السلع المتوسطة",
+        "use_en": "The daily market coin: craftsmen's wages and the price of middling goods",
         "value_in_fals": 10
       },
       {
         "id": "ember_ring",
         "material_ar": "حلقة برونزية دافئة دائمًا، في قلبها جمرة صغيرة لا تنطفئ",
+        "material_en": "A bronze ring always warm, a small ember that never goes out at its heart",
         "name_ar": "حلقة الجمر",
+        "name_en": "Ember Ring",
         "use_ar": "للصفقات الكبيرة والودائع، وتُصرف عند الصرّافين لا في الأكشاك الصغيرة",
+        "use_en": "For large bargains and deposits; exchanged at money-changers, not in small stalls",
         "value_in_fals": 100
       }
     ]
@@ -146,95 +201,140 @@
   "item_descriptions": [
     {
       "description_ar": "قطعة نحاس رقيقة مسوّدة بالسخام، في وسطها ختم صغير كأنه نقطة جمر. أصغر عملة في أرض المَارِج، وبها تُشترى كعكة البخور ورسم العبور.",
+      "description_en": "A thin piece of copper blackened by soot, at its center a small seal like an ember-dot. The smallest coin in Ard al-Marij; with it are bought the incense cake and the crossing fee.",
       "id": "seal_fals",
       "name_ar": "فلس الختم",
-      "source_ar": "يُكسب من البيع والمهام، وعشرة منه تساوي درهم ختم واحدًا."
+      "name_en": "Seal Fals",
+      "source_ar": "يُكسب من البيع والمهام، وعشرة منه تساوي درهم ختم واحدًا.",
+      "source_en": "Earned from selling and quests; ten of them equal one dirham of the Seal."
     },
     {
       "description_ar": "قطعة برونز أثقل من الفلس، على وجهها باب مختوم وعلى الآخر شعلة. عملة السوق اليومية، يقبلها كل تاجر وحرفي في الممالك والبلدات.",
+      "description_en": "A piece of bronze heavier than the fals, a sealed door on one face and a flame on the other. The daily market coin, accepted by every merchant and craftsman in the kingdoms and towns.",
       "id": "seal_dirham",
       "name_ar": "درهم الختم",
-      "source_ar": "يساوي عشرة فلوس ختم، وعشرة منه تساوي حلقة جمر واحدة."
+      "name_en": "Dirham of the Seal",
+      "source_ar": "يساوي عشرة فلوس ختم، وعشرة منه تساوي حلقة جمر واحدة.",
+      "source_en": "Equals ten seal fulus, and ten of them equal one Ember Ring."
     },
     {
       "description_ar": "حلقة برونزية دافئة دائمًا، في قلبها جمرة صغيرة لا تنطفئ ولا تحرق الجلد. تُحمل للصفقات الكبيرة والودائع، وتُصرف عند الصرّافين لا في الأكشاك الصغيرة.",
+      "description_en": "A bronze ring always warm, at its heart a small ember that neither goes out nor burns the skin. Carried for large bargains and deposits, and exchanged at money-changers, not in small stalls.",
       "id": "ember_ring",
       "name_ar": "حلقة الجمر",
-      "source_ar": "تساوي عشرة دراهم ختم، أي مئة فلس ختم."
+      "name_en": "Ember Ring",
+      "source_ar": "تساوي عشرة دراهم ختم، أي مئة فلس ختم.",
+      "source_en": "Equals ten dirhams of the Seal, that is, one hundred seal fulus."
     },
     {
       "description_ar": "قطع صغيرة داكنة تفوح منها رائحة حلوة عميقة حتى قبل حرقها. طعام الجنّ الأساسي، ولكل أرض رائحتها: مالح من السبخة، وعميق من الغابة، ودافئ من الوادي.",
+      "description_en": "Small dark pieces giving off a deep sweet smell even before they are burned. The Jinn's basic food, and every land has its scent: salty from the salt-marsh, deep from the forest, warm from the valley.",
       "id": "mat_incense",
       "name_ar": "بخور خام",
-      "source_ar": "يُشترى من أكشاك البخور، ويُجمع من أشجار الرماد العتيقة."
+      "name_en": "Raw Incense",
+      "source_ar": "يُشترى من أكشاك البخور، ويُجمع من أشجار الرماد العتيقة.",
+      "source_en": "Bought from incense stalls, and gathered from old ash trees."
     },
     {
       "description_ar": "كعكة صغيرة متماسكة تُمسك باليد وتُؤكل بالأنف. تُشعل على مهل فتملأ المكان رائحة تشبع اللهب وتهدّئه، وسعرها المعتاد ثلاثة فلوس ختم.",
+      "description_en": "A small firm cake held in the hand and eaten with the nose. Lit slowly, it fills the place with a scent that feeds the flame and calms it; its usual price is three seal fulus.",
       "id": "food_incense_cake",
       "name_ar": "كعكة بخور",
-      "source_ar": "تُباع في أكشاك البخور في المركز وبلدات الشرق."
+      "name_en": "Incense Cake",
+      "source_ar": "تُباع في أكشاك البخور في المركز وبلدات الشرق.",
+      "source_en": "Sold in incense stalls in the hub and the eastern towns."
     },
     {
       "description_ar": "لوح صغير من رخام أسود أو برونز، نُقش عليه عهد قصير وختم صاحبه. الكلمة على اللوح أثقل من الكلمة في الهواء، ولهذا تُحفظ الألواح ولا تُرمى أبدًا.",
+      "description_en": "A small tablet of black marble or bronze, engraved with a short covenant and its owner's seal. A word on a tablet is heavier than a word in the air, which is why tablets are kept and never thrown away.",
       "id": "covenant_tablet",
       "name_ar": "لوح عهد",
-      "source_ar": "يُوجد في الأطلال والبلدات، ويكتبه كتّاب العهود عند إتمام الصفقات الكبيرة."
+      "name_en": "Covenant Tablet",
+      "source_ar": "يُوجد في الأطلال والبلدات، ويكتبه كتّاب العهود عند إتمام الصفقات الكبيرة.",
+      "source_en": "Found in ruins and towns, and written by covenant scribes when large bargains are completed."
     }
   ],
   "journal": [
     {
       "id": "journal_dusk",
       "text_ar": "لا تشرق الشمس هنا ولا تغرب. تقف عند الأفق كأنها تنتظر إذنًا لا يأتي. لهذا صارت المصابيح والمباخر ساعاتِ الناس: يخفت السوق فينام، ويشتعل فيستيقظ. من عاش هنا طويلًا نسي معنى الظهيرة.",
+      "text_en": "The sun neither rises nor sets here. It stands at the horizon as if waiting for a permission that never comes. That is why lamps and incense burners became people's clocks: the market dims and sleeps, and flares and wakes. Whoever lives here long forgets the meaning of noon.",
       "title_ar": "غسق لا ينتهي",
-      "trigger_hint_ar": "أول دخول إلى عَتَبَة الرَّماد"
+      "title_en": "Unending Dusk",
+      "trigger_hint_ar": "أول دخول إلى عَتَبَة الرَّماد",
+      "trigger_hint_en": "First entry into Atabat al-Ramad"
     },
     {
       "id": "journal_ash_sand",
       "text_ar": "الأرض رماد فوق رمل أسود. خطواتك تبقى خلفك واضحة، ثم تمحوها الريح على مهل. الدروب القديمة أفتح لونًا لأن أقدامًا كثيرة مشت عليها، فاقرأ الأرض قبل أن تقرأ اللافتات.",
+      "text_en": "The ground is ash over black sand. Your steps stay clear behind you, then the wind erases them slowly. Old paths are paler because many feet walked them, so read the ground before you read the signs.",
       "title_ar": "رمل أسود ورماد",
-      "trigger_hint_ar": "أول مشي طويل خارج المركز"
+      "title_en": "Black Sand and Ash",
+      "trigger_hint_ar": "أول مشي طويل خارج المركز",
+      "trigger_hint_en": "First long walk outside the hub"
     },
     {
       "id": "journal_sealed_doors",
       "text_ar": "الباب عند الجنّ وعدٌ صار حجرًا ونحاسًا. عليه قرص ختم ونقش قصير، وعتبته ممسوحة من الاحترام أو من كثرة العبور. فتح الباب فعلٌ له معنى، لا حركة يد فقط. اقرأ النقش، ثم ادفع.",
+      "text_en": "Among the Jinn, a door is a promise turned to stone and copper. On it a seal disc and a short inscription, and its threshold worn smooth by respect or by much crossing. Opening a door is an act with meaning, not just a movement of the hand. Read the inscription, then push.",
       "title_ar": "أبواب مختومة",
-      "trigger_hint_ar": "أول باب مختوم يقابله اللاعب"
+      "title_en": "Sealed Doors",
+      "trigger_hint_ar": "أول باب مختوم يقابله اللاعب",
+      "trigger_hint_en": "The first sealed door the player meets"
     },
     {
       "id": "journal_seal_currency",
       "text_ar": "عشرة فلوس ختم تساوي درهم ختم، وعشرة دراهم تساوي حلقة جمر. القيمة في الختم لا في المعدن، لهذا يقلّب التجّار القطعة قبل قبولها. والدينار النحاسي القديم صار يساوي فلسًا واحدًا، فلا يضيع مال أحد.",
+      "text_en": "Ten seal fulus equal a dirham of the Seal, and ten dirhams equal an Ember Ring. The value is in the seal, not the metal, which is why merchants turn a piece over before accepting it. And the old copper dinar now equals one fals, so no one's money is lost.",
       "title_ar": "عملة الختم",
-      "trigger_hint_ar": "أول شراء أو أول تحويل للعملة القديمة"
+      "title_en": "Seal Currency",
+      "trigger_hint_ar": "أول شراء أو أول تحويل للعملة القديمة",
+      "trigger_hint_en": "First purchase, or first conversion of the old currency"
     },
     {
       "id": "journal_incense_food",
       "text_ar": "الجنّ لا يأكلون كما تأكل. يشمّون البخور فيمتلئ لهبهم ويهدأ. أكشاك البخور عندهم كمخابز البشر: صفّ صباحي، وروائح لكل أرض، وكعكات صغيرة تُمسك باليد وتُؤكل بالأنف.",
+      "text_en": "The Jinn do not eat as you eat. They smell incense, and their flame fills and calms. Their incense stalls are like human bakeries: a morning queue, scents for every land, and small cakes held in the hand and eaten with the nose.",
       "title_ar": "طعام من رائحة",
-      "trigger_hint_ar": "أول مرور بكشك بخور"
+      "title_en": "Food of Scent",
+      "trigger_hint_ar": "أول مرور بكشك بخور",
+      "trigger_hint_en": "First passing an incense stall"
     },
     {
       "id": "journal_flame_classes",
       "text_ar": "يُقرأ الجنّي من لهبه: رمادي خفيف للرسل، وبرتقالي دافئ لأهل السوق، ونحاسي كثيف لحرّاس الأبواب، وأزرق ثابت لكتّاب العهود، وأبيض فضي للملوك، وداكن صامت للمنسيّين. لكن اللهب يتغير مع التعب والجوع، فلا تحكم من أول نظرة.",
+      "text_en": "A jinni is read by his flame: light ashen for messengers, warm orange for market folk, dense copper for door wardens, steady blue for covenant scribes, silver white for kings, and silent dark for the forgotten. But flame changes with weariness and hunger, so do not judge at first sight.",
       "title_ar": "ألوان اللهب",
-      "trigger_hint_ar": "أول حديث مع أهل السوق"
+      "title_en": "Colors of Flame",
+      "trigger_hint_ar": "أول حديث مع أهل السوق",
+      "trigger_hint_en": "First conversation with market folk"
     },
     {
       "id": "journal_fauna",
       "text_ar": "طيور من رماد تحطّ على الأسطح، وخنافس من نحاس تلمع في الشقوق والماء، وذئاب من ضباب تمرّ بلا صوت أقدام. حيوانات هذا العالم مصنوعة من مواده، كما صُنع أهله من نار لا دخان لها.",
+      "text_en": "Birds of ash land on rooftops, beetles of copper gleam in cracks and water, and wolves of mist pass without footstep sound. This world's animals are made of its materials, as its people were made of smokeless fire.",
       "title_ar": "حيوانات من مادة الأرض",
-      "trigger_hint_ar": "أول رؤية لطائر رماد أو خنفساء نحاسية أو ذئب ضباب"
+      "title_en": "Animals of the Land's Material",
+      "trigger_hint_ar": "أول رؤية لطائر رماد أو خنفساء نحاسية أو ذئب ضباب",
+      "trigger_hint_en": "First sight of an ash bird, a copper beetle, or a mist wolf"
     },
     {
       "id": "journal_market",
       "text_ar": "السوق بركُ نور تحت مصابيح معلّقة، ودخان مباخر يمرّ بين الأكشاك كأنه زبون آخر. تسمع عدّ الفلوس، وطقطقة الجمر، ومساومة هادئة لا يرفع فيها أحد صوته. السوق قلب المركز، وقلبه يخفق بالرائحة قبل الصوت.",
+      "text_en": "The market is pools of light under hanging lamps, and incense smoke passing between the stalls like another customer. You hear fulus counted, ember crackling, and calm bargaining in which no one raises his voice. The market is the hub's heart, and its heart beats with scent before sound.",
       "title_ar": "سوق عَتَبَة الرَّماد",
-      "trigger_hint_ar": "أول دخول إلى سوق المركز"
+      "title_en": "Market of Atabat al-Ramad",
+      "trigger_hint_ar": "أول دخول إلى سوق المركز",
+      "trigger_hint_en": "First entry into the hub market"
     },
     {
       "id": "journal_home",
       "text_ar": "بيت الجنّي صغير ودافئ: مبخرة عند الباب، ومصباح واحد، وجدار بازلت يمسك الحرارة. لا مطبخ فيه كما تعرف، بل رفّ بخور مرتب كرفّ بهارات. الضيف يُكرَم برائحة طيبة قبل أي كلام.",
+      "text_en": "A jinni's home is small and warm: an incense burner by the door, one lamp, and a basalt wall that holds the heat. There is no kitchen in it as you know, but an incense shelf arranged like a spice shelf. A guest is honored with a good scent before any words.",
       "title_ar": "بيوت الجنّ",
-      "trigger_hint_ar": "أول دخول إلى بيت في بلدات الشرق"
+      "title_en": "Homes of the Jinn",
+      "trigger_hint_ar": "أول دخول إلى بيت في بلدات الشرق",
+      "trigger_hint_en": "First entry into a home in the eastern towns"
     }
   ],
   "meta": {
@@ -243,6 +343,7 @@
     "language": "ar",
     "reference_source": "JINN-WORLD-GUIDE-REF.md",
     "register": "فصحى مبسّطة وسلسة",
+    "register_en": "Simple, smooth fusha (Arabic source); clear dark-fantasy English translation",
     "rules": [
       "القصة تتبع اللاعب، لا العكس",
       "لا بوابات قصصية أبدًا: هذا المحتوى وصفي وتفاعلي اختياري، ولا يمنع التقدم ولا يفتحه",
@@ -250,9 +351,17 @@
       "لا يخرج المحتوى عن حدود القصة المقفلة في STORY-AR.md، والهوية الحالية تُحسَّن ولا تُستبدل",
       "عملة الختم وصف وعرض فقط حتى يمرّ تصميم الاقتصاد بمراجعة مستقلة، ولا تصير شرطًا لأي تقدم"
     ],
+    "rules_en": [
+      "The story follows the player, not the opposite",
+      "No story gates ever: this content is descriptive and optionally interactive, and neither blocks nor opens progress",
+      "Short sentences, familiar words, clear on first reading on a phone",
+      "Content does not leave the locked story bounds in STORY-AR.md; the current identity is improved, not replaced",
+      "Seal currency is description and display only until the economy design passes independent review, and never becomes a condition for any progress"
+    ],
     "status": "data_only_not_wired",
     "tone_source": "STORY-AR.md",
-    "version": "2.5"
+    "version": "2.5",
+    "translation_en": "D3: every *_ar story field has an *_en twin; Arabic is default and source of truth; English is shown only when settings language=en."
   },
   "npc_barks": [
     {
@@ -260,390 +369,537 @@
       "id": "bark_currency_01",
       "region": "hub",
       "role_ar": "شُعَاع التاجر",
-      "text_ar": "«عشرة فلوس تصير درهم ختم. عدّها على مهل، فالختم لا يحب العجلة.»"
+      "role_en": "Shuaa the merchant",
+      "text_ar": "«عشرة فلوس تصير درهم ختم. عدّها على مهل، فالختم لا يحب العجلة.»",
+      "text_en": "“Ten fulus make a dirham of the Seal. Count them slowly; the seal does not like haste.”"
     },
     {
       "category": "currency",
       "id": "bark_currency_02",
       "region": "hub",
       "role_ar": "صاحب كشك",
-      "text_ar": "«الفلس صغير، لكنه يحمل ختمًا. الختم هو الثمن، لا النحاس.»"
+      "role_en": "Stall owner",
+      "text_ar": "«الفلس صغير، لكنه يحمل ختمًا. الختم هو الثمن، لا النحاس.»",
+      "text_en": "“The fals is small, but it carries a seal. The seal is the price, not the copper.”"
     },
     {
       "category": "currency",
       "id": "bark_currency_03",
       "region": "east_towns",
       "role_ar": "صرّاف",
-      "text_ar": "«أبدّل لك عشرة دراهم بحلقة جمر واحدة. الحلقة أخفّ في الجيب وأثقل في العين.»"
+      "role_en": "Money-changer",
+      "text_ar": "«أبدّل لك عشرة دراهم بحلقة جمر واحدة. الحلقة أخفّ في الجيب وأثقل في العين.»",
+      "text_en": "“I will change ten dirhams for one Ember Ring for you. The ring is lighter in the pocket and heavier in the eye.”"
     },
     {
       "category": "currency",
       "id": "bark_currency_04",
       "region": "hub",
       "role_ar": "عجوز في السوق",
-      "text_ar": "«الدينار القديم صار فلسًا واحدًا. لا تحزن، فالختم القديم ما زال يُقبل.»"
+      "role_en": "Old woman in the market",
+      "text_ar": "«الدينار القديم صار فلسًا واحدًا. لا تحزن، فالختم القديم ما زال يُقبل.»",
+      "text_en": "“The old dinar became one fals. Do not grieve; the old seal is still accepted.”"
     },
     {
       "category": "currency",
       "id": "bark_currency_05",
       "region": "valley",
       "role_ar": "حارس باب",
-      "text_ar": "«رسوم العبور فلسان. لا أكثر، ولا أقل. هكذا كُتب على الباب.»"
+      "role_en": "Gate warden",
+      "text_ar": "«رسوم العبور فلسان. لا أكثر، ولا أقل. هكذا كُتب على الباب.»",
+      "text_en": "“The crossing fee is two fulus. No more, and no less. So it is written on the door.”"
     },
     {
       "category": "currency",
       "id": "bark_currency_06",
       "region": "hub",
       "role_ar": "بائعة بخور",
-      "text_ar": "«كعكة البخور بثلاثة فلوس. وإن دفعت درهمًا، أعيد لك سبعة.»"
+      "role_en": "Incense seller",
+      "text_ar": "«كعكة البخور بثلاثة فلوس. وإن دفعت درهمًا، أعيد لك سبعة.»",
+      "text_en": "“An incense cake for three fulus. And if you pay a dirham, I give you back seven.”"
     },
     {
       "category": "currency",
       "id": "bark_currency_07",
       "region": "east_towns",
       "role_ar": "طفل جنّي",
-      "text_ar": "«جمعت تسعة فلوس! ينقصني فلس واحد لأملك درهمًا كاملًا.»"
+      "role_en": "Jinni child",
+      "text_ar": "«جمعت تسعة فلوس! ينقصني فلس واحد لأملك درهمًا كاملًا.»",
+      "text_en": "“I gathered nine fulus! I need one more fals to own a whole dirham.”"
     },
     {
       "category": "currency",
       "id": "bark_currency_08",
       "region": "hub",
       "role_ar": "قَطِير الحدّاد",
-      "text_ar": "«أجرة الشحذ درهم ختم. الحديد لا يقبل الوعود، وأنا مثله.»"
+      "role_en": "Qatir the smith",
+      "text_ar": "«أجرة الشحذ درهم ختم. الحديد لا يقبل الوعود، وأنا مثله.»",
+      "text_en": "“The sharpening fee is a dirham of the Seal. Iron does not accept promises, and neither do I.”"
     },
     {
       "category": "currency",
       "id": "bark_currency_09",
       "region": "desert",
       "role_ar": "تاجر متجوّل",
-      "text_ar": "«حلقة الجمر لا تُصرف في البلدات الصغيرة. خذ دراهم، فهي تمشي في كل مكان.»"
+      "role_en": "Traveling merchant",
+      "text_ar": "«حلقة الجمر لا تُصرف في البلدات الصغيرة. خذ دراهم، فهي تمشي في كل مكان.»",
+      "text_en": "“The Ember Ring is not exchanged in small towns. Take dirhams; they walk everywhere.”"
     },
     {
       "category": "currency",
       "id": "bark_currency_10",
       "region": "ruins",
       "role_ar": "كاتب حسابات",
-      "text_ar": "«كل فلس مختوم يُسجَّل. لهذا لا يضيع مال في السوق، بل يضيع أصحابه.»"
+      "role_en": "Accounts scribe",
+      "text_ar": "«كل فلس مختوم يُسجَّل. لهذا لا يضيع مال في السوق، بل يضيع أصحابه.»",
+      "text_en": "“Every sealed fals is recorded. That is why money is not lost in the market; its owners are.”"
     },
     {
       "category": "incense",
       "id": "bark_incense_01",
       "region": "hub",
       "role_ar": "بائعة بخور",
-      "text_ar": "«بخور الصباح خفيف وحلو. يوقظ اللهب ولا يثقله.»"
+      "role_en": "Incense seller",
+      "text_ar": "«بخور الصباح خفيف وحلو. يوقظ اللهب ولا يثقله.»",
+      "text_en": "“Morning incense is light and sweet. It wakes the flame without weighing it down.”"
     },
     {
       "category": "incense",
       "id": "bark_incense_02",
       "region": "hub",
       "role_ar": "جنّي عجوز",
-      "text_ar": "«نحن لا نأكل كما تأكلون. نشمّ، فيمتلئ اللهب ويهدأ.»"
+      "role_en": "Old jinni",
+      "text_ar": "«نحن لا نأكل كما تأكلون. نشمّ، فيمتلئ اللهب ويهدأ.»",
+      "text_en": "“We do not eat as you eat. We smell, and the flame fills and calms.”"
     },
     {
       "category": "incense",
       "id": "bark_incense_03",
       "region": "east_towns",
       "role_ar": "صاحب كشك بخور",
-      "text_ar": "«جرّب كعكة البخور. تُمسك باليد، وتُؤكل بالأنف.»"
+      "role_en": "Incense stall owner",
+      "text_ar": "«جرّب كعكة البخور. تُمسك باليد، وتُؤكل بالأنف.»",
+      "text_en": "“Try the incense cake. It is held in the hand, and eaten with the nose.”"
     },
     {
       "category": "incense",
       "id": "bark_incense_04",
       "region": "east_towns",
       "role_ar": "أم جنّية",
-      "text_ar": "«لا تقترب من المبخرة وأنت جائع، فالدخان الحلو يدوّخ اللهب الصغير.»"
+      "role_en": "Jinni mother",
+      "text_ar": "«لا تقترب من المبخرة وأنت جائع، فالدخان الحلو يدوّخ اللهب الصغير.»",
+      "text_en": "“Do not come near the incense burner hungry; sweet smoke makes a small flame dizzy.”"
     },
     {
       "category": "incense",
       "id": "bark_incense_05",
       "region": "hub",
       "role_ar": "رَاسِف",
-      "text_ar": "«رائحة البخور عند الشعلة الزرقاء... تذكّرني ببيوت لم تعد موجودة.»"
+      "role_en": "Rasif",
+      "text_ar": "«رائحة البخور عند الشعلة الزرقاء... تذكّرني ببيوت لم تعد موجودة.»",
+      "text_en": "“The smell of incense by the blue flame... reminds me of homes that no longer exist.”"
     },
     {
       "category": "incense",
       "id": "bark_incense_06",
       "region": "hub",
       "role_ar": "بَرْبُور الصياد",
-      "text_ar": "«البخور لا يصيد شيئًا. لكنه يجعل الانتظار أخفّ.»"
+      "role_en": "Barbour the fisherman",
+      "text_ar": "«البخور لا يصيد شيئًا. لكنه يجعل الانتظار أخفّ.»",
+      "text_en": "“Incense catches nothing. But it makes the waiting lighter.”"
     },
     {
       "category": "incense",
       "id": "bark_incense_07",
       "region": "marsh",
       "role_ar": "تاجر بخور",
-      "text_ar": "«بخور السبخة مالح، وبخور الغابة عميق. لكل أرض طعمها في الأنف.»"
+      "role_en": "Incense merchant",
+      "text_ar": "«بخور السبخة مالح، وبخور الغابة عميق. لكل أرض طعمها في الأنف.»",
+      "text_en": "“Salt-marsh incense is salty, and forest incense is deep. Every land has its taste in the nose.”"
     },
     {
       "category": "incense",
       "id": "bark_incense_08",
       "region": "heights",
       "role_ar": "عامل مسبك",
-      "text_ar": "«بعد العمل، مبخرة صغيرة عند الباب. هكذا يعود اللهب إلى حجمه.»"
+      "role_en": "Foundry worker",
+      "text_ar": "«بعد العمل، مبخرة صغيرة عند الباب. هكذا يعود اللهب إلى حجمه.»",
+      "text_en": "“After work, a small incense burner by the door. That is how the flame returns to its size.”"
     },
     {
       "category": "incense",
       "id": "bark_incense_09",
       "region": "hub",
       "role_ar": "زائرة سوق",
-      "text_ar": "«هذا البخور فيه رائحة مطر. من أين جئتم بالمطر؟»"
+      "role_en": "Market visitor",
+      "text_ar": "«هذا البخور فيه رائحة مطر. من أين جئتم بالمطر؟»",
+      "text_en": "“This incense has the smell of rain in it. Where did you get rain?”"
     },
     {
       "category": "incense",
       "id": "bark_incense_10",
       "region": "forest",
       "role_ar": "بائع بخور",
-      "text_ar": "«إن خفت لهبك، خذ بخورًا دافئًا. وإن اشتدّ، خذ بخورًا باردًا يهدّئه.»"
+      "role_en": "Incense seller",
+      "text_ar": "«إن خفت لهبك، خذ بخورًا دافئًا. وإن اشتدّ، خذ بخورًا باردًا يهدّئه.»",
+      "text_en": "“If your flame dims, take warm incense. And if it flares, take cold incense to calm it.”"
     },
     {
       "category": "covenant",
       "id": "bark_covenant_01",
       "region": "ruins",
       "role_ar": "حارس باب مختوم",
-      "text_ar": "«هذا الباب وعدٌ من حجر ونحاس. لا يُفتح بالدفع، بل بالوفاء.»"
+      "role_en": "Sealed door warden",
+      "text_ar": "«هذا الباب وعدٌ من حجر ونحاس. لا يُفتح بالدفع، بل بالوفاء.»",
+      "text_en": "“This door is a promise of stone and copper. It is not opened by pushing, but by keeping faith.”"
     },
     {
       "category": "covenant",
       "id": "bark_covenant_02",
       "region": "ruins",
       "role_ar": "كاتب عهد صغير",
-      "text_ar": "«اقرأ السطر الأخير مرتين. الثمن يسكن هناك دائمًا.»"
+      "role_en": "Young covenant scribe",
+      "text_ar": "«اقرأ السطر الأخير مرتين. الثمن يسكن هناك دائمًا.»",
+      "text_en": "“Read the last line twice. The price always lives there.”"
     },
     {
       "category": "covenant",
       "id": "bark_covenant_03",
       "region": "hub",
       "role_ar": "شُعَاع التاجر",
-      "text_ar": "«أبيع كل شيء إلا الأسماء. الاسم عهد، والعهد لا يُباع.»"
+      "role_en": "Shuaa the merchant",
+      "text_ar": "«أبيع كل شيء إلا الأسماء. الاسم عهد، والعهد لا يُباع.»",
+      "text_en": "“I sell everything except names. A name is a covenant, and a covenant is not sold.”"
     },
     {
       "category": "covenant",
       "id": "bark_covenant_04",
       "region": "east_towns",
       "role_ar": "عجوز في البلدة",
-      "text_ar": "«العهد الذي لا يُكتب يذوب مع أول ريح رماد.»"
+      "role_en": "Old woman in the town",
+      "text_ar": "«العهد الذي لا يُكتب يذوب مع أول ريح رماد.»",
+      "text_en": "“A covenant that is not written dissolves with the first ash wind.”"
     },
     {
       "category": "covenant",
       "id": "bark_covenant_05",
       "region": "east_towns",
       "role_ar": "حارس عتبة",
-      "text_ar": "«امسح الرماد عن العتبة قبل الدخول. احترام الباب نصف العهد.»"
+      "role_en": "Threshold warden",
+      "text_ar": "«امسح الرماد عن العتبة قبل الدخول. احترام الباب نصف العهد.»",
+      "text_en": "“Wipe the ash from the threshold before entering. Respect for the door is half the covenant.”"
     },
     {
       "category": "covenant",
       "id": "bark_covenant_06",
       "region": "east_towns",
       "role_ar": "تاجرة",
-      "text_ar": "«ختمتُ الصفقة على لوح صغير. الآن صارت الكلمة أثقل من النحاس.»"
+      "role_en": "Merchant woman",
+      "text_ar": "«ختمتُ الصفقة على لوح صغير. الآن صارت الكلمة أثقل من النحاس.»",
+      "text_en": "“I sealed the bargain on a small tablet. Now the word is heavier than copper.”"
     },
     {
       "category": "covenant",
       "id": "bark_covenant_07",
       "region": "hub",
       "role_ar": "جنّي شاب",
-      "text_ar": "«وعدتُ أمي أن أعود قبل خفوت المصابيح. الوعد عندنا باب لا يُغلق من الخارج.»"
+      "role_en": "Young jinni",
+      "text_ar": "«وعدتُ أمي أن أعود قبل خفوت المصابيح. الوعد عندنا باب لا يُغلق من الخارج.»",
+      "text_en": "“I promised my mother I would return before the lamps dim. With us, a promise is a door that does not close from outside.”"
     },
     {
       "category": "covenant",
       "id": "bark_covenant_08",
       "region": "hub",
       "role_ar": "قَطِير الحدّاد",
-      "text_ar": "«سلاسلي عهدٌ مع نفسي. ربطتُها بيدي، ولا يفكّها إلا يدي.»"
+      "role_en": "Qatir the smith",
+      "text_ar": "«سلاسلي عهدٌ مع نفسي. ربطتُها بيدي، ولا يفكّها إلا يدي.»",
+      "text_en": "“My chains are a covenant with myself. I bound them with my hand, and only my hand undoes them.”"
     },
     {
       "category": "covenant",
       "id": "bark_covenant_09",
       "region": "ruins",
       "role_ar": "قارئ ألواح",
-      "text_ar": "«هذا اللوح قديم. نصف كلماته رماد، ونصفها ما زال ملزمًا.»"
+      "role_en": "Tablet reader",
+      "text_ar": "«هذا اللوح قديم. نصف كلماته رماد، ونصفها ما زال ملزمًا.»",
+      "text_en": "“This tablet is old. Half its words are ash, and half are still binding.”"
     },
     {
       "category": "covenant",
       "id": "bark_covenant_10",
       "region": "hub",
       "role_ar": "رَاسِف",
-      "text_ar": "«بعض العهود تحفظك لأنك لم تقبلها أصلًا.»"
+      "role_en": "Rasif",
+      "text_ar": "«بعض العهود تحفظك لأنك لم تقبلها أصلًا.»",
+      "text_en": "“Some covenants protect you because you never accepted them at all.”"
     }
   ],
   "regions": [
     {
       "doors_ar": "أبواب مختومة بأقراص برونزية، وعتبات ممسوحة من كثرة الأقدام",
+      "doors_en": "Doors sealed with bronze discs, and thresholds worn smooth by many feet",
       "fauna_ar": [
         "طيور رماد تحطّ على الأسطح وقت خفوت المصابيح",
         "خنافس نحاسية صغيرة تسكن شقوق الأكشاك"
       ],
       "flame_ar": "كل الألوان مجتمعة، والرمادي والبرتقالي أكثرها",
+      "flame_en": "All colors together, ashen and orange the most of them",
       "ground_ar": "رماد ناعم فوق رمل أسود، والدروب المطروقة أفتح لونًا من حولها",
+      "ground_en": "Fine ash over black sand, and well-trodden paths paler than what is around them",
       "id": "hub",
       "incense_ar": "أكشاك بخور على طرفي السوق، ورائحة حلوة خفيفة لا تفارق الهواء",
+      "incense_en": "Incense stalls on both sides of the market, and a light sweet scent that never leaves the air",
       "light_ar": "غسق دائم، ونور المصابيح المعلّقة يصنع برك ضوء دافئة في السوق",
+      "light_en": "Perpetual dusk, and hanging lamp light making warm pools of light in the market",
       "material_ar": "بازلت أسود ونحاس مسوّد، وأبواب برونزية حول شعلة زرقاء لا تنطفئ",
+      "material_en": "Black basalt and blackened copper, and bronze doors around a blue flame that never goes out",
       "name_ar": "عَتَبَة الرَّماد",
-      "sensory_ar": "همس سوق، وطقطقة جمر، وحرارة مباخر على الوجه في هواء بارد"
+      "name_en": "Atabat al-Ramad (Threshold of Ash)",
+      "sensory_ar": "همس سوق، وطقطقة جمر، وحرارة مباخر على الوجه في هواء بارد",
+      "sensory_en": "Market whisper, ember crackling, and incense-burner heat on the face in cold air"
     },
     {
       "doors_ar": "باب الجسر مختوم بسلسلة وقرص ختم، وعبوره له ثمن معروف",
+      "doors_en": "The bridge door sealed with a chain and a seal disc, and its crossing has a known price",
       "fauna_ar": [
         "خنافس نحاسية كبيرة تلمع أصدافها كقطع معدن ساخنة",
         "طيور رماد تدور فوق التيارات الحارة ولا تحطّ"
       ],
       "flame_ar": "برتقالي ونحاسي كثيف، يشتد قرب مجاري الجمر",
+      "flame_en": "Orange and dense copper, flaring near the ember channels",
       "ground_ar": "رمل أسود مخلوط بجمر خافت، وآثار أقدام تتوهّج قليلًا ثم تبرد",
+      "ground_en": "Black sand mixed with dim ember, and footprints that glow a little then cool",
       "id": "valley",
       "incense_ar": "بخور ثقيل مدخّن يناسب اللهب الكثيف، يُباع قرب الجسر",
+      "incense_en": "Heavy smoked incense fitting dense flame, sold near the bridge",
       "light_ar": "غسق أحمر من الأسفل، فالوادي يضيء نفسه بنفسه",
+      "light_en": "Red dusk from below, for the valley lights itself",
       "material_ar": "برونز محمرّ من الحرارة وبازلت متشقق، وسلاسل حديد بارد عند الجسر",
+      "material_en": "Heat-reddened bronze and cracked basalt, and cold iron chains at the bridge",
       "name_ar": "وادي الجَمْر",
-      "sensory_ar": "حرارة تصعد من الأرض، وصوت سلاسل، ورائحة معدن ساخن"
+      "name_en": "Valley of Embers (Wadi al-Jamr)",
+      "sensory_ar": "حرارة تصعد من الأرض، وصوت سلاسل، ورائحة معدن ساخن",
+      "sensory_en": "Heat rising from the ground, the sound of chains, and the smell of hot metal"
     },
     {
       "doors_ar": "أبواب منسوجة من ظلّ وخيط دخان، ختمها عقدة لا تُفكّ إلا برضا صاحبها",
+      "doors_en": "Doors woven of shadow and smoke thread; their seal is a knot undone only with its owner's consent",
       "fauna_ar": [
         "ذئاب ضباب تمرّ بين الجذوع بلا صوت أقدام",
         "طيور رماد صامتة لا تُسمع إلا عند طيرانها"
       ],
       "flame_ar": "داكن صامت وأبيض فضي نادر بين الأشجار",
+      "flame_en": "Silent dark and rare silver white among the trees",
       "ground_ar": "رماد عميق يبتلع الصوت، ورمل أسود رطب تحت الجذور",
+      "ground_en": "Deep ash that swallows sound, and wet black sand under the roots",
       "id": "forest",
       "incense_ar": "بخور عميق بطيء، رائحته كتراب بعد مطر لم ينزل",
+      "incense_en": "Deep slow incense, smelling of soil after rain that never fell",
       "light_ar": "غسق أعمق من غيره، والنور يأتي من اللهب نفسه لا من السماء",
+      "light_en": "A deeper dusk than elsewhere; light comes from flame itself, not the sky",
       "material_ar": "خشب رماد أسود ورخام أسود مغطى بخيوط دخان منسوجة",
+      "material_en": "Black ash wood and black marble covered in woven smoke threads",
       "name_ar": "غابة العُتْمَة",
-      "sensory_ar": "صمت ثقيل، وبرد رطب، ورائحة خشب محروق قديم"
+      "name_en": "Forest of Gloom (Ghabat al-Utma)",
+      "sensory_ar": "صمت ثقيل، وبرد رطب، ورائحة خشب محروق قديم",
+      "sensory_en": "Heavy silence, wet cold, and the smell of old burnt wood"
     },
     {
       "doors_ar": "أبواب نصف غارقة، أختامها نحاسية صدئة لكنها ما تزال ملزمة",
+      "doors_en": "Half-drowned doors; their copper seals are rusted but still binding",
       "fauna_ar": [
         "خنافس نحاسية تسبح على سطح الماء اللامع",
         "طيور رماد طويلة الأرجل تقف في الضحل بلا حركة"
       ],
       "flame_ar": "رمادي خفيف يرفّ فوق الماء، وأزرق ثابت عند الغوّاصين",
+      "flame_en": "Light ashen flickering over the water, and steady blue among the divers",
       "ground_ar": "طين أسود وملح ونحاس ذائب في الماء، والرمل الأسود يلمع كمرآة مكسورة",
+      "ground_en": "Black mud, salt, and copper dissolved in water; the black sand gleams like a broken mirror",
       "id": "marsh",
       "incense_ar": "بخور مالح خفيف، يقطع رائحة الماء الراكد ويوقظ اللهب",
+      "incense_en": "Light salty incense that cuts the smell of still water and wakes the flame",
       "light_ar": "غسق بارد ينعكس على الماء، فيبدو النور من تحت الأقدام",
+      "light_en": "Cold dusk reflected on the water, so light seems to come from underfoot",
       "material_ar": "نحاس مؤكسد يميل إلى الأخضر، وقصب أسود، وحجر ملحي",
+      "material_en": "Oxidized copper leaning green, black reed, and salt stone",
       "name_ar": "سَبْخَة النُّحاس",
-      "sensory_ar": "رائحة ملح ونحاس، وطنين خنافس، وبرد يصعد من الماء"
+      "name_en": "Copper Salt-Marsh (Sabkhat al-Nuhas)",
+      "sensory_ar": "رائحة ملح ونحاس، وطنين خنافس، وبرد يصعد من الماء",
+      "sensory_en": "Smell of salt and copper, beetle humming, and cold rising from the water"
     },
     {
       "doors_ar": "أبواب قائمة وحدها في الرمل، مختومة، ولا جدار حولها",
+      "doors_en": "Doors standing alone in the sand, sealed, with no wall around them",
       "fauna_ar": [
         "ذئاب ضباب تظهر عند أطراف العواصف الرملية",
         "خنافس نحاسية تدفن نفسها في الرمل وقت اشتداد الحر"
       ],
       "flame_ar": "برتقالي دافئ يشتد نهارًا ويخفت حتى يكاد يختفي",
+      "flame_en": "Warm orange flaring by day and dimming until it nearly vanishes",
       "ground_ar": "رمل أسود واسع تخطّه الريح بخطوط طويلة، ورماد خفيف فوق الكثبان",
+      "ground_en": "Wide black sand the wind draws in long lines, and light ash over the dunes",
       "id": "desert",
       "incense_ar": "بخور جاف حار، يُحمل في علب نحاسية صغيرة لأيام الطريق",
+      "incense_en": "Dry hot incense, carried in small copper boxes for days of road",
       "light_ar": "غسق مفتوح بلا سقف، والشمس عالقة عند الأفق لا تغرب ولا تشرق",
+      "light_en": "Open dusk without a ceiling; the sun stuck at the horizon, neither setting nor rising",
       "material_ar": "حجر رملي داكن وبازلت متناثر، وأعمدة برونزية نصف مدفونة",
+      "material_en": "Dark sandstone and scattered basalt, and half-buried bronze columns",
       "name_ar": "صحراء الصَّهْد",
-      "sensory_ar": "عطش في الحلق، ورمل ساخن، وصمت واسع يبتلع الصدى"
+      "name_en": "Desert of al-Sahd",
+      "sensory_ar": "عطش في الحلق، ورمل ساخن، وصمت واسع يبتلع الصدى",
+      "sensory_en": "Thirst in the throat, hot sand, and wide silence that swallows echo"
     },
     {
       "doors_ar": "أبواب حديدية ثقيلة بأختام برونزية، فتحها عمل جماعي بطيء",
+      "doors_en": "Heavy iron doors with bronze seals; opening them is slow collective work",
       "fauna_ar": [
         "طيور رماد كبيرة تعشّش في شقوق الصخر",
         "خنافس نحاسية بطيئة تحمل قطع معدن على ظهورها"
       ],
       "flame_ar": "نحاسي كثيف وأبيض فضي، يضعف قرب الحديد البارد",
+      "flame_en": "Dense copper and silver white, weakening near cold iron",
       "ground_ar": "صخر أسود ورماد متجمّد في الشقوق، ودروب ضيقة مصقولة بالأقدام",
+      "ground_en": "Black rock and ash frozen in cracks, and narrow paths polished by feet",
       "id": "heights",
       "incense_ar": "بخور دافئ كثيف يعوّض برودة الحديد على اللهب",
+      "incense_en": "Dense warm incense that makes up for iron's cold on the flame",
       "light_ar": "غسق بارد صافٍ، والمصابيح بعيدة كنجوم منخفضة",
+      "light_en": "Cold clear dusk, and lamps distant as low stars",
       "material_ar": "حديد بارد وبازلت ورخام أسود، ونحاس في المفاصل والأقفال",
+      "material_en": "Cold iron, basalt, and black marble, and copper in the joints and locks",
       "name_ar": "مرتفعات الحديد",
-      "sensory_ar": "برد معدن، وصوت مطارق بعيد، وهواء رقيق يخدش الحلق"
+      "name_en": "Iron Heights",
+      "sensory_ar": "برد معدن، وصوت مطارق بعيد، وهواء رقيق يخدش الحلق",
+      "sensory_en": "Metal cold, the sound of distant hammers, and thin air that scratches the throat"
     },
     {
       "doors_ar": "أبواب مختومة بنقوش عهد كاملة، وبعضها لم يُفتح منذ قرون",
+      "doors_en": "Doors sealed with full covenant inscriptions, some unopened for centuries",
       "fauna_ar": [
         "طيور رماد تسكن النوافذ العالية",
         "ذئاب ضباب تعبر الشوارع المغمورة عند خفوت النور"
       ],
       "flame_ar": "أزرق ثابت في قاعات الكتابة، وداكن صامت في الأزقة الغارقة",
+      "flame_en": "Steady blue in the writing halls, and silent dark in the drowned alleys",
       "ground_ar": "رخام أسود زلق ورماد مبلل، ورمل أسود يملأ الشوارع القديمة",
+      "ground_en": "Slippery black marble and wet ash, and black sand filling the old streets",
       "id": "ruins",
       "incense_ar": "بخور ورقي جاف، رائحته كحبر قديم وغبار ألواح",
+      "incense_en": "Dry papery incense, smelling of old ink and tablet dust",
       "light_ar": "غسق يمرّ عبر ماء ضحل، فيتحرك النور على الجدران ببطء",
+      "light_en": "Dusk passing through shallow water, so light moves slowly on the walls",
       "material_ar": "رخام أسود مكسور وبرونز غارق، وألواح عهد مكدّسة في القاعات",
+      "material_en": "Broken black marble and drowned bronze, and covenant tablets stacked in the halls",
       "name_ar": "أطلال المدينة الغارقة",
-      "sensory_ar": "رائحة حبر وماء، وصدى خطوات، وبرودة رخام في اليد"
+      "name_en": "Ruins of the Drowned City",
+      "sensory_ar": "رائحة حبر وماء، وصدى خطوات، وبرودة رخام في اليد",
+      "sensory_en": "Smell of ink and water, echo of footsteps, and marble cold in the hand"
     },
     {
       "doors_ar": "الباب العظيم مختوم بسبعة أختام، وهو وعد الملوك الأول نفسه",
+      "doors_en": "The great door sealed with seven seals; it is the first covenant of the kings itself",
       "fauna_ar": [
         "لا حيوان يقترب، إلا طائر رماد واحد يقف على حافة الباب أحيانًا"
       ],
       "flame_ar": "أبيض فضي مهيب، وكل لهب آخر يبدو صغيرًا بجانبه",
+      "flame_en": "Majestic silver white, and every other flame looks small beside it",
       "ground_ar": "رخام أسود لامع يغطيه رماد رقيق لا تلمسه قدم",
+      "ground_en": "Gleaming black marble covered in fine ash no foot touches",
       "id": "throne",
       "incense_ar": "مباخر ضخمة عند المقاعد، وبخورها فاخر ثقيل لا يُباع في الأسواق",
+      "incense_en": "Huge incense burners by the seats; their incense is luxurious and heavy, not sold in markets",
       "light_ar": "غسق مقفل كأنه غرفة، والنور كله من المقاعد والباب",
+      "light_en": "Dusk shut in like a room; all the light is from the seats and the door",
       "material_ar": "رخام أسود مصقول وبرونز ونحاس، وسبعة مقاعد حول باب عظيم",
+      "material_en": "Polished black marble, bronze, and copper, and seven seats around a great door",
       "name_ar": "عرش الحجاب",
-      "sensory_ar": "صمت قاعة واسعة، وحرارة بخور، ووزن نظر لا يُرى صاحبه"
+      "name_en": "Throne of the Veil",
+      "sensory_ar": "صمت قاعة واسعة، وحرارة بخور، ووزن نظر لا يُرى صاحبه",
+      "sensory_en": "Silence of a wide hall, incense heat, and the weight of a gaze whose owner is unseen"
     },
     {
       "doors_ar": "لا أبواب قائمة، بل أطر أبواب مكسورة تحمل أختام عهود انكسرت",
+      "doors_en": "No standing doors, only broken door frames bearing seals of broken covenants",
       "fauna_ar": [
         "ذئاب ضباب هزيلة تدور بعيدًا ولا تقترب",
         "طيور رماد تسقط ريشها ولا تطير عاليًا"
       ],
       "flame_ar": "داكن صامت فقط، يخفت كلما اقترب من الجذور",
+      "flame_en": "Silent dark only, dimming the nearer it comes to the roots",
       "ground_ar": "حقل رماد واسع بلا دروب، ورمل أسود يبتلع آثار الأقدام فورًا",
+      "ground_en": "A wide ash field without paths, and black sand that swallows footprints at once",
       "id": "waste",
       "incense_ar": "لا أكشاك ولا بخور؛ الرائحة الوحيدة مطر على حديد ساخن من بعيد",
+      "incense_en": "No stalls and no incense; the only scent is rain on hot iron from afar",
       "light_ar": "غسق رمادي بلا لون، والجذور وحدها ترسم خطوط نور خافتة",
+      "light_en": "Gray dusk without color; the roots alone draw lines of faint light",
       "material_ar": "رماد وحجر محروق وجذور سوداء تتوهّج كالجمر من الداخل",
+      "material_en": "Ash, burnt stone, and black roots glowing like ember from within",
       "name_ar": "أرض البوار",
-      "sensory_ar": "فراغ واسع، ورماد في الحلق، وصمت لا يقطعه إلا طقطقة جذر"
+      "name_en": "Land of Ruin (Ard al-Bawar)",
+      "sensory_ar": "فراغ واسع، ورماد في الحلق، وصمت لا يقطعه إلا طقطقة جذر",
+      "sensory_en": "Wide emptiness, ash in the throat, and silence cut only by a root's crackle"
     },
     {
       "doors_ar": "أبواب بيوت مختومة بأقراص صغيرة تحمل علامة العائلة",
+      "doors_en": "House doors sealed with small discs bearing the family mark",
       "fauna_ar": [
         "طيور رماد فوق الأسطح والموانئ",
         "خنافس نحاسية في الأسواق والمخازن",
         "ذئاب ضباب على الطرق بين البلدات"
       ],
       "flame_ar": "رمادي وبرتقالي غالبًا، ونحاسي عند الحرّاس وأصحاب القوافل",
+      "flame_en": "Ashen and orange mostly, and copper among wardens and caravan owners",
       "ground_ar": "رمل أسود ورماد مضغوط في الشوارع، وأخفّ لونًا عند العتبات والأسواق",
+      "ground_en": "Black sand and ash compressed in the streets, paler at thresholds and markets",
       "id": "east_towns",
       "incense_ar": "لكل بلدة بخورها: مالح عند الملح، ورطب عند القصب، ودافئ عند المناجم",
+      "incense_en": "Every town has its incense: salty by the salt, wet by the reeds, warm by the mines",
       "light_ar": "غسق دائم تكسره مصابيح البلدات، لكل بلدة لون نورها",
+      "light_en": "Perpetual dusk broken by town lamps; every town has its light's color",
       "material_ar": "بازلت ونحاس وبرونز بدرجات تختلف من بلدة إلى أخرى، ورخام أسود في المعابد القديمة والمجالس",
+      "material_en": "Basalt, copper, and bronze in degrees differing town to town, and black marble in the old halls and gatherings",
       "name_ar": "بلدات الشرق",
+      "name_en": "Eastern Towns",
       "sensory_ar": "أسواق أصغر وأهدأ، ورائحة بخور محلي، وأصوات حرف لكل بلدة",
+      "sensory_en": "Smaller, calmer markets, the smell of local incense, and the sounds of each town's craft",
       "towns": [
         {
           "id": "lantern_town",
-          "name_ar": "بلدة المصابيح"
+          "name_ar": "بلدة المصابيح",
+          "name_en": "Lantern Town"
         },
         {
           "id": "salt_market",
-          "name_ar": "سوق الملح"
+          "name_ar": "سوق الملح",
+          "name_en": "Salt Market"
         },
         {
           "id": "reed_port",
-          "name_ar": "ميناء القصب"
+          "name_ar": "ميناء القصب",
+          "name_en": "Reed Port"
         },
         {
           "id": "mine_village",
-          "name_ar": "قرية المنجم"
+          "name_ar": "قرية المنجم",
+          "name_en": "Mine Village"
         },
         {
           "id": "well_town",
-          "name_ar": "بلدة الآبار"
+          "name_ar": "بلدة الآبار",
+          "name_en": "Well Town"
         },
         {
           "id": "balcony_outpost",
-          "name_ar": "مخفر الشرفة"
+          "name_ar": "مخفر الشرفة",
+          "name_en": "Balcony Outpost"
         },
         {
           "id": "tide_town",
-          "name_ar": "بلدة المدّ"
+          "name_ar": "بلدة المدّ",
+          "name_en": "Tide Town"
         }
       ]
     }
@@ -651,43 +907,71 @@
   "scenes": [
     {
       "detail_ar": "الدخان يمشي في السوق كزبون آخر، يقف عند كل كشك قليلًا ثم يكمل طريقه.",
+      "detail_en": "Smoke walks in the market like another customer, stopping at each stall a little, then going on its way.",
       "id": "scene_market",
       "name_ar": "السوق",
+      "name_en": "The Market",
       "place_ar": "سوق عَتَبَة الرَّماد وأسواق بلدات الشرق",
+      "place_en": "Market of Atabat al-Ramad and the markets of the eastern towns",
       "sight_ar": "مصابيح معلّقة تصنع برك نور دافئة، وأكشاك نحاس وبرونز تحت غسق لا ينتهي، ولهب الباعة بألوان مختلفة خلف كل كشك.",
+      "sight_en": "Hanging lamps making warm pools of light, copper and bronze stalls under unending dusk, and sellers' flames in different colors behind every stall.",
       "smell_ar": "بخور حلو يمرّ بين الأكشاك، ومعدن ساخن، ورماد بارد تحت الأقدام.",
+      "smell_en": "Sweet incense passing between the stalls, hot metal, and cold ash underfoot.",
       "sound_ar": "عدّ فلوس، ومساومة هادئة، وطقطقة جمر المباخر، وطنين خنافس نحاسية في الشقوق.",
-      "touch_heat_ar": "حرارة مبخرة على الوجه، وهواء بارد على الظهر، ورماد ناعم يلين تحت الحذاء."
+      "sound_en": "Counting fulus, calm bargaining, incense-burner ember crackling, and copper beetles humming in the cracks.",
+      "touch_heat_ar": "حرارة مبخرة على الوجه، وهواء بارد على الظهر، ورماد ناعم يلين تحت الحذاء.",
+      "touch_heat_en": "Incense-burner heat on the face, cold air on the back, and fine ash softening under the shoe."
     },
     {
       "detail_ar": "الجنّ يبتعدون عن الحديد البارد لأنه يثقل لهبهم، ولهذا يقف الزبائن عند العتبة ولا يدخلون.",
+      "detail_en": "The Jinn keep away from cold iron because it weighs their flame down, which is why customers stand at the threshold and do not enter.",
       "id": "scene_forge",
       "name_ar": "المسبك",
+      "name_en": "The Foundry",
       "place_ar": "مسبك قَطِير في عَتَبَة الرَّماد ومسابك المرتفعات",
+      "place_en": "Qatir's foundry in Atabat al-Ramad and the heights foundries",
       "sight_ar": "جمر يتوهّج في قلب المسبك، وحديد بارد يلمع ببرودته، وسلاسل تتحرك ببطء مع كل خطوة.",
+      "sight_en": "Ember glowing in the foundry's heart, cold iron gleaming with its cold, and chains moving slowly with every step.",
       "smell_ar": "حديد ساخن وبخور دافئ عند الباب، ورائحة مطر على معدن لمن يتذكّر بيته.",
+      "smell_en": "Hot iron and warm incense by the door, and the smell of rain on metal for whoever remembers his home.",
       "sound_ar": "مطرقة على سندان، وفحيح معدن يبرد، وصمت قصير بين الضربتين يقرأ فيه الحدّاد عمله.",
-      "touch_heat_ar": "حرارة قوية على الوجه واليدين، وبرودة الحديد تنتقل إلى الأصابع عند لمسه."
+      "sound_en": "Hammer on anvil, the hiss of cooling metal, and a short silence between two blows in which the smith reads his work.",
+      "touch_heat_ar": "حرارة قوية على الوجه واليدين، وبرودة الحديد تنتقل إلى الأصابع عند لمسه.",
+      "touch_heat_en": "Strong heat on the face and hands, and iron's cold passing into the fingers at a touch."
     },
     {
       "detail_ar": "الضيف يُكرَم برائحة طيبة قبل الكلام، ويُمسح الرماد عن العتبة احترامًا للباب والعهد معًا.",
+      "detail_en": "A guest is honored with a good scent before words, and ash is wiped from the threshold out of respect for the door and the covenant together.",
       "id": "scene_home",
       "name_ar": "البيت",
+      "name_en": "The Home",
       "place_ar": "بيوت الجنّ في بلدات الشرق وأطراف المركز",
+      "place_en": "Homes of the Jinn in the eastern towns and the hub's edges",
       "sight_ar": "غرفة صغيرة من بازلت ونحاس، مصباح واحد، ورفّ بخور مرتب، وباب مختوم بقرص صغير يحمل علامة العائلة.",
+      "sight_en": "A small room of basalt and copper, one lamp, an ordered incense shelf, and a door sealed with a small disc bearing the family mark.",
       "smell_ar": "بخور البيت الخاص، لا يشبه بخور السوق؛ لكل عائلة رائحتها التي تُعرف بها.",
+      "smell_en": "The home's own incense, unlike market incense; every family has its scent by which it is known.",
       "sound_ar": "هدوء عميق، وطقطقة مبخرة، وهمس أهل البيت كأنهم لا يريدون إيقاظ الجدران.",
-      "touch_heat_ar": "دفء جدران يمسك حرارة النهار الغائب، وأرض رماد مضغوط ناعمة تحت القدم."
+      "sound_en": "Deep quiet, an incense burner crackling, and the household whispering as if they did not want to wake the walls.",
+      "touch_heat_ar": "دفء جدران يمسك حرارة النهار الغائب، وأرض رماد مضغوط ناعمة تحت القدم.",
+      "touch_heat_en": "Warmth of walls holding the absent day's heat, and fine compressed ash ground underfoot."
     },
     {
       "detail_ar": "فتح الباب وعدٌ يُقرأ قبل أن يُدفع؛ من قرأ النقش عرف الثمن، ومن لم يقرأ دفعه مرتين.",
+      "detail_en": "Opening the door is a promise read before it is pushed; whoever read the inscription knew the price, and whoever did not paid it twice.",
       "id": "scene_sealed_door",
       "name_ar": "الباب المختوم",
+      "name_en": "The Sealed Door",
       "place_ar": "أبواب الأطلال والعرش والبلدات القديمة",
+      "place_en": "Doors of the ruins, the throne, and the old towns",
       "sight_ar": "باب من برونز أو رخام أسود، في وسطه قرص ختم ونقش قصير، وعتبته ممسوحة أفتح من حولها.",
+      "sight_en": "A door of bronze or black marble, at its center a seal disc and a short inscription, its threshold worn paler than what is around it.",
       "smell_ar": "غبار ألواح وبخور قديم محبوس خلف الباب منذ زمن طويل.",
+      "smell_en": "Tablet dust and old incense shut behind the door for a long time.",
       "sound_ar": "صمت ثقيل قبل الفتح، ثم صرير معدن قديم كأنه يستيقظ على مهل.",
-      "touch_heat_ar": "برودة حجر في راحة اليد، ودفء خفيف من قرص الختم وحده."
+      "sound_en": "Heavy silence before opening, then the creak of old metal as if waking slowly.",
+      "touch_heat_ar": "برودة حجر في راحة اليد، ودفء خفيف من قرص الختم وحده.",
+      "touch_heat_en": "Stone cold in the palm, and slight warmth from the seal disc alone."
     }
   ]
 }

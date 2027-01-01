@@ -160,15 +160,15 @@ func _npc_stage_line(npc_id: String) -> String:
 		entry = _npc_line(npc_id, "first_visit")
 	if entry.is_empty():
 		return ""
-	var text := String(entry.get("text_ar", "")).replace("{hero}", progression.hero_name)
-	var line := String(entry.get("npc_name_ar", "")) + ": " + text
+	var text := _locf(entry, "text_ar").replace("{hero}", progression.hero_name)
+	var line := _locf(entry, "npc_name_ar") + ": " + text
 	var aftermath := _qst_npc_aftermath(npc_id) # P2-6 boss aftermath
 	return line + "\n" + aftermath if aftermath != "" and not line.contains(aftermath) else line
 
 
 func _tree_text(key: String) -> String:
 	var tree: Dictionary = narrative_json.get("tree_choice_ui", {})
-	return String(tree.get(key, ""))
+	return _locf(tree, key)
 
 
 func _open_journal() -> void:
@@ -192,7 +192,7 @@ func _open_journal() -> void:
 		journal_list.add_child(empty)
 	for entry in entries:
 		var label := Label.new()
-		label.text = String(entry.get("title_ar", "")) + "\n" + String(entry.get("text_ar", ""))
+		label.text = _locf(entry, "title_ar") + "\n" + _locf(entry, "text_ar")
 		label.custom_minimum_size = Vector2(756, 0)
 		label.layout_direction = Control.LAYOUT_DIRECTION_LTR
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -986,11 +986,12 @@ func _jinn_bark() -> String:
 			if parsed is Dictionary: jinn_data = parsed
 	var barks: Array = jinn_data.get("npc_barks", [])
 	if barks.is_empty():
-		return "هنا لا تُوزن العملة بذهب البشر، بل بختمها ورنينها."
+		return _tr("هنا لا تُوزن العملة بذهب البشر، بل بختمها ورنينها.", "Here coin is weighed not by human gold, but by its seal and its ring.")
 	var line = barks[jinn_bark_idx % barks.size()]
 	jinn_bark_idx += 1
 	if line is Dictionary:
-		return String(line.get("text_ar", line.get("ar", "")))
+		var bark := _locf(line, "text_ar")
+		return bark if bark != "" else String(line.get("ar", ""))
 	return String(line)
 
 func _fr_open_town_npc(tid: String, idx: int) -> void:
@@ -1022,7 +1023,7 @@ func _fr_open_town_npc(tid: String, idx: int) -> void:
 			var tome = {"nebula": "tome_shadow", "salt": "tome_heat", "reed": "tome_poison", "anvil": "tome_frost", "canyon": "tome_lightning", "balcony": "tome_void", "drowned": "tome_lightning"}.get(String(town["region"]), "tome_ash")
 			if progression.count("seal_fals") >= 40:
 				progression.add_item("seal_fals", -40); progression.add_item(tome, 3)
-				_update_hud("اشتريتَ ٣ × %s." % ITEM_AR[tome])
+				_update_hud("اشتريتَ ٣ × %s." % _item_name(tome))
 			else:
 				_update_hud("أختامك لا تكفي.")
 			_fr_open_town_npc(tid, idx)],
@@ -1974,10 +1975,10 @@ func _p21_unique_service(tid: String, idx: int) -> String:
 			for entry in _p21_rotating_stock():
 				var item := String(entry[0])
 				var price := int(entry[1])
-				acts.append(["اشترِ %s (%d فلسًا)" % [ITEM_AR.get(item, item), price], func() -> void:
+				acts.append(["اشترِ %s (%d فلسًا)" % [_item_name(item), price], func() -> void:
 					if progression.count("seal_fals") >= price:
 						progression.add_item("seal_fals", -price); progression.add_item(item, 1)
-						_update_hud("من بضاعة اليوم: %s." % ITEM_AR.get(item, item)); autosave()
+						_update_hud("من بضاعة اليوم: %s." % _item_name(item)); autosave()
 					else:
 						_update_hud("أختامك لا تكفي.")
 					_p21_unique_service(tid, idx)])
@@ -1988,7 +1989,7 @@ func _p21_unique_service(tid: String, idx: int) -> String:
 				if progression.count(pair[0]) > 0:
 					progression.add_item(pair[0], -1); progression.add_item(pair[1], 1)
 					_gain_xp("cooking", 18); cooked = true
-					_update_hud("طبختَ %s بإشراف مدرّبة القصب." % ITEM_AR[pair[1]])
+					_update_hud("طبختَ %s بإشراف مدرّبة القصب." % _item_name(pair[1]))
 					break
 			if not cooked:
 				_update_hud("أحضر سمكة نيئة وسأعلّمك طبخها.")
@@ -2095,7 +2096,7 @@ func _qst_accept(qid: String) -> bool:
 	(st["active"] as Dictionary)[qid] = {"progress": progress}
 	if String(st.get("tracked", "")) == "" or _qst_state(String(st["tracked"])) != "active":
 		st["tracked"] = qid
-	_update_hud(_qst_ui("accepted_ar") % String(def.get("title_ar", "")))
+	_update_hud(_qst_ui("accepted_ar") % _locf(def, "title_ar"))
 	play_sfx("board_accept")
 	_qst_maybe_complete(qid)
 	_p24_refresh_tracker()
@@ -2206,7 +2207,7 @@ func _qst_npc_aftermath(npc_id: String) -> String:
 		if String(q.get("chain", "")) != "boss" or String(q.get("npc", "")) != npc_id:
 			continue
 		if _qst_state(String(q["id"])) == "completed" or _qst_boss_done(String(q.get("boss", ""))):
-			line = String(q.get("npc_aftermath_ar", ""))
+			line = _locf(q, "npc_aftermath_ar")
 	return line.replace("{hero}", progression.hero_name)
 
 
@@ -2215,13 +2216,13 @@ func _qst_quest_text(q: Dictionary) -> String:
 	var state: String = _qst_state(qid)
 	var state_ar: String = {"available": _qst_ui("available_ar"), "active": _qst_ui("active_state_ar"),
 		"completed": _qst_ui("completed_ar"), "locked": _qst_ui("locked_ar")}.get(state, state)
-	var lines: Array = ["%s  [%s]" % [String(q.get("title_ar", "")), state_ar], String(q.get("body_ar", ""))]
+	var lines: Array = ["%s  [%s]" % [_locf(q, "title_ar"), state_ar], _locf(q, "body_ar")]
 	var progress: Array = _qst_progress(qid)
 	var objectives: Array = q.get("objectives", [])
 	for i in range(objectives.size()):
 		var have: int = int(progress[i]) if i < progress.size() else (int(objectives[i].get("need", 1)) if state == "completed" else 0)
-		lines.append("%s: %s (%d/%d)" % [_qst_ui("objective_ar"), String(objectives[i].get("text_ar", "")), have, int(objectives[i].get("need", 1))])
-	lines.append("%s: %s" % [_qst_ui("reward_ar"), String((q.get("reward", {}) as Dictionary).get("text_ar", ""))])
+		lines.append("%s: %s (%d/%d)" % [_qst_ui("objective_ar"), _locf(objectives[i], "text_ar"), have, int(objectives[i].get("need", 1))])
+	lines.append("%s: %s" % [_qst_ui("reward_ar"), _locf(q.get("reward", {}) as Dictionary, "text_ar")])
 	return "\n".join(lines)
 
 
@@ -2244,55 +2245,55 @@ func _n05_story_lines() -> Array:
 	var bosses: Array = progression.defeated_bosses
 	var deaths := int(narrative.memory.get("deaths", 0))
 	if bosses.is_empty() and deaths == 0 and progression.seal_shards.is_empty():
-		return ["حكايتك لم تُكتب بعد يا %s. الطرق كلها مفتوحة، والقصة تتبعك لا العكس." % progression.hero_name]
-	lines.append("— ما حدث —")
+		return [_tr("حكايتك لم تُكتب بعد يا %s. الطرق كلها مفتوحة، والقصة تتبعك لا العكس.", "Your story is not written yet, %s. Every road is open, and the story follows you, not the opposite.") % progression.hero_name]
+	lines.append(_tr("— ما حدث —", "— What Happened —"))
 	for bid in bosses:
-		var name_ar := _boss_name_ar(String(bid))
+		var name_ar := _boss_name_loc(String(bid))
 		if name_ar == "": continue
-		var line := "سقط %s" % name_ar
+		var line := _tr("سقط %s", "%s fell") % name_ar
 		var cls := String((narrative.memory.get("boss_kill_class", {}) as Dictionary).get(String(bid), ""))
 		if cls != "" and progression.CLASS_DEFS.has(cls):
-			line += " بيد %s" % String(progression.CLASS_DEFS[cls]["name_ar"])
+			line += _tr(" بيد %s", " by the %s hand") % _locf(progression.CLASS_DEFS[cls], "name_ar")
 		var fell := int((narrative.memory.get("deaths_by_boss", {}) as Dictionary).get(String(bid), 0))
 		if fell > 0:
-			line += "، بعد أن وقعتَ أمامه %d مرّات" % fell
+			line += _tr("، بعد أن وقعتَ أمامه %d مرّات", ", after you fell before him %d times") % fell
 		lines.append(line + ".")
 	if not progression.seal_shards.is_empty():
-		lines.append("قطع الختم في يدك: %d من ٦. أيّ ثلاث تفتح العرش." % progression.seal_shards.size())
+		lines.append(_tr("قطع الختم في يدك: %d من ٦. أيّ ثلاث تفتح العرش.", "Seal shards in your hand: %d of 6. Any three open the throne.") % progression.seal_shards.size())
 	if deaths == 0:
-		lines.append("لم تسقط قطّ. من لا يسقط، لا يعرف أين الأرض.")
+		lines.append(_tr("لم تسقط قطّ. من لا يسقط، لا يعرف أين الأرض.", "You never fell. Whoever never falls does not know where the ground is."))
 	elif deaths >= 10:
-		lines.append("عدتَ من الرماد %d مرّات، وما زلتَ تمشي." % deaths)
+		lines.append(_tr("عدتَ من الرماد %d مرّات، وما زلتَ تمشي.", "You returned from the ash %d times, and you still walk.") % deaths)
 	else:
-		lines.append("سقطتَ وقمتَ %d مرّات." % deaths)
+		lines.append(_tr("سقطتَ وقمتَ %d مرّات.", "You fell and rose %d times.") % deaths)
 	if progression.lw_mercy >= 20:
-		lines.append("اسمك يمشي قبلك طيّبًا؛ الناس يذكرون رحمتك.")
+		lines.append(_tr("اسمك يمشي قبلك طيّبًا؛ الناس يذكرون رحمتك.", "Your name walks before you, kindly; people remember your mercy."))
 	elif progression.lw_mercy <= -20:
-		lines.append("الناس يغلقون أبوابهم حين تقترب؛ قسوتك تسبقك.")
+		lines.append(_tr("الناس يغلقون أبوابهم حين تقترب؛ قسوتك تسبقك.", "People close their doors when you approach; your harshness goes before you."))
 	var helped: Array = narrative.memory.get("helped", [])
 	if not helped.is_empty():
-		lines.append("مددتَ يدك لـ%d من أهل هذا العالم." % helped.size())
+		lines.append(_tr("مددتَ يدك لـ%d من أهل هذا العالم.", "You lent your hand to %d of this world\u2019s people.") % helped.size())
 	var completed: int = (_qst_ensure_state()["completed"] as Array).size()
 	if completed > 0:
-		lines.append("أتممتَ %d من مهام أهل المَارِج." % completed)
-	lines.append("— ما تغيّر —")
+		lines.append(_tr("أتممتَ %d من مهام أهل المَارِج.", "You completed %d of the quests of the people of al-Marij.") % completed)
+	lines.append(_tr("— ما تغيّر —", "— What Changed —"))
 	for st in N04_STORIES:
 		var sid := String(st["id"])
 		var step := _n04_step(sid)
 		if step == 0: continue
 		if step < 3:
-			lines.append("%s: حكاية %s بدأت ولم تنتهِ." % [st["region_ar"], st["npc_ar"]])
+			lines.append(_tr("%s: حكاية %s بدأت ولم تنتهِ.", "%s: the story of %s began and has not ended.") % [_locf(st, "region_ar"), _locf(st, "npc_ar")])
 		else:
 			var ch := _n04_choice(sid)
-			lines.append("%s: %s" % [st["region_ar"], String(st[ch + "_callback_ar"]).replace("{hero}", progression.hero_name)])
+			lines.append("%s: %s" % [_locf(st, "region_ar"), _locf(st, ch + "_callback_ar").replace("{hero}", progression.hero_name)])
 	if progression.first_choice_title != "":
-		lines.append("لقبك الأول الذي لا يتغيّر: %s." % progression.first_choice_title)
+		lines.append(_tr("لقبك الأول الذي لا يتغيّر: %s.", "Your first title, which never changes: %s.") % _title_loc(progression.first_choice_title))
 	if progression.rebirth_cycle > 0:
-		lines.append("دورة البعث %d: العالم نسي، وأنت تذكّر." % progression.rebirth_cycle)
+		lines.append(_tr("دورة البعث %d: العالم نسي، وأنت تذكّر.", "Rebirth cycle %d: the world forgot, and you remember.") % progression.rebirth_cycle)
 	if progression.resealed:
-		lines.append("أغلقتَ الحِجاب من الداخل، ومشيتَ نحو بيتك وذاكرتك كاملة.")
+		lines.append(_tr("أغلقتَ الحِجاب من الداخل، ومشيتَ نحو بيتك وذاكرتك كاملة.", "You closed the Veil from within, and walked toward your home with your memory whole."))
 	elif progression.endgame_path == "STEADFAST":
-		lines.append("رفضتَ الثمرة، وأرض البوار مفتوحة للثابت وحده.")
+		lines.append(_tr("رفضتَ الثمرة، وأرض البوار مفتوحة للثابت وحده.", "You refused the fruit, and the Land of Ruin is open to the Steadfast alone."))
 	return lines
 
 func _qst_open_journal(filter := "active") -> bool:
@@ -2306,7 +2307,7 @@ func _qst_open_journal(filter := "active") -> bool:
 	var filters := HBoxContainer.new()
 	filters.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	filters.add_theme_constant_override("separation", 8)
-	for pair in [["story", "حكايتي"], ["active", _qst_ui("active_ar")], ["main", _qst_ui("main_ar")], ["region", _qst_ui("region_ar")],
+	for pair in [["story", _tr("حكايتي", "My Story")], ["active", _qst_ui("active_ar")], ["main", _qst_ui("main_ar")], ["region", _qst_ui("region_ar")],
 			["side", _qst_ui("side_ar")], ["boss", _qst_ui("boss_ar")], ["all", _qst_ui("all_ar")]]:
 		var fid := String(pair[0])
 		var b := _style_btn(Button.new(), 20)
@@ -2393,7 +2394,7 @@ func _qst_open_journal(filter := "active") -> bool:
 		journal_list.add_child(empty)
 	for entry in entries:
 		var label := Label.new()
-		label.text = String(entry.get("title_ar", "")) + "\n" + String(entry.get("text_ar", ""))
+		label.text = _locf(entry, "title_ar") + "\n" + _locf(entry, "text_ar")
 		label.custom_minimum_size = Vector2(756, 0)
 		label.layout_direction = Control.LAYOUT_DIRECTION_LTR
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
