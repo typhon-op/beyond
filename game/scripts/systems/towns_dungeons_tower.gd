@@ -669,7 +669,12 @@ func _rb_boss_update(key: String, delta: float) -> void:
 				b["pos"] = b["pos"].move_toward(progression.player_pos, float(def["speed"]) * (1.25 if phase == 3 else 1.0) * delta)
 				b["pos"].x = clampf(b["pos"].x, arena.position.x + 40, arena.position.x + arena.size.x - 40)
 				b["pos"].y = clampf(b["pos"].y, arena.position.y + 40, arena.position.y + arena.size.y - 40)
-			if key == "banna" and dist < 150.0 and _rb_boss_cd(b, "slam", 7.0):
+			if key == "marid" and phase >= 2 and dist > 140.0 and _rb_boss_cd(b, "mirage", 9.0):
+				# B02 marid unique delayed attack: mirage fist locks hero pos 1.2s
+				b["state"] = "tele_mirage"; b["timer"] = 1.2; b["mirage_pos"] = progression.player_pos
+				_cf_telegraph_decal(770003, progression.player_pos, 95.0, Color(0.95, 0.55, 0.20, 0.42))
+				_floater("سرابٌ يرفع قبضة...", progression.player_pos + Vector2(0, -56), Color("#F2B544"))
+			elif key == "banna" and dist < 150.0 and _rb_boss_cd(b, "slam", 7.0):
 				b["state"] = "tele_slam"; b["timer"] = 0.8
 				_floater("يداه ترتفعان...", b["pos"], Color("#B9C4CC"))
 			elif dist < 115.0 and _rb_boss_cd(b, "sweep", 2.8):
@@ -678,7 +683,7 @@ func _rb_boss_update(key: String, delta: float) -> void:
 				b["state"] = "tele_fan"; b["timer"] = 0.65
 			elif phase == 3 and _rb_boss_cd(b, "rain", 11.0):
 				b["state"] = "rain"; b["timer"] = 0.1; b["rain_left"] = 8
-		"tele_sweep", "tele_fan", "tele_slam":
+		"tele_sweep", "tele_fan", "tele_slam", "tele_mirage":
 			spr.texture = _tex("res://assets/sprites/%s_telegraph_v01.png" % def["file"])
 			if float(b["timer"]) <= 0.0:
 				match String(b["state"]):
@@ -692,6 +697,11 @@ func _rb_boss_update(key: String, delta: float) -> void:
 						for ang in [-0.4, -0.2, 0.0, 0.2, 0.4]:
 							_rb_boss_projectile(b, base.rotated(ang), 240.0, int(def["dmg"]) - 6)
 						b["state"] = "recover"; b["timer"] = 0.9
+					"tele_mirage":
+						if progression.player_pos.distance_to(b.get("mirage_pos", Vector2.ZERO)) <= 95.0 and dodge_timer <= 0.0 and not _rb_in_shade(progression.player_pos):
+							damage_hero(int(def["dmg"]) + 2, int(def["acc"]))
+							rb_thirst = clampf(rb_thirst + 18.0, 0.0, 100.0)
+						b["state"] = "recover"; b["timer"] = 1.3 # punish opening
 					"tele_slam":
 						spr.texture = _tex("res://assets/sprites/%s_attack_v01.png" % def["file"])
 						if dist <= 140.0 and dodge_timer <= 0.0:
@@ -915,7 +925,12 @@ func _rc_boss_update(key: String, delta: float) -> void:
 				b["pos"] = b["pos"].move_toward(progression.player_pos, float(def["speed"]) * (1.25 if phase == 3 else 1.0) * delta)
 				b["pos"].x = clampf(b["pos"].x, arena.position.x + 40, arena.position.x + arena.size.x - 40)
 				b["pos"].y = clampf(b["pos"].y, arena.position.y + 40, arena.position.y + arena.size.y - 40)
-			if phase >= 2 and _rc_boss_cd(b, "summon", 16.0):
+			if key == "seventh" and phase >= 2 and dist > 150.0 and _rc_boss_cd(b, "decree", 10.0):
+				# B02 seventh delayed decree: locked void circle 1.4s, then falls
+				b["state"] = "tele_decree"; b["timer"] = 1.4; b["decree_pos"] = progression.player_pos
+				_cf_telegraph_decal(770004, progression.player_pos, 105.0, Color(0.45, 0.25, 0.75, 0.42))
+				_floater("مرسومٌ يهبط...", progression.player_pos + Vector2(0, -56), Color("#B48CE8"))
+			elif phase >= 2 and _rc_boss_cd(b, "summon", 16.0):
 				_rc_boss_summon(key, phase)
 				b["state"] = "recover"; b["timer"] = 0.8
 			elif dist < 120.0 and _rc_boss_cd(b, "sweep", 2.8):
@@ -924,6 +939,13 @@ func _rc_boss_update(key: String, delta: float) -> void:
 				b["state"] = "tele_fan"; b["timer"] = 0.7
 			elif phase == 3 and _rc_boss_cd(b, "rain", 11.0):
 				b["state"] = "rain"; b["timer"] = 0.1; b["rain_left"] = 9
+		"tele_decree":
+			spr.texture = _tex("res://assets/sprites/%s_telegraph_v01.png" % def["file"])
+			if float(b["timer"]) <= 0.0:
+				if progression.player_pos.distance_to(b.get("decree_pos", Vector2.ZERO)) <= 105.0 and dodge_timer <= 0.0:
+					damage_hero(int(def["dmg"]) + 4, int(def["acc"]))
+					meter = 0.0
+				b["state"] = "recover"; b["timer"] = 1.4 # punish opening
 		"tele_sweep", "tele_fan":
 			spr.texture = _tex("res://assets/sprites/%s_telegraph_v01.png" % def["file"])
 			if float(b["timer"]) <= 0.0:

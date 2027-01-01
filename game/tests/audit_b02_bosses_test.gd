@@ -32,4 +32,15 @@ func _run() -> void:
 	main.ra_boss_active = "ghawwas"
 	main._ra_boss_update("ghawwas", 0.05)
 	check((g["pos"] as Vector2).distance_to(hero_before) > 150.0, "B02 ghawwas dive lands at locked target, hero can dodge")
+	# marid mirage + seventh decree delayed states resolve with punish opening
+	var mb: Dictionary = main.rb_bosses["marid"]
+	mb["alive"] = true; mb["state"] = "tele_mirage"; mb["timer"] = 0.01; mb["stagger"] = 0.0
+	mb["mirage_pos"] = main.progression.player_pos + Vector2(400, 0)
+	main._rb_boss_update("marid", 0.05)
+	check(String(mb["state"]) == "recover" and float(mb["timer"]) >= 1.2, "B02 marid mirage delayed + opening")
+	var sb: Dictionary = main.rc_bosses["seventh"]
+	sb["alive"] = true; sb["state"] = "tele_decree"; sb["timer"] = 0.01; sb["stagger"] = 0.0
+	sb["decree_pos"] = main.progression.player_pos + Vector2(400, 0)
+	main._rc_boss_update("seventh", 0.05)
+	check(String(sb["state"]) == "recover" and float(sb["timer"]) >= 1.3, "B02 seventh decree delayed + opening")
 	print("AUDIT_B02 failures=", failures); quit(1 if failures else 0)
