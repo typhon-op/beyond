@@ -19,7 +19,7 @@ phase-up also restores shield (+40 RA / +75–100 RB / RC) and summons adds;
 wardens/tower bosses summon nothing. "What's weak" = design gaps vs the B02+
 bar (own idea, 2–3 behaviour-changing phases, ≥4 attacks incl. delayed,
 watchable weakness, heat/quench use, own music/entrance, play-changing reward,
-all classes) — heat/quench (K05) does not exist yet for any boss.
+all classes) — heat/quench (K05) exists: perfect-dodge marks spent by iron strike break boss shields + stagger (Bridge Keeper V04; RA/RB/RC story bosses B02 2027-01-01).
 
 ---
 
@@ -42,7 +42,7 @@ all classes) — heat/quench (K05) does not exist yet for any boss.
 - **Lore:** «قف. كل عبور له ثمن.» / defeat «أخيرًا... سقط شيء.»
 - **What's weak:** Best-telegraphed boss in the game (only fill-progress
   ground shapes) — the model for others. But toll/rain lack ground warning;
-  audit found a bot kills it in 54 s with no potions (too easy / too short vs
+  V04: competent bot 50.7 s, 1 try, 0 potions (new-player 2-4 min is learning time; do not raise HP) vs
   2–4 min target); phases add attacks but behaviour otherwise identical.
 
 ## 2. نسّاج الظلّ — Nassaj al-Zill (`nassaj`, forest, Lv10, key_lair_forest)
@@ -60,9 +60,9 @@ all classes) — heat/quench (K05) does not exist yet for any boss.
   warn, mark 5). Echo: 200 seals, silk, 10% helm_veil.
 - **Lore:** «أرى كل ما يختبئ. إلا أنت... لماذا؟» / «النور... كان يختبئ مني.»
 - **What's weak:** P3 sound-hunt is a real behaviour change — good. But only
-  3 direct attacks + mechanism; sweep/fan/rain is the shared RA template;
-  signature reward is the bow, which is currently a short-range piercing
-  weapon (reach 72), not a ranged bow (K07) — reward does not change play yet.
+  B02 (2027-01-01): 4th direct attack added — delayed thread snare (1.1 s
+  locked circle, slow+poison, 1.2 s punish opening), phase 2+. Signature
+  bow is now truly ranged (K07: range 340, arrows, lock aim).
 
 ## 3. الغوّاص — al-Ghawwas (`ghawwas`, marsh, Lv18, rank 2, key_lair_marsh)
 - **Stats:** HP 2400 (echo 2040), shield 120, dmg 26, acc 21, def 12.
@@ -78,7 +78,7 @@ all classes) — heat/quench (K05) does not exist yet for any boss.
 - **Reward:** shard_marsh, 700 seals, 2200 XP, wpn_diver_spear, armor recipe;
   heart_ghawwas, pet_copper_crab (+10% gather, bite 5). Echo 10% diver mask.
 - **Lore:** «كل ما يغرق لي. وأنت... ستغرق.» / «كل ما غرق... يطفو أخيرًا.»
-- **What's weak:** Dive is unfair as coded (see attacks.md #6); pull has no
+- **What's weak:** Dive fixed B02 (2027-01-01): target locked at telegraph start with ground decal, dodgeable; pull has no
   onset cue; otherwise same template as nassaj with different numbers.
 
 ## 4. المارِد — al-Marid (`marid`, desert, Lv28, rank 2, key_lair_desert)
@@ -308,3 +308,10 @@ best attack.
    in code beyond region/boss intro stingers, entrance = splash + intro line.
 7. **Balance unverified on device:** first boss bot-killed in 54 s; no boss
    has a recorded human clear time vs the 2–4 min target (V04/B02 gate).
+
+## B01 verification (2027-01-01)
+Re-checked against code after K05/K07/V04/B02: 18 lairs present (7 story +
+rootheart + 8 wardens + 2 tower). Stale claims corrected above (quench, bow,
+ghawwas dive, bridge bot time). Still open per B02 bar: marid/banna/katib/
+seventh delayed attacks + own-music/entrance per boss (shared boss loop +
+regional intro/defeat stings only), warden distinctness, device timing.

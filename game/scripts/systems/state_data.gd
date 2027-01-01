@@ -221,6 +221,8 @@ var hero: Sprite2D
 var hero_anim := 0.0
 
 var hero_moving := false
+var v06_step_timer := 0.0 # V06 footstep cadence
+var v06_step_count := 0
 
 var attack_flash := 0.0
 

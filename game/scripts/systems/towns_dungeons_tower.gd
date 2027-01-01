@@ -423,6 +423,14 @@ func _ra_physics(delta: float) -> void:
 			boss_bar.color = Color("#6FC7E8") if int(b["shield"]) > 0 else Color("#C0392B")
 
 
+func _b02_nassaj_snare(b: Dictionary) -> void:
+	# B02 delayed attack: thread circle locks hero pos, snaps after 1.1s.
+	b["state"] = "tele_snare"; b["timer"] = 1.1
+	b["snare_pos"] = progression.player_pos
+	_cf_telegraph_decal(770001, progression.player_pos, 85.0, Color(0.55, 0.30, 0.85, 0.42))
+	_floater("خيطٌ يُنسج تحت قدميك...", progression.player_pos + Vector2(0, -56), Color("#B48CE8"))
+
+
 func _ra_boss_update(key: String, delta: float) -> void:
 	var b: Dictionary = ra_bosses[key]
 	var def: Dictionary = RA_BOSS_DEFS[key]
@@ -456,13 +464,27 @@ func _ra_boss_update(key: String, delta: float) -> void:
 				b["pos"].y = clampf(b["pos"].y, arena.position.y + 40, arena.position.y + arena.size.y - 40)
 			if dist < 105.0 and _ra_boss_cd(b, "sweep", 2.6):
 				b["state"] = "tele_sweep"; b["timer"] = 0.6
+			elif key == "nassaj" and phase >= 2 and dist > 130.0 and _ra_boss_cd(b, "snare", 9.0):
+				_b02_nassaj_snare(b)
 			elif key == "ghawwas" and phase >= 1 and dist > 180.0 and _ra_boss_cd(b, "dive", 8.0):
 				b["state"] = "tele_dive"; b["timer"] = 0.9
+				b["dive_target"] = progression.player_pos # B02: locked, dodgeable
+				_cf_telegraph_decal(770002, progression.player_pos, 110.0, Color(0.20, 0.55, 0.75, 0.42))
 				_floater("تموّج في الماء...", progression.player_pos, Color("#6FC7E8"))
 			elif dist > 150.0 and _ra_boss_cd(b, "fan", 5.5):
 				b["state"] = "tele_fan"; b["timer"] = 0.65
 			elif phase == 3 and _ra_boss_cd(b, "rain", 11.0):
 				b["state"] = "rain"; b["timer"] = 0.1; b["rain_left"] = 7
+		"tele_snare":
+			spr.texture = _tex("res://assets/sprites/%s_telegraph_v01.png" % def["file"])
+			if float(b["timer"]) <= 0.0:
+				# delayed thread snaps shut where the hero stood at cast time
+				if progression.player_pos.distance_to(b.get("snare_pos", Vector2.ZERO)) <= 85.0 and dodge_timer <= 0.0:
+					if damage_hero(int(def["dmg"]) - 2, int(def["acc"])):
+						ra_hero_poison = 4.0
+					ra_hero_slow = maxf(ra_hero_slow, 1.6)
+					_floater("خيط الظلّ يشدّك!", progression.player_pos + Vector2(0, -56), Color("#B48CE8"))
+				b["state"] = "recover"; b["timer"] = 1.2 # punish opening
 		"tele_sweep", "tele_fan", "tele_dive":
 			spr.texture = _tex("res://assets/sprites/%s_telegraph_v01.png" % def["file"])
 			if float(b["timer"]) <= 0.0:
@@ -480,7 +502,7 @@ func _ra_boss_update(key: String, delta: float) -> void:
 						if key == "nassaj": ra_hero_slow = maxf(ra_hero_slow, 0.0) # web shot visual only unless hit
 						b["state"] = "recover"; b["timer"] = 0.9
 					"tele_dive":
-						b["pos"] = progression.player_pos + Vector2(60, 0)
+						b["pos"] = b.get("dive_target", progression.player_pos) + Vector2(60, 0) # B02 locked target
 						if progression.player_pos.distance_to(b["pos"]) <= 110.0:
 							damage_hero(int(def["dmg"]) + 4, int(def["acc"]))
 						b["state"] = "recover"; b["timer"] = 1.1 # punish window

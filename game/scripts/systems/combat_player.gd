@@ -1028,6 +1028,7 @@ func _idea_tick() -> void:
 		mote.visible = i < mote_count and not hero_dead
 		var ang := idea_time * 1.6 + float(i) * TAU / float(maxi(1, mote_count))
 		mote.position = progression.player_pos + Vector2(cos(ang) * 46.0, sin(ang) * 20.0 - 34.0 + sin(idea_time * 3.0 + float(i)) * 5.0)
+	_v06_footstep_tick(delta) # V06 footsteps while moving
 	idea_dust_timer -= delta
 	if hero_moving and idea_dust_timer <= 0.0:
 		idea_dust_timer = 0.22

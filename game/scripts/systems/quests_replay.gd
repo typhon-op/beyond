@@ -164,6 +164,13 @@ func _release_heavy() -> void:
 			boss["shield"] = 0
 			boss["stagger"] = maxf(float(boss.get("stagger", 0.0)), 1.2 + 0.6 * spent)
 			boss["state"] = "stagger"
+		# B02 quench vs story bosses (RA/RB/RC): same shield break + stagger
+		for bd in [ra_bosses, rb_bosses, rc_bosses]:
+			for bk in bd:
+				var bb: Dictionary = bd[bk]
+				if bb.get("alive", false) and progression.player_pos.distance_to(bb["pos"]) <= 220.0:
+					bb["shield"] = 0
+					bb["stagger"] = maxf(float(bb.get("stagger", 0.0)), 1.2 + 0.6 * spent)
 		_floater("إخماد! كُسرت الدروع (%d)" % spent, progression.player_pos + Vector2(0, -80), Color("#F2B544"))
 		play_sfx("meter_full")
 	_cf_family_skill() # P1-5: blunt shockwave / bleed lunge / line thrust / staff nova

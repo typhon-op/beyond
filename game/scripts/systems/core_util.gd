@@ -26,6 +26,8 @@ func _setup_audio() -> void:
 	_ensure_bus("Music", -8.0)
 	for id in ["swing", "hit", "monster_death", "mine", "chop", "craft", "pickup", "ui_click", "dodge", "meter_full", "heavy_strike", "boss_intro", "shard_pickup", "shrine_rest", "region_title", "bank_deposit", "bank_withdraw", "board_open", "board_accept", "board_complete", "fishing_cast", "fishing_splash", "fishing_catch", "merchant_coin", "npc_blip_low", "npc_blip_bright", "npc_blip_soft", "boss_intro_forest", "boss_intro_marsh", "boss_intro_desert", "boss_intro_heights", "boss_defeat_forest", "boss_defeat_marsh", "boss_defeat_desert", "boss_defeat_heights", "boss_intro_ruins", "boss_intro_throne", "boss_intro_waste", "boss_defeat_ruins", "boss_defeat_throne", "boss_defeat_waste", "cast_ash", "cast_ember", "cast_shadow", "cast_poison", "cast_heat", "cast_frost", "cast_lightning", "cast_void", "nova_ash", "nova_ember", "nova_shadow", "nova_poison", "nova_heat", "nova_frost", "nova_lightning", "nova_void", "tome_saved", "tome_empty"]:
 		sfx_streams[id] = load("res://assets/audio/sfx_%s.wav" % id)
+	sfx_streams["heavy"] = sfx_streams["heavy_strike"] # V06: callers used "heavy", was silent
+	sfx_streams["footstep"] = _v06_footstep_stream() # V06: original procedural ash step
 	for i in range(12):
 		var pl := AudioStreamPlayer.new()
 		pl.bus = "SFX"
@@ -44,6 +46,37 @@ func _setup_audio() -> void:
 		add_child(mp)
 		music_players.append(mp)
 	audio_ready = true
+
+
+func _v06_footstep_stream() -> AudioStreamWAV:
+	# Short filtered-noise crunch (ash/gravel), generated — no external sample.
+	var rate := 22050
+	var frames := int(rate * 0.11)
+	var data := PackedByteArray()
+	data.resize(frames * 2)
+	var lp := 0.0
+	var seed_v := 12345
+	for i in frames:
+		seed_v = (seed_v * 1103515245 + 12345) & 0x7fffffff
+		var noise := float(seed_v % 2000) / 1000.0 - 1.0
+		lp = lp * 0.72 + noise * 0.28
+		var env := sin(PI * float(i) / float(frames))
+		var v := int(clampf(lp * env * 0.55, -1.0, 1.0) * 32767.0)
+		data[i * 2] = v & 0xff
+		data[i * 2 + 1] = (v >> 8) & 0xff
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = rate
+	wav.data = data
+	return wav
+
+
+func _v06_footstep_tick(delta: float) -> void:
+	v06_step_timer -= delta
+	if hero_moving and not hero_dead and v06_step_timer <= 0.0:
+		v06_step_timer = 0.34
+		v06_step_count += 1
+		play_sfx("footstep", true)
 
 
 func play_sfx(id: String, pitch_random := false) -> void:
