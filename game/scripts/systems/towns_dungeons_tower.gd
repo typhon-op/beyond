@@ -37,7 +37,7 @@ func damage_hero(raw_dmg: int, acc: int) -> bool:
 	if progression.equipped_weapon == "wpn_mirror_kingslayer": sig_stored_damage = int(round(float(dmg) * 0.10))
 	hurt_flash = 0.25
 	_fa_start_hurt()
-	fr_shake_timer = 0.25
+	fr_shake_timer = 0.25 if bool(settings.get("screen_shake", true)) else 0.0 # K08 off switch
 	if bool(settings.get("vibration", true)):
 		Input.vibrate_handheld(60)
 	_gain_meter(12.0)
@@ -227,7 +227,7 @@ func _update_monster(m: Dictionary, delta: float) -> void:
 			var side := to_hero.normalized().orthogonal() * float(m["strafe_dir"])
 			m["pos"] += side * float(t["speed"]) * delta
 			if float(m["timer"]) <= 0.0:
-				_p23_try_telegraph(m, 0.45)
+				_p23_try_telegraph(m, 0.55) # K03 >=0.5s warning
 				m["dash_dir"] = to_hero.normalized()
 		"telegraph":
 			if float(m["timer"]) <= 0.0:

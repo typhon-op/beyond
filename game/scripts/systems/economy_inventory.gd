@@ -92,6 +92,10 @@ func _strike_monster(m: Dictionary, mult: float, guaranteed: bool) -> bool:
 	var dmg := mitigate(raw, _def)
 	play_sfx("hit", true)
 	if int(m["shield"]) > 0 and not guaranteed:
+		if String(w["type"]) == "blunt" and cf_combo_step >= 3: # K06 blunt finisher breaks shields (chip 35%); normal hits absorbed
+			m["shield"] = maxi(0, int(m["shield"]) - maxi(1, int(round(float(dmg) * 0.35))))
+			if int(m["shield"]) <= 0:
+				_floater("كُسر الدرع!", m["pos"], Color("#F2B544")); _k08_feedback("break")
 		if _pet_bonus("shield_break") > 0.0:
 			m["shield"] = maxi(0, int(m["shield"]) - maxi(1, int(round(float(dmg) * _pet_bonus("shield_break") * 10.0))))
 		_floater("%d (درع)" % dmg, m["pos"], Color("#8A8D93"))

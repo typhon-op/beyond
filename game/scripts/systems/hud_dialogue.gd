@@ -425,7 +425,20 @@ func _polish_clear_inventory() -> void:
 	inv_action_btn = null
 
 
+func _k08_feedback(kind: String) -> void: # K08 sound+flash+shake+vibration, off switches honoured
+	match kind:
+		"hit": play_sfx("hit", true)
+		"kill": play_sfx("monster_death", true)
+		"dodge": play_sfx("meter_full", true)
+		"break": play_sfx("meter_full", true)
+	if bool(settings.get("screen_shake", true)):
+		fr_shake_timer = maxf(fr_shake_timer, 0.18 if kind in ["kill", "break"] else 0.08)
+	if bool(settings.get("vibration", true)):
+		Input.vibrate_handheld(70 if kind in ["kill", "break"] else 25)
+
 func _idea_on_hit(crit: bool, killing: bool) -> void:
+	if killing: _k08_feedback("kill")
+	elif crit: _k08_feedback("hit")
 	idea_combo += 1
 	idea_combo_timer = 2.5
 	if idea_combo % 5 == 0:
@@ -443,7 +456,7 @@ func _idea_perfect_dodge() -> void:
 	_gain_meter(10.0)
 	heat_marks = mini(3, heat_marks + 1) # K05
 	_floater("تفادٍ مثالي! حرارة %d/3" % heat_marks, progression.player_pos + Vector2(0, -64), Color("#6FC7E8"))
-	play_sfx("meter_full") # sound: sharp ring cue over ducked world
+	_k08_feedback("dodge") # K08 over ducked world
 
 
 func _fx_awakening() -> void:

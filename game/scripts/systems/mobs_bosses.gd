@@ -89,6 +89,16 @@ func _p23_attack_slot_free(m: Dictionary) -> bool:
 	return active < P23_MAX_MELEE_ATTACKERS
 
 
+# K04 roles: trick -> role + Arabic answer shown once per type.
+const K04_ROLE_ANSWER := {"charger": "تفادَ جانبيًا ثم عاقبه", "ambusher": "ابتعد عن الدائرة الحمراء", "shooter": "تحرّك جانبيًا واقترب منه", "shield": "اكسر درعه بالثقيل أو المطرقة", "summoner": "اقتله أولًا قبل أتباعه", "poisoner": "تفادَ السهم واحمل ترياقًا", "heavy": "ابتعد عن ضربته الواسعة ثم عاقبه"}
+var k04_seen_roles := {}
+func _k04_role(m: Dictionary) -> String:
+	match _p23_trick(m):
+		"kiter", "volley": return "shooter"
+		"shielded": return "shield"
+		"splitter": return "heavy"
+		var tr: return tr
+
 func _p23_try_telegraph(m: Dictionary, timer: float) -> bool:
 	if not _p23_attack_slot_free(m):
 		m["cooldown"] = maxf(float(m["cooldown"]), 0.35) # wait/circle, retry soon
@@ -96,7 +106,11 @@ func _p23_try_telegraph(m: Dictionary, timer: float) -> bool:
 			m["timer"] = 0.3
 		return false
 	m["state"] = "telegraph"
-	m["timer"] = timer
+	m["timer"] = maxf(timer, 0.5) # K03 minimum warning
+	var _role := _k04_role(m)
+	if not k04_seen_roles.has(String(m["type"])):
+		k04_seen_roles[String(m["type"])] = true
+		_floater(String(K04_ROLE_ANSWER.get(_role, "")), m["pos"] + Vector2(0, -70), Color("#F2B544"))
 	return true
 
 

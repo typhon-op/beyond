@@ -111,8 +111,11 @@ func try_attack() -> bool:
 			landed = true
 			if m["alive"]:
 				_apply_buildup(m, String(w["type"]), float(w["buildup"]) * (float(cf_prof["buildup_mult"]) - 1.0))
-				if bool(cf_prof["finisher"]):
-					m["stagger"] = maxf(float(m.get("stagger", 0.0)), 0.7)
+				if bool(cf_prof["finisher"]): # K06 family finishers differ
+					var _wt := String(w["type"])
+					m["stagger"] = maxf(float(m.get("stagger", 0.0)), 1.4 if _wt == "blunt" else 0.7)
+					if _wt == "slashing": _apply_buildup(m, "slashing", 35.0) # wide bleed finisher
+					if _wt == "piercing": _apply_buildup(m, "piercing", 35.0) # poison thrust finisher
 					m["pos"] += to.normalized() * 26.0 # finisher knockback
 					_floater("ضربة ختامية!", m["pos"], Color("#F2B544"))
 	if _vs_attack_boss(w):

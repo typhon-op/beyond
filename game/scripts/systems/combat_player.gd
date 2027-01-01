@@ -1387,6 +1387,17 @@ func _h04_tick_rings() -> void:
 			h04_rings.erase(key)
 
 
+func _k03_hit_radius(type_id: String) -> float: # K03 decal = real hit footprint
+	match type_id:
+		"crawler": return 52.0
+		"wahsh_altin": return 110.0
+		"ghatis_saghir": return 90.0
+		"sand_crawler": return 80.0
+		"blower": return 76.0
+		"frost_wolf", "foundry_guard", "ice_sculptor": return 72.0
+		"haris_alarchive", "haris_alfaragh", "haris_albawwar": return 86.0
+		_: return 64.0
+
 func _cf_telegraph_decal(key: int, pos: Vector2, radius: float, color: Color) -> void:
 	var decal: Polygon2D = cf_telegraphs.get(key)
 	if decal == null or not is_instance_valid(decal):
@@ -1405,7 +1416,9 @@ func _cf_telegraph_decal(key: int, pos: Vector2, radius: float, color: Color) ->
 		edge.default_color = Color(1.0, 0.30, 0.18, 0.95)
 		edge.antialiased = true
 		decal.add_child(edge)
+		decal.set_meta("base_radius", radius)
 		cf_telegraphs[key] = decal
+	decal.scale = Vector2.ONE * radius / maxf(float(decal.get_meta("base_radius", radius)), 1.0)
 	decal.position = pos + Vector2(0, 6)
 	decal.color = color
 	decal.visible = true
@@ -1456,7 +1469,7 @@ func _cf_tick(delta: float) -> void:
 			var mid := (m["poly"] as Node).get_instance_id()
 			seen[mid] = true
 			var t: Dictionary = MONSTER_TYPES[m["type"]]
-			var radius := maxf(float((t["size"] as Vector2).x), 44.0)
+			var radius := _k03_hit_radius(String(m["type"])) # K03 true footprint
 			var pulse := 0.42 + 0.16 * sin(Time.get_ticks_msec() / 70.0) # H04 floor raised
 			_cf_telegraph_decal(mid, m["pos"], radius, Color(0.85, 0.16, 0.10, pulse))
 		if heavy_windup >= 0.0: # hero AoE wind-up footprint
