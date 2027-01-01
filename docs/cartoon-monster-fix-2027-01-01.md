@@ -27,3 +27,9 @@ Smoke: 715 PASS, 1 FAIL pre-existing L3 dusk assertion
 (`v2.5 perpetual dusk never daylight`), not art-caused.
 Honest limit: procedural painted silhouettes, not literal hand painting;
 nafikh/saratan remain stylized. Device verdict pending.
+
+Audit note: code plays `death_1..3_v01` sequence, bypassing v04 death;
+those 15 files also replaced from the new death frame (progressive
+flatten/fade), originals in same backup. Audit confirmed exactly these
+5 species were cartoon-flat; other 25 painterly (21 are recolors of 5
+shared silhouettes — secondary issue, not fixed here).
