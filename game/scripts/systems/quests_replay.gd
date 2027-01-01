@@ -1186,12 +1186,12 @@ func _l1_fixes(_layer: CanvasLayer) -> void:
 	if ctl_hp_bg:
 		ctl_hp_bg.position = Vector2(1130, 22); ctl_hp_bg.size = Vector2(366, 32)
 	hud_hp_bar.position = Vector2(1132, 24); hud_hp_bar.size = Vector2(362, 28)
-	hud_hp_text.position = Vector2(1130, 22); hud_hp_text.size = Vector2(366, 34)
+	hud_hp_text.position = Vector2(1130, 14); hud_hp_text.size = Vector2(366, 48) # font line-height
 	hud_hp_text.add_theme_font_size_override("font_size", 27)
 	if ctl_meter_bg:
 		ctl_meter_bg.position = Vector2(1130, 62); ctl_meter_bg.size = Vector2(366, 24)
 	hud_meter_bar.position = Vector2(1132, 64); hud_meter_bar.size.y = 20
-	hud_meter_text.position = Vector2(1130, 62); hud_meter_text.size = Vector2(366, 26)
+	hud_meter_text.position = Vector2(1130, 63); hud_meter_text.size = Vector2(366, 33) # below HP rect, no overlap
 	hud_meter_text.add_theme_font_size_override("font_size", 20)
 	if hud_weapon_icon:
 		hud_weapon_icon.position = Vector2(1062, 58); hud_weapon_icon.size = Vector2(48, 48)

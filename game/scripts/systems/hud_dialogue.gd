@@ -97,9 +97,16 @@ func _l1_tick() -> void:
 		name_hud_pill.visible = false
 	if name_hud_label:
 		name_hud_label.visible = false
-	if hud_meter_text:
-		hud_meter_text.position = Vector2(1130, 62); hud_meter_text.size = Vector2(366, 26)
+	if pol2_status_vbox:
+		pol2_status_vbox.position = Vector2(1130, 200) # L1: hidden stats box parked clear of card
+	if hud_hp_text and hud_meter_text:
+		# Labels expand to the Arabic font line-height (HP 48, meter 33 at
+		# L1 sizes), so stack by real minimum height: no rect overlap.
 		hud_meter_text.add_theme_font_size_override("font_size", 20)
+		var hp_h := hud_hp_text.get_combined_minimum_size().y
+		hud_hp_text.position = Vector2(1130, 14); hud_hp_text.size = Vector2(366, hp_h)
+		hud_meter_text.position = Vector2(1130, 15.0 + hp_h)
+		hud_meter_text.size = Vector2(366, hud_meter_text.get_combined_minimum_size().y)
 	if idea_bonus_label and idea_bonus_label.visible:
 		idea_bonus_label.add_theme_font_size_override("font_size", 20)
 	if not p24_tracker_label or not is_instance_valid(p24_tracker_label):
