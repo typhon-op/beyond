@@ -114,6 +114,7 @@ func _lair_cleanup() -> void:
 	lair_tool_ready = ""
 
 func _lair_enter(key: String) -> void:
+	play_sfx("door_open")
 	_lair_cleanup()
 	_p22_cleanup()
 	var def: Dictionary = BOSS_LAIR[key]

@@ -24,7 +24,7 @@ func _setup_audio() -> void:
 	_ensure_bus("Ambience", -10.0)
 	_ensure_bus("UI", -6.0)
 	_ensure_bus("Music", -8.0)
-	for id in ["swing", "hit", "monster_death", "mine", "chop", "craft", "pickup", "ui_click", "dodge", "meter_full", "heavy_strike", "boss_intro", "shard_pickup", "shrine_rest", "region_title", "bank_deposit", "bank_withdraw", "board_open", "board_accept", "board_complete", "fishing_cast", "fishing_splash", "fishing_catch", "merchant_coin", "npc_blip_low", "npc_blip_bright", "npc_blip_soft", "boss_intro_forest", "boss_intro_marsh", "boss_intro_desert", "boss_intro_heights", "boss_defeat_forest", "boss_defeat_marsh", "boss_defeat_desert", "boss_defeat_heights", "boss_intro_ruins", "boss_intro_throne", "boss_intro_waste", "boss_defeat_ruins", "boss_defeat_throne", "boss_defeat_waste", "cast_ash", "cast_ember", "cast_shadow", "cast_poison", "cast_heat", "cast_frost", "cast_lightning", "cast_void", "nova_ash", "nova_ember", "nova_shadow", "nova_poison", "nova_heat", "nova_frost", "nova_lightning", "nova_void", "tome_saved", "tome_empty"]:
+	for id in ["swing", "hit", "monster_death", "mine", "chop", "craft", "pickup", "ui_click", "dodge", "meter_full", "heavy_strike", "boss_intro", "shard_pickup", "shrine_rest", "region_title", "bank_deposit", "bank_withdraw", "board_open", "board_accept", "board_complete", "fishing_cast", "fishing_splash", "fishing_catch", "merchant_coin", "npc_blip_low", "npc_blip_bright", "npc_blip_soft", "boss_intro_forest", "boss_intro_marsh", "boss_intro_desert", "boss_intro_heights", "boss_defeat_forest", "boss_defeat_marsh", "boss_defeat_desert", "boss_defeat_heights", "boss_intro_ruins", "boss_intro_throne", "boss_intro_waste", "boss_defeat_ruins", "boss_defeat_throne", "boss_defeat_waste", "cast_ash", "cast_ember", "cast_shadow", "cast_poison", "cast_heat", "cast_frost", "cast_lightning", "cast_void", "nova_ash", "nova_ember", "nova_shadow", "nova_poison", "nova_heat", "nova_frost", "nova_lightning", "nova_void", "tome_saved", "tome_empty", "hero_hurt", "hero_death", "level_up", "potion_drink", "equip", "weapon_swap", "ui_open", "ui_close", "ui_back", "ui_denied", "ui_confirm", "save_done", "quest_accept", "dialogue_open", "pause_open", "pause_close", "map_open", "map_close", "map_pin", "map_unpin", "map_zoom", "discovery", "door_open", "door_locked", "chest_open", "teleport", "shrine_light", "crit", "miss", "shield_break", "boss_phase", "pet_summon", "mount", "buy", "sell", "upgrade", "enchant", "cook", "eat", "well_drink", "splash_step", "gather_done", "error"]:
 		sfx_streams[id] = load("res://assets/audio/sfx_%s.wav" % id)
 	sfx_streams["heavy"] = sfx_streams["heavy_strike"] # V06: callers used "heavy", was silent
 	sfx_streams["footstep"] = _v06_footstep_stream() # V06: original procedural ash step
@@ -46,6 +46,12 @@ func _setup_audio() -> void:
 		mp.volume_db = -40.0
 		add_child(mp)
 		music_players.append(mp)
+	var wp := AudioStreamPlayer.new(); wp.bus = "Ambience"; wp.volume_db = -40.0; add_child(wp); water_player = wp
+	var ws: AudioStream = load("res://assets/audio/amb_water_loop.ogg")
+	if ws is AudioStreamOggVorbis: (ws as AudioStreamOggVorbis).loop = true
+	wp.stream = ws; wp.play()
+	var lim := AudioEffectLimiter.new(); lim.ceiling_db = -1.0
+	AudioServer.add_bus_effect(0, lim)
 	audio_ready = true
 
 
@@ -108,13 +114,28 @@ func _v06_footstep_tick(delta: float) -> void:
 		play_sfx("footstep", true)
 
 
+func _water_proximity_tick(delta: float) -> void:
+	# rivers/lakes/marsh/drowned/wells: volume by nearest water (Lucas)
+	if not audio_ready or not water_player: return
+	water_timer -= delta
+	if water_timer > 0.0: return
+	water_timer = 0.25
+	var pos: Vector2 = progression.player_pos
+	var d := 1e9
+	for z in rc_water_zones: d = minf(d, pos.distance_to((z as Rect2).get_center()))
+	d = minf(d, pos.distance_to(Vector2(268, 196))) # hub well
+	if region in ["marsh", "reed", "drowned", "ruins"]: d = minf(d, 260.0)
+	var target := clampf(1.0 - d / 900.0, 0.0, 1.0)
+	water_player.volume_db = lerpf(-40.0, -12.0, target)
+	if hero_moving and target > 0.55 and rng.randf() < 0.3: play_sfx("splash_step", true)
+
 func play_sfx(id: String, pitch_random := false) -> void:
 	if not audio_ready or not sfx_streams.has(id):
 		return
 	var pl: AudioStreamPlayer = sfx_pool[sfx_pool_i]
 	sfx_pool_i = (sfx_pool_i + 1) % sfx_pool.size()
 	pl.stream = sfx_streams[id]
-	pl.bus = "UI" if id == "ui_click" else "SFX"
+	pl.bus = "UI" if id.begins_with("ui_") or id.begins_with("map_") else "SFX"
 	pl.pitch_scale = rng.randf_range(0.94, 1.06) if pitch_random else 1.0
 	pl.play()
 

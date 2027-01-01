@@ -1315,6 +1315,7 @@ func _map_open_full() -> void:
 	if not game_started or service_open or paused:
 		return
 	map_full_open = true
+	play_sfx("map_open")
 	_refresh_map_lair_pins() # discovered lairs only
 	_w03_refresh_map() # W03 fog/secrets/pins
 	if map_full:
@@ -2083,6 +2084,7 @@ func _qst_sync_objective(obj: Dictionary, current: int) -> int:
 
 
 func _qst_accept(qid: String) -> bool:
+	play_sfx("quest_accept")
 	if _qst_state(qid) != "available":
 		return false
 	var def := _qst_def(qid)

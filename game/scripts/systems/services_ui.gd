@@ -2916,6 +2916,7 @@ func _map_build_full(layer: CanvasLayer) -> void:
 
 
 func _map_close_full() -> void:
+	play_sfx("map_close")
 	map_full_open = false
 	if map_full:
 		map_full.visible = false
@@ -2966,7 +2967,9 @@ func _w03_tick(delta: float) -> void:
 		return
 	w03_reveal_timer = 0.5
 	_w03_seed_old_save()
-	if _w03_reveal_around(progression.player_pos) > 0 and map_full_open:
+	var _added := _w03_reveal_around(progression.player_pos)
+	if _added >= 3: play_sfx("discovery")
+	if _added > 0 and map_full_open:
 		_w03_refresh_map()
 
 func _w03_secret_marks() -> Array:
@@ -2985,9 +2988,11 @@ func _w03_place_pin(world_pos: Vector2) -> void:
 		var p: Array = progression.map_pins[i]
 		if Vector2(float(p[0]), float(p[1])).distance_to(world_pos) <= 420.0:
 			progression.map_pins.remove_at(i)
+			play_sfx("map_unpin")
 			_w03_refresh_map()
 			return
 	progression.map_pins.append([world_pos.x, world_pos.y, w03_pin_color])
+	play_sfx("map_pin")
 	w03_pin_color = (w03_pin_color + 1) % 3
 	while progression.map_pins.size() > 5:
 		progression.map_pins.pop_front()

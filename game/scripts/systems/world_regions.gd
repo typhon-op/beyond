@@ -138,10 +138,10 @@ func _apply_settings() -> void:
 		return
 	AudioServer.set_bus_mute(0, bool(settings.get("mute", false)))
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(0.001, float(settings.get("master", 0.9)))))
-	for pair in [["Music", "music"], ["SFX", "sfx"], ["UI", "sfx"], ["Ambience", "ambience"]]:
+	for pair in [["Music", "music", -8.0], ["SFX", "sfx", -2.0], ["UI", "sfx", -6.0], ["Ambience", "ambience", -10.0]]:
 		var idx := AudioServer.get_bus_index(pair[0])
 		if idx >= 0:
-			AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(0.001, float(settings.get(pair[1], 0.8)))))
+			AudioServer.set_bus_volume_db(idx, float(pair[2]) + linear_to_db(maxf(0.001, float(settings.get(pair[1], 0.8)))))
 
 
 func _obstacles() -> Array:

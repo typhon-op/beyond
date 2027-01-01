@@ -34,6 +34,7 @@ func damage_hero(raw_dmg: int, acc: int) -> bool:
 		return false
 	var dmg := mitigate(float(raw_dmg) * (0.5 if String(settings.get("difficulty","normal")) == "story" else 1.0) * (1.0 + 0.35 * progression.rebirth_cycle), int((progression.defence() + _p2_socket_def()) * (0.9 if progression.endgame_path == "FALLEN" else 1.0)))
 	progression.hero_hp -= dmg
+	play_sfx("hero_hurt", true)
 	if progression.equipped_weapon == "wpn_mirror_kingslayer": sig_stored_damage = int(round(float(dmg) * 0.10))
 	hurt_flash = 0.25
 	_fa_start_hurt()
@@ -61,6 +62,7 @@ func _n01_active_boss_id() -> String:
 
 
 func _die() -> void:
+	play_sfx("hero_death")
 	narrative.record_death(_n01_active_boss_id()) # N01, before boss resets below
 	_fa_start_death(progression.player_pos)
 	hero_dead = true

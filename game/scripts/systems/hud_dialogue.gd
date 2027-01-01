@@ -138,7 +138,7 @@ func swap_weapon() -> void:
 	if owned.size() < 2:
 		return
 	var i := owned.find(progression.equipped_weapon)
-	play_sfx("ui_click")
+	play_sfx("weapon_swap")
 	progression.equipped_weapon = owned[(i + 1) % owned.size()]
 	_update_hud("السلاح: %s" % weapon()["name_ar"])
 
@@ -174,7 +174,7 @@ func use_potion() -> bool:
 	progression.add_item("item_potion", -1)
 	var heal := int(round(progression.max_hp() * 0.35))
 	progression.hero_hp = mini(progression.max_hp(), progression.hero_hp + heal)
-	play_sfx("pickup")
+	play_sfx("potion_drink")
 	_update_hud("شربتَ جرعة. +%d صحة." % heal)
 	return true
 
@@ -214,6 +214,7 @@ func _vs_open_service(title: String, body: String, actions: Array) -> void:
 	play_sfx("ui_click")
 
 func _vs_close_service() -> void:
+	play_sfx("ui_close")
 	_polish_clear_inventory()
 	hold_btn = null
 	service_open = false

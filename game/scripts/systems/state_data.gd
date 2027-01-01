@@ -527,6 +527,8 @@ var sfx_pool: Array = []
 var sfx_pool_i := 0
 
 var amb_players: Array = []
+var water_player: AudioStreamPlayer = null
+var water_timer := 0.0
 
 var amb_current := -1
 

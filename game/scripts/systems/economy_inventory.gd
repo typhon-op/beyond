@@ -65,7 +65,7 @@ func _gain_xp(skill: String, amount: int) -> void:
 		_popup("نقاط خصائص جديدة: +%d — افتح شاشة البطل" % stat_gained)
 	_popup("+%d خبرة %s" % [amount, SKILL_AR[skill]])
 	if gained > 0:
-		_popup("ارتفع مستوى %s إلى %d!" % [SKILL_AR[skill], progression.skill_level(skill)])
+		_popup("ارتفع مستوى %s إلى %d!" % [SKILL_AR[skill], progression.skill_level(skill)]); play_sfx("level_up")
 		if skill == "melee":
 			progression.hero_hp = mini(progression.max_hp(), progression.hero_hp + 5 * gained)
 	_update_hud()
