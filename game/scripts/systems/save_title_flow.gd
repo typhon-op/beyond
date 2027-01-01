@@ -475,6 +475,7 @@ func _reset_world_state() -> void:
 	projectiles.clear()
 	attack_timer = 0.0; attack_flash = 0.0; dodge_timer = 0.0; dodge_cooldown = 0.0
 	heavy_windup = -1.0; hero_dead = false; shield_hint_shown = false
+	ra_hero_poison = 0.0; rc_strikes.clear(); bm_zones.clear() # F2 no status carry-over into fresh start
 	heavy_tutorial_shown = false; heavy_tutorial_timer = 0.0 # P0-5 fresh game re-teaches
 	if heavy_tutorial_card: heavy_tutorial_card.visible = false
 	_v01_reset()

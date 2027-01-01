@@ -192,7 +192,7 @@ func _update_monster(m: Dictionary, delta: float) -> void:
 		return
 	var to_hero: Vector2 = progression.player_pos - m["pos"]
 	var dist := to_hero.length()
-	var in_hub := (progression.player_pos.x < HUB_X and progression.player_pos.y >= 0.0 and progression.player_pos.y < 900.0) or _p21_in_safe_zone(progression.player_pos) or _p21_in_safe_zone(m["pos"]) # P2-1 town safe zone: no aggro inside
+	var in_hub := (progression.player_pos.x < HUB_X and progression.player_pos.y >= 0.0 and progression.player_pos.y < 900.0) or _p21_in_safe_zone(progression.player_pos) or _p21_in_safe_zone(m["pos"]) or _f2_in_safe_zone(progression.player_pos) or _f2_in_safe_zone(m["pos"]) # F2 start/shrine safe zone
 	if dist > float(t["aggro"]) * (1.2 if progression.endgame_path == "FALLEN" else 1.0) * (1.15 if _fr_is_night() else 1.0) or in_hub or m["pos"].distance_to(m["spawn"]) > 420.0:
 		if m["pos"].distance_to(m["spawn"]) > 8.0:
 			m["pos"] = m["pos"].move_toward(m["spawn"], float(t["speed"]) * delta)
@@ -2157,6 +2157,17 @@ func _p21_town_at(pos: Vector2, radius := P21_SAFE_RADIUS) -> String:
 
 func _p21_in_safe_zone(pos: Vector2) -> bool:
 	return _p21_town_at(pos) != ""
+
+
+const F2_SAFE_RADIUS := 360.0
+func _f2_in_safe_zone(pos: Vector2) -> bool:
+	# F2: idle hero at start / any shrine must take no enemy damage.
+	if pos.distance_to(Vector2(400, 680)) <= F2_SAFE_RADIUS:
+		return true
+	for id in _mx_all_shrines():
+		if pos.distance_to(_mx_all_shrines()[id]["pos"]) <= F2_SAFE_RADIUS:
+			return true
+	return false
 
 
 func _p21_service_pos(tid: String, service: String) -> Vector2:
