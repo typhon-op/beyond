@@ -2,12 +2,12 @@
 
 Source repository — TYPHON.
 
-**Latest build: v2.5.0** (versionCode 250, Jinn-world update, 2026-12-31)
+**Latest build: v2.6.0** (versionCode 260, master-plan final candidate, 2027-01-01, branch arabian-jinn-slice)
 
 - Fully offline, single-player, Arabic RTL dark-fantasy action RPG
 - Godot 4.8, real-time 2D 3/4 top-down combat / harvest / craft
 - Package: `com.lucas.beyondtheveil`, arm64-v8a, minSdk 24, targetSdk 36, zero permissions
-- APK (71,404,654 B, SHA256 `d480407bfd6db0b14f2c87d2fa40cac1f6ae4e26bee7c53a6507c7e07bc5cd37`)
+- APK v2.6.0 (72,198,976 B, SHA256 `151ac610d7df242a44bbb17bce62869f265b22a204c96aef4b196dc044f66a6d`); v2.5.0 APK/source on Gofile:
   and full source zip (with binary assets) are stored on Gofile:
   https://gofile.io/d/mpyvFaJd
 

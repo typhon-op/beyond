@@ -301,3 +301,17 @@ P1 lore data done (18 boss_lore packets, item_descriptions 199); smoke 716 PASS,
   `DEVICE-PROOF-v2.5.0.md`. Local only, no upload/WasmDroid/pictures.
   Not final until Lucas device verdict.
 - Source `builds/beyond-the-veil-source-v2.5.0.zip` 84,627,720 B, 5,432 files, SHA256 `a7bce28e9617b30eb4f2d631f41d33c6b635274db729d6f26ef501eec7baadf6`, clean (no keystore/credentials/builds/backups/reference/APK/AAB/android template/.godot/raw asset packs).
+
+## v2.6.0 final candidate (2027-01-01, local only, NOT pushed/uploaded)
+- Master-plan work on arabian-jinn-slice tree; report
+  `v26-candidate-report-2027-01-01.md`.
+- APK `builds/beyond-the-veil-2.6.0.apk` 72,198,976 B, SHA256
+  `151ac610d7df242a44bbb17bce62869f265b22a204c96aef4b196dc044f66a6d`,
+  code 260, release-signed v2+v3, zero permissions, arm64, zipalign OK,
+  inside verified (4,283 entries, no leaks/tests/backups/keystore).
+- Source `builds/beyond-the-veil-source-v2.6.0.zip` 85,531,060 B,
+  5,633 files, SHA256
+  `750976e915b9c7665deef91054091c3c8f1660390b35e9a0bdd68d6cfedbbcaa`, clean.
+- Smoke failures=0; screenshots shots-v26/ team-only inspected.
+- Push/commit only after final game (Lucas); upload only when asked.
+  Device verdict + gates G1-G4 pending; not final/premium until then.
