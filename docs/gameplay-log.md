@@ -58,3 +58,8 @@ Tests: smoke failures=0, audit_w03_map/audit_h04/audit_k03_k08 failures=0. Still
 
 ## F4 gathering grind (2027-01-01, v2.6 plan)
 Node XP in NODE_TYPES scaled by region band (valley 20, forest 60-80, marsh 140, desert 220, outer 280-320, heights/ruins 450-650, void 850, waste ash 950; ice crystal 850 = carving's best node, no later carving node exists). Was ~105 nodes/level at Lv59 (18890/180). Now best node per gathering skill at Lv59: mining 19.9, woodcutting 22.2, carving 22.2 — inside 15-25. balance_sim_test asserts from real NODE_TYPES data; smoke level-up check made level-relative (old check assumed pre-F4 mining XP). Tests: balance_sim failures=0, smoke failures=0, audit_p2_5 failures=0.
+
+## F3 lair names banner (2027-01-01)
+- World door label (cut at screen edge) replaced by clamped HUD banner under top HUD, shown within 560px of lair door, hidden far/paused/service/map.
+- Map lair pin labels clamped inside map inner rect.
+- Test audit_f3_lair_banner_test: 1280x720, 1600x900, 2400x1080 rendered banner inside viewport+safe, failures=0; smoke failures=0. Screenshots shots-f3/ before/after inspected team-only.

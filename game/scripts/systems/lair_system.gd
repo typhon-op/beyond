@@ -36,8 +36,7 @@ func _lair_build_doors() -> void:
 		spr.modulate = Color(1.15, 1.05, 0.85) if _lair_is_open(key) else Color(0.75, 0.72, 0.8)
 		lair_door_sprites[key] = spr
 		var def: Dictionary = BOSS_LAIR[key]
-		var l := _label("وكر %s · مستوى %d · %s" % [def["name_ar"], int(def["level"]), RANK_AR[int(def["rank"])]], pos + Vector2(-200, -175), 20, Color("#F2B544"))
-		l.z_index = 3900
+		# F3: lair name is a clamped HUD banner (see _f3_lair_banner_tick), not a world label cut at screen edge.
 
 func _lair_door_text(key: String) -> String:
 	var def: Dictionary = BOSS_LAIR[key]
@@ -228,8 +227,55 @@ func _lair_spawn_gatekeeper() -> void:
 	_popup("حارس بوابة %s! اهزمه لتفتح الصالة وتأخذ أداة الضعف." % String(def["name_ar"]))
 	_fr_refresh_spatial(); _fr_refresh_active(true)
 
+
+# F3: lair-name banner under top HUD, clamped to design canvas (1600x900);
+# p07 safe-layout transform then keeps it inside every resolution.
+func _f3_banner_rect() -> Rect2:
+	var w := minf(680.0, P07_DESIGN_SIZE.x - 32.0)
+	var x := clampf((P07_DESIGN_SIZE.x - w) * 0.5, 16.0, P07_DESIGN_SIZE.x - w - 16.0)
+	return Rect2(Vector2(x, 158.0), Vector2(w, 44.0))
+
+func _f3_lair_banner_tick() -> void:
+	if not hud_layer:
+		return
+	var best := ""
+	var best_d := 560.0
+	if game_started and lair_session.is_empty() and not paused and not service_open and not map_full_open:
+		for key in BOSS_LAIR:
+			if key in ["proud", "qabid"]:
+				continue
+			var d := progression.player_pos.distance_to(_lair_door_pos(key))
+			if d < best_d:
+				best_d = d; best = key
+	if best == "":
+		if f3_lair_banner_bg: f3_lair_banner_bg.visible = false
+		if f3_lair_banner: f3_lair_banner.visible = false
+		f3_lair_banner_key = ""
+		return
+	if not f3_lair_banner_bg:
+		f3_lair_banner_bg = Panel.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.07, 0.08, 0.11, 0.88)
+		sb.border_color = Color("#C47F42"); sb.set_border_width_all(2); sb.set_corner_radius_all(12)
+		f3_lair_banner_bg.add_theme_stylebox_override("panel", sb)
+		f3_lair_banner_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hud_layer.add_child(f3_lair_banner_bg)
+		f3_lair_banner = _hud_label(hud_layer, Vector2.ZERO, Vector2(680, 44), 24, Color("#F2B544"))
+		f3_lair_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		f3_lair_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var r := _f3_banner_rect()
+	f3_lair_banner_bg.position = r.position; f3_lair_banner_bg.size = r.size
+	f3_lair_banner.position = r.position + Vector2(10, 6); f3_lair_banner.size = r.size - Vector2(20, 8)
+	if f3_lair_banner_key != best:
+		f3_lair_banner_key = best
+		var def: Dictionary = BOSS_LAIR[best]
+		f3_lair_banner.text = "وكر %s · مستوى %d · %s" % [def["name_ar"], int(def["level"]), RANK_AR[int(def["rank"])]]
+	f3_lair_banner_bg.visible = true
+	f3_lair_banner.visible = true
+
 func _lair_tick(_delta: float) -> void:
 	_fix_remaining_tick(_delta)
+	_f3_lair_banner_tick()
 	if not game_started:
 		return
 	if lair_session.is_empty():
@@ -451,6 +497,7 @@ func _lair_maybe_key_drop(m: Dictionary) -> void:
 		_popup("مفتاح وكر: %s!" % ITEM_AR[key_id])
 
 func _pet_bonus(kind: String) -> float:
+	body += "\nموادك: %s ×%d · %s ×%d · %s ×%d · جرعات ×%d" % [ITEM_AR["mat_cold_iron_ore"], progression.count("mat_cold_iron_ore"), ITEM_AR["mat_ash_wood"], progression.count("mat_ash_wood"), ITEM_AR.get("mat_ember_heart", "قلب الجمر"), progression.count("mat_ember_heart"), progression.count("item_potion")] # L1 materials moved off HUD card
 	var pet := progression.active_pet
 	if pet == "" or not P2_PETS.has(pet):
 		return 0.0
@@ -769,7 +816,7 @@ func _refresh_map_lair_pins() -> void:
 		var lab := Label.new()
 		lab.text = "وكر %s · %d" % [BOSS_LAIR[key]["name_ar"], int(BOSS_LAIR[key]["level"])]
 		lab.size = Vector2(240, 26)
-		lab.position = dot.position - Vector2(120, 34)
+		lab.position = Vector2(clampf(dot.position.x - 120.0, MAP_FULL_INNER.position.x, MAP_FULL_INNER.position.x + MAP_FULL_INNER.size.x - 240.0), clampf(dot.position.y - 34.0, MAP_FULL_INNER.position.y, MAP_FULL_INNER.position.y + MAP_FULL_INNER.size.y - 26.0))
 		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lab.layout_direction = Control.LAYOUT_DIRECTION_LTR
 		lab.add_theme_font_size_override("font_size", 17)
