@@ -34,7 +34,11 @@ func _run() -> void:
 	main.progression.day_time = 12.0
 	check("غسق" in main._fr_phase_ar(), "noon is dusk phase")
 	main._fr_update_daynight(0.0)
-	check(main.fr_day_overlay.color.a >= 0.12, "noon overlay never clear (a=%.2f)" % main.fr_day_overlay.color.a)
+	# L3 lightened the dusk curve on purpose: grey-dawn/noon floor is
+	# 0.10 (was 0.16, deepest dusk 0.21 was 0.34) so enemies/telegraphs
+	# stay readable. Assert the new design band, not the stale >=0.12:
+	# still never daylight (alpha never lifts to 0, phase stays dusk).
+	check(main.fr_day_overlay.color.a >= 0.09 and main.fr_day_overlay.color.a <= 0.105, "noon overlay never clear, L3 grey dawn 0.10 (a=%.2f)" % main.fr_day_overlay.color.a)
 	main.progression.day_time = 17.6
 	check(ProgressionData.new().day_time == 17.6, "fresh hero wakes at grey dawn/dusk 17.6")
 	# --- jinn world data ---

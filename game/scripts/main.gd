@@ -10,6 +10,23 @@ extends "res://scripts/systems/save_title_flow.gd"
 ## F5 save, F9 load. Touch: thumbstick + buttons.
 
 
+func _exit_tree() -> void:
+	# R2 exit-leak fix: chunk-culled ground tiles keep an off-tree
+	# "template" Sprite2D per registered tile (12k+) so post-registration
+	# mutations (path tint, pool scale) survive until first spawn. Those
+	# orphans are not freed by SceneTree teardown and leaked CanvasItem
+	# RIDs + their textures at exit. Free them here; specs keep
+	# path/pos/scale/z/modulate/rotation, so a re-added main respawns
+	# tiles from data (chunk managers already handle template == null).
+	for key in mx_tiles_by_chunk:
+		for spec in mx_tiles_by_chunk[key]:
+			for node_key in ["template", "spr"]:
+				var node = spec.get(node_key)
+				if node != null and is_instance_valid(node) and not (node as Node).is_inside_tree():
+					(node as Node).free()
+				spec[node_key] = null
+
+
 func _ready() -> void:
 	get_tree().set_auto_accept_quit(false) # WM close -> pause/confirm, never instant exit
 	get_tree().quit_on_go_back = false # Android Back is separate: without this it quits despite the notification handler

@@ -315,3 +315,18 @@ P1 lore data done (18 boss_lore packets, item_descriptions 199); smoke 716 PASS,
 - Smoke failures=0; screenshots shots-v26/ team-only inspected.
 - Push/commit only after final game (Lucas); upload only when asked.
   Device verdict + gates G1-G4 pending; not final/premium until then.
+
+## v2.7.0 R2/R3 (2027-01-01, local only, R1 phone test skipped per Lucas)
+- Report `v27-release-r2-r3-2027-01-01.md`. Version 270/2.7.0 both presets.
+- Exit leaks fixed in game code (`main.gd _exit_tree` frees off-tree tile
+  templates; 12,466 CanvasItem RIDs -> 0, smoke 716/0, audits leak=0).
+- profileable shell=true removed (Gradle manifest + template APK via
+  `tools/remove_profileable.py`); L3 stale noon assert fixed to 0.09-0.105.
+- APK `builds/beyond-the-veil-2.7.0.apk` 113,577,486 B SHA256
+  `d678866a80dd42d038c6ca3a069287e65a3b7837f6d5f3d759bd88d498dfd583`;
+  AAB `builds/beyond-the-veil-2.7.0.aab` 113,169,366 B SHA256
+  `18302b07fcc53e7794b4014ceec70cd72742af9cdd083cc57b88cf563120daf8`
+  (bundletool validate PASS; Gradle attempt blocked sandbox SSL).
+  Zero permissions, signed v2+v3, LICENSE/NOTICE/OFL/intro/new art+audio inside.
+- release/screenshots/ 9 refreshed local renders + feature graphic;
+  team-only inspected, NOT phone captures. No upload. Device verdict pending.
