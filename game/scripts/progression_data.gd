@@ -50,7 +50,7 @@ var inventory: Dictionary = {
 	"item_enchant_protection": 0, "item_pet_food": 0, "wpn_staff_tower": 0,
 	# final push East (save v9)
 	"mat_mirror_crystal": 0, "mat_salt_brine": 0, "mat_reed_silk": 0,
-	"armor_nebula_cloak": 0, "wpn_salt_sword": 0, "wpn_reed_spear": 0,
+	"armor_nebula_cloak": 0, "boots_bridge_ash": 0, "trinket_anchor_chip": 0, "boots_shadow_silk": 0, "trinket_mud_pearl": 0, "boots_sand_hide": 0, "trinket_foundry_heart": 0, "boots_drowned_wood": 0, "trinket_contract_seal": 0, "boots_void_thread": 0, "trinket_whisper_page": 0, "armor_rootheart": 0, "helm_rootheart": 0, "boots_waste_ash": 0, "trinket_root_small_heart": 0, "helm_nebula_lantern": 0, "boots_mirror_crystal": 0, "trinket_lantern_moth": 0, "armor_salt_crust": 0, "helm_salt_crown": 0, "boots_salt_brine": 0, "trinket_spark_vent": 0, "armor_reed_silk": 0, "helm_reed_bell": 0, "boots_reed_silk": 0, "trinket_bell_clapper": 0, "armor_anvil_iron": 0, "helm_anvil": 0, "boots_anvil_chain": 0, "trinket_chain_link": 0, "armor_canyon_cloth": 0, "helm_well_scribe": 0, "boots_canyon_hide": 0, "trinket_well_token": 0, "helm_balcony_seat": 0, "boots_balcony": 0, "trinket_veil_cat_bell": 0, "armor_tide_archive": 0, "helm_tide_judge": 0, "boots_tide_ink": 0, "trinket_tide_rod": 0, "wpn_salt_sword": 0, "wpn_reed_spear": 0,
 	"item_tower_key": 0, "item_tower_map": 0,
 	# warden loot (must persist through from_dict defaults filter)
 	"wpn_anvil_hammer": 0, "wpn_tide_hammer": 0, "wpn_well_quill": 0,
@@ -78,29 +78,86 @@ var equipped_helm: String = ""
 var equipped_boots: String = ""
 var equipped_trinket: String = ""
 const GEAR_DEF := {
-	"armor_bridge_ash": {"look": "ash_smith", "slot": "armor", "defence": 6},
-	"armor_shadow_cloak": {"look": "ash_smith", "slot": "armor", "defence": 5},
-	"armor_salted_copper": {"look": "ash_smith", "slot": "armor", "defence": 10},
-	"armor_shade_cloth": {"look": "desert", "slot": "armor", "defence": 12},
-	"armor_marid": {"look": "desert", "slot": "armor", "defence": 16},
-	"armor_frost_fur": {"look": "frost", "slot": "armor", "defence": 14},
-	"armor_frost_iron": {"look": "frost", "slot": "armor", "defence": 20},
-	"armor_archive": {"look": "archive", "slot": "armor", "defence": 24},
-	"armor_void": {"look": "void", "slot": "armor", "defence": 30},
-	"armor_nebula_cloak": {"look": "void", "slot": "armor", "defence": 18},
-	"armor_balcony": {"look": "archive", "slot": "armor", "defence": 22},
-	"helm_bridge_keeper": {"look": "ash_smith", "slot": "helm", "defence": 4},
-	"helm_veil": {"look": "ash_smith", "slot": "helm", "defence": 4},
-	"helm_diver_mask": {"look": "marsh", "slot": "helm", "defence": 5},
-	"helm_marid": {"look": "desert", "slot": "helm", "defence": 6},
-	"helm_builder": {"look": "frost", "slot": "helm", "defence": 8},
-	"helm_katib": {"look": "archive", "slot": "helm", "defence": 10},
-	"crown_void": {"look": "void", "slot": "helm", "defence": 12},
-	"armor_marsh_boots": {"slot": "boots", "defence": 3},
-	"boots_spikes": {"slot": "boots", "defence": 3},
-	"lantern_brass": {"slot": "trinket", "defence": 2},
-	"lantern_brass_up": {"slot": "trinket", "defence": 4},
-	"item_mirage_lens": {"slot": "trinket", "defence": 3},
+	"armor_bridge_ash": {"set": "valley", "look": "ash_smith", "slot": "armor", "defence": 6},
+	"armor_shadow_cloak": {"set": "forest", "look": "ash_smith", "slot": "armor", "defence": 5},
+	"armor_salted_copper": {"set": "marsh", "look": "ash_smith", "slot": "armor", "defence": 10},
+	"armor_shade_cloth": {"set": "desert", "look": "desert", "slot": "armor", "defence": 12},
+	"armor_marid": {"set": "desert", "look": "desert", "slot": "armor", "defence": 16},
+	"armor_frost_fur": {"set": "heights", "look": "frost", "slot": "armor", "defence": 14},
+	"armor_frost_iron": {"set": "heights", "look": "frost", "slot": "armor", "defence": 20},
+	"armor_archive": {"set": "ruins", "look": "archive", "slot": "armor", "defence": 24},
+	"armor_void": {"set": "throne", "look": "void", "slot": "armor", "defence": 30},
+	"armor_nebula_cloak": {"set": "nebula", "look": "void", "slot": "armor", "defence": 18},
+	"armor_balcony": {"set": "balcony", "look": "archive", "slot": "armor", "defence": 22},
+	"helm_bridge_keeper": {"set": "valley", "look": "ash_smith", "slot": "helm", "defence": 4},
+	"helm_veil": {"set": "forest", "look": "ash_smith", "slot": "helm", "defence": 4},
+	"helm_diver_mask": {"set": "marsh", "look": "marsh", "slot": "helm", "defence": 5},
+	"helm_marid": {"set": "desert", "look": "desert", "slot": "helm", "defence": 6},
+	"helm_builder": {"set": "heights", "look": "frost", "slot": "helm", "defence": 8},
+	"helm_katib": {"set": "ruins", "look": "archive", "slot": "helm", "defence": 10},
+	"crown_void": {"set": "throne", "look": "void", "slot": "helm", "defence": 12},
+	"armor_marsh_boots": {"set": "marsh", "slot": "boots", "defence": 3},
+	"boots_spikes": {"set": "heights", "slot": "boots", "defence": 3},
+	"lantern_brass": {"set": "forest", "slot": "trinket", "defence": 2},
+	"lantern_brass_up": {"set": "forest", "slot": "trinket", "defence": 4},
+	"item_mirage_lens": {"set": "desert", "slot": "trinket", "defence": 3},
+	"boots_bridge_ash": {"set": "valley", "slot": "boots", "defence": 3},
+	"trinket_anchor_chip": {"set": "valley", "slot": "trinket", "defence": 2},
+	"boots_shadow_silk": {"set": "forest", "slot": "boots", "defence": 3},
+	"trinket_mud_pearl": {"set": "marsh", "slot": "trinket", "defence": 3},
+	"boots_sand_hide": {"set": "desert", "slot": "boots", "defence": 4},
+	"trinket_foundry_heart": {"set": "heights", "slot": "trinket", "defence": 4},
+	"boots_drowned_wood": {"set": "ruins", "slot": "boots", "defence": 5},
+	"trinket_contract_seal": {"set": "ruins", "slot": "trinket", "defence": 5},
+	"boots_void_thread": {"set": "throne", "slot": "boots", "defence": 6},
+	"trinket_whisper_page": {"set": "throne", "slot": "trinket", "defence": 6},
+	"armor_rootheart": {"set": "waste", "slot": "armor", "defence": 28},
+	"helm_rootheart": {"set": "waste", "slot": "helm", "defence": 11},
+	"boots_waste_ash": {"set": "waste", "slot": "boots", "defence": 6},
+	"trinket_root_small_heart": {"set": "waste", "slot": "trinket", "defence": 6},
+	"helm_nebula_lantern": {"set": "nebula", "slot": "helm", "defence": 7},
+	"boots_mirror_crystal": {"set": "nebula", "slot": "boots", "defence": 4},
+	"trinket_lantern_moth": {"set": "nebula", "slot": "trinket", "defence": 4},
+	"armor_salt_crust": {"set": "salt", "slot": "armor", "defence": 17},
+	"helm_salt_crown": {"set": "salt", "slot": "helm", "defence": 7},
+	"boots_salt_brine": {"set": "salt", "slot": "boots", "defence": 4},
+	"trinket_spark_vent": {"set": "salt", "slot": "trinket", "defence": 4},
+	"armor_reed_silk": {"set": "reed", "slot": "armor", "defence": 15},
+	"helm_reed_bell": {"set": "reed", "slot": "helm", "defence": 6},
+	"boots_reed_silk": {"set": "reed", "slot": "boots", "defence": 4},
+	"trinket_bell_clapper": {"set": "reed", "slot": "trinket", "defence": 4},
+	"armor_anvil_iron": {"set": "anvil", "slot": "armor", "defence": 22},
+	"helm_anvil": {"set": "anvil", "slot": "helm", "defence": 9},
+	"boots_anvil_chain": {"set": "anvil", "slot": "boots", "defence": 5},
+	"trinket_chain_link": {"set": "anvil", "slot": "trinket", "defence": 5},
+	"armor_canyon_cloth": {"set": "canyon", "slot": "armor", "defence": 18},
+	"helm_well_scribe": {"set": "canyon", "slot": "helm", "defence": 8},
+	"boots_canyon_hide": {"set": "canyon", "slot": "boots", "defence": 5},
+	"trinket_well_token": {"set": "canyon", "slot": "trinket", "defence": 5},
+	"helm_balcony_seat": {"set": "balcony", "slot": "helm", "defence": 9},
+	"boots_balcony": {"set": "balcony", "slot": "boots", "defence": 5},
+	"trinket_veil_cat_bell": {"set": "balcony", "slot": "trinket", "defence": 5},
+	"armor_tide_archive": {"set": "drowned", "slot": "armor", "defence": 26},
+	"helm_tide_judge": {"set": "drowned", "slot": "helm", "defence": 10},
+	"boots_tide_ink": {"set": "drowned", "slot": "boots", "defence": 6},
+	"trinket_tide_rod": {"set": "drowned", "slot": "trinket", "defence": 6},
+}
+const SET_DEFS := {
+	"valley": {"name_ar": "طقم رماد الجسر", "bonus2_ar": "+١٠٪ ضرر ضد المحميّين بالدروع", "bonus4_ar": "التفادي المثالي يُسخّن الحديد: الضربة الثقيلة تكسر الدروع بنصف العدّاد"},
+	"forest": {"name_ar": "طقم ستار النسّاج", "bonus2_ar": "نصف قطر الضوء +٢٥٪", "bonus4_ar": "في الضوء ضرر +١٥٪، وفي العتمة نافذة تفادٍ أوسع"},
+	"marsh": {"name_ar": "طقم النحاس المملّح", "bonus2_ar": "مدة السمّ −٤٠٪", "bonus4_ar": "الطين لا يُبطئك، والتفادي فيه يترك طُعمًا"},
+	"desert": {"name_ar": "طقم ظلّ المارِد", "bonus2_ar": "العطش −٤٠٪", "bonus4_ar": "في الظلّ تجدّد العدّاد +٥٠٪ وسرعة بعد مغادرته"},
+	"heights": {"name_ar": "طقم الحديد الصقيعي", "bonus2_ar": "الصقيع −٥٠٪", "bonus4_ar": "انزلاق الجليد أطول ومحصّن، والثقيلة تُشعل قرب الفتحات"},
+	"ruins": {"name_ar": "طقم الأرشيف", "bonus2_ar": "ضرر البرق −٣٥٪", "bonus4_ar": "قرب القضبان تُشحن ضربتك التالية بالبرق"},
+	"throne": {"name_ar": "طقم تاج الفراغ", "bonus2_ar": "الخوف −٥٠٪", "bonus4_ar": "التفادي المثالي يترك صدع فراغ مؤذيًا"},
+	"waste": {"name_ar": "طقم قلب الجذر", "bonus2_ar": "ضرر عاصفة الرماد نصف", "bonus4_ar": "الملاجئ تشفيك وكيس رمادك يظهر عبر الجدران"},
+	"nebula": {"name_ar": "طقم فانوس السديم", "bonus2_ar": "تفادٍ +٢", "bonus4_ar": "ضوء الفانوس يكشف الكنوز من ضعف المسافة"},
+	"salt": {"name_ar": "طقم أمير الملح", "bonus2_ar": "الحرارة والعطش −٤٠٪", "bonus4_ar": "المحلول الملحي يجعل ضرباتك تكسّر الدروع"},
+	"reed": {"name_ar": "طقم سيّدة القصب", "bonus2_ar": "سرعة في السبخة والقصب +١٥٪", "bonus4_ar": "برك الطُعم والصيد تشفيك قليلًا"},
+	"anvil": {"name_ar": "طقم حدّاد القمم", "bonus2_ar": "الصقيع −٥٠٪", "bonus4_ar": "الضربة الثقيلة على درع تُعيد ربع العدّاد"},
+	"canyon": {"name_ar": "طقم كاتب الآبار", "bonus2_ar": "الملء من الآبار +٥٠٪", "bonus4_ar": "قطع تعويذة عدو يمنحك جرعة مجانية"},
+	"balcony": {"name_ar": "طقم المقعد البارد", "bonus2_ar": "صدّ ضربة مميزة مرة في القتال", "bonus4_ar": "الثبات ثانيتين يجعل الضربة التالية عليك صفرًا"},
+	"drowned": {"name_ar": "طقم قاضي المدّ", "bonus2_ar": "ضرر البرق −٣٥٪ وبطء الماء نصف", "bonus4_ar": "البرق القريب يقفز لأقرب عدو"},
 }
 var hero_hp: int = 100
 var ash_pile_seals: int = 0
@@ -135,6 +192,7 @@ var mx_discovered: Array = [] # sub-area ids visited
 var mx_secret_loot: Array = [] # one-time secret ids claimed
 # v1.1 phase2 (save v8; defaults = v7 migration): tower/enchant/pets/mounts/cosmetics
 var sockets: Dictionary = {} # item_id -> gem_id (enchant tier itself = upgrades dict)
+var enchantments: Dictionary = {} # S02 item_id -> {stat,rarity,value}
 var tower_best_floor: int = 0
 var tower_clears: int = 0
 var tower_smith_last_used: int = 0 # unix seconds; guaranteed-enchant cooldown
@@ -332,7 +390,7 @@ func max_hp() -> int:
 	var hp := 100 + 5 * (hero_level() - 1) + 3 * stat_value("vitality")
 	if active_pet == "pet_throne_hound":
 		hp += 15
-	return hp
+	return hp + enchant_bonus("health")
 
 func accuracy(skill: String = "melee") -> int:
 	# P1-6: per-skill accuracy. Staff paths pass "magic"; melee callers keep the
@@ -394,6 +452,42 @@ func auto_equip_best_gear() -> void:
 		if best != "":
 			equip_gear(best)
 
+
+func gear_set(item_id: String) -> String:
+	return String(GEAR_DEF.get(item_id, {}).get("set", ""))
+
+func set_count(set_id: String) -> int:
+	var n := 0
+	for slot in ["armor", "helm", "boots", "trinket"]:
+		var id := equipped_gear(slot)
+		if id != "" and count(id) > 0 and gear_set(id) == set_id:
+			n += 1
+	return n
+
+func set_active(set_id: String, pieces: int) -> bool:
+	return set_count(set_id) >= pieces
+
+func set_defence_bonus() -> int:
+	# S04: 2pc small (+3), 4pc play-changing (+6 total) per worn set.
+	var b := 0
+	for set_id in SET_DEFS:
+		var n := set_count(set_id)
+		if n >= 4: b += 6
+		elif n >= 2: b += 3
+	return b
+
+func worn_sets_ar() -> String:
+	var parts: Array = []
+	for set_id in SET_DEFS:
+		var n := set_count(set_id)
+		if n > 0:
+			var d: Dictionary = SET_DEFS[set_id]
+			var line := "%s %d/4" % [String(d["name_ar"]), n]
+			if n >= 2: line += " · قطعتان: " + String(d["bonus2_ar"])
+			if n >= 4: line += " · أربع: " + String(d["bonus4_ar"])
+			parts.append(line)
+	return "\n".join(parts)
+
 func defence() -> int:
 	# P1-1: base + equipped armor/helm/boots/trinket only (was: sum of every
 	# owned piece, 209 stacked). Single-slot veteran ~50; see changelog.
@@ -402,7 +496,31 @@ func defence() -> int:
 		var id := equipped_gear(slot)
 		if id != "" and count(id) > 0:
 			d += gear_defence(id)
-	return d
+	return d + set_defence_bonus() + enchant_bonus("defence")
+
+# ---------- S02 enchantments ----------
+const ENCHANT_STATS := ["damage","crit","health","defence","speed","loot"]
+const ENCHANT_BASE := {"damage":2,"crit":2,"health":10,"defence":2,"speed":2,"loot":2}
+const ENCHANT_AR := {"damage":"ضرر","crit":"نقد٪","health":"صحة","defence":"دفاع","speed":"سرعة٪","loot":"غنائم٪"}
+const ENCHANT_RARITY_AR := {"common":"عادي","rare":"نادر","legendary":"أسطوري"}
+func roll_enchant(r: RandomNumberGenerator) -> Dictionary:
+	var roll := r.randi_range(1,100)
+	var rarity := "common" if roll <= 75 else ("rare" if roll <= 95 else "legendary")
+	var stat: String = ENCHANT_STATS[r.randi_range(0, ENCHANT_STATS.size()-1)]
+	var mult := 1 if rarity=="common" else (2 if rarity=="rare" else 4)
+	return {"stat":stat,"rarity":rarity,"value":int(ENCHANT_BASE[stat])*mult}
+func enchant_text_ar(e: Dictionary) -> String:
+	if e.is_empty(): return "لا تسحير"
+	return "%s: +%d %s" % [ENCHANT_RARITY_AR.get(String(e.get("rarity","")),""), int(e.get("value",0)), ENCHANT_AR.get(String(e.get("stat","")),String(e.get("stat","")))]
+func apply_enchant(item_id: String, e: Dictionary) -> void:
+	enchantments[item_id] = e.duplicate()
+func enchant_bonus(stat: String) -> int:
+	var total := 0
+	var worn := [equipped_weapon, equipped_armor, equipped_helm, equipped_boots, equipped_trinket]
+	for item_id in worn:
+		var e: Dictionary = enchantments.get(String(item_id), {})
+		if String(e.get("stat","")) == stat: total += int(e.get("value",0))
+	return total
 
 # ---------- P2-5 tool tiers + skill cadence ----------
 # Five tool families, three tiers each. Tier gates node level; speed divides
@@ -525,7 +643,7 @@ func to_dict() -> Dictionary:
 		"first_choice_title": first_choice_title, "resealed": resealed,
 		"equipped_tome": equipped_tome, "mx_discovered": mx_discovered,
 		"mx_secret_loot": mx_secret_loot,
-		"sockets": sockets, "tower_best_floor": tower_best_floor,
+		"sockets": sockets, "enchantments": enchantments, "tower_best_floor": tower_best_floor,
 		"tower_clears": tower_clears, "tower_smith_last_used": tower_smith_last_used,
 		"tower_title": tower_title, "tower_map_pity": tower_map_pity,
 		"pets_owned": pets_owned, "active_pet": active_pet, "pet_loyalty": pet_loyalty,
@@ -657,6 +775,12 @@ func from_dict(d: Dictionary) -> void:
 			var gem := String(d["sockets"][k])
 			if gem in ["gem_ember", "gem_shadow", "gem_copper", "gem_mirage", "gem_frost", "gem_storm", "gem_void"]:
 				sockets[String(k)] = gem
+	enchantments = {}
+	if d.get("enchantments") is Dictionary:
+		for k in d["enchantments"]:
+			var e: Dictionary = d["enchantments"][k] if d["enchantments"][k] is Dictionary else {}
+			if String(e.get("stat","")) in ENCHANT_STATS and String(e.get("rarity","")) in ["common","rare","legendary"]:
+				enchantments[String(k)] = {"stat": String(e["stat"]), "rarity": String(e["rarity"]), "value": clampi(int(e.get("value",0)),0,40)}
 	tower_best_floor = clampi(int(d.get("tower_best_floor", 0)), 0, 9)
 	tower_clears = clampi(int(d.get("tower_clears", 0)), 0, 99999)
 	tower_smith_last_used = maxi(0, int(d.get("tower_smith_last_used", 0)))

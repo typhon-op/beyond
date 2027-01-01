@@ -792,7 +792,7 @@ func _st_cost_text(cost: Dictionary) -> String:
 # ---------- enchantment risk + gems/sockets ----------
 func _p2_socket_dmg() -> int:
 	var gem := String(progression.sockets.get(progression.equipped_weapon, ""))
-	return int(P2_GEMS[gem]["dmg"]) if P2_GEMS.has(gem) else 0
+	return (int(P2_GEMS[gem]["dmg"]) if P2_GEMS.has(gem) else 0) + progression.enchant_bonus("damage")
 
 
 func _p2_socket_def() -> int:

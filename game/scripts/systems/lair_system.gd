@@ -472,6 +472,7 @@ func _hero_screen() -> void:
 		progression.stat_value("spirit"), progression.stat_value("fortune"),
 		progression.hero_hp, progression.max_hp(), hero_damage(), progression.defence()]
 	# H03: stats/seals live here, not on the combat HUD.
+	body += ("\n" + progression.worn_sets_ar() if progression.worn_sets_ar() != "" else "")
 	body += "\nالسلاح: %s\nقتال: %d · سحر: %d · تعدين: %d · حدادة: %d\nالأختام: %s" % [
 		String(weapon()["name_ar"]), progression.skill_level("melee"), progression.skill_level("magic"),
 		progression.skill_level("mining"), progression.skill_level("smithing"),

@@ -57,7 +57,7 @@ func _gain_xp(skill: String, amount: int) -> void:
 			_mult += 0.10
 		amount = int(round(float(amount) * _mult))
 	if skill in ["melee", "magic"]:
-		var xp_mult := 1.0 + _pet_bonus("xp") + (0.10 if progression.equipped_helm == "crown_void" else 0.0)
+		var xp_mult := 1.0 + _pet_bonus("xp") + (0.10 if progression.equipped_helm == "crown_void" else 0.0) + (0.10 if progression.set_active("throne", 4) else 0.0)
 		amount = int(round(float(amount) * xp_mult))
 	var gained := progression.add_xp(skill, amount)
 	var stat_gained := progression.sync_stat_points()
@@ -80,7 +80,7 @@ func _strike_monster(m: Dictionary, mult: float, guaranteed: bool) -> bool:
 	if not guaranteed and not force_hit and rng.randi_range(1, 100) > hit_chance(acc, int(t["eva"])):
 		_floater("أخطأت", m["pos"])
 		return false
-	var crit_chance := 5 + (10 if String(w["type"]) == "piercing" else 0) + int(round(_pet_bonus("crit") * 100.0))
+	var crit_chance := 5 + (10 if String(w["type"]) == "piercing" else 0) + int(round(_pet_bonus("crit") * 100.0)) + progression.enchant_bonus("crit")
 	var crit := rng.randi_range(1, 100) <= crit_chance
 	var raw := float(hero_damage()) * mult * rng.randf_range(0.9, 1.1)
 	if crit:
@@ -1899,7 +1899,7 @@ func _polish_item_icon(id: String) -> String:
 		"mat_void_iron": "void_iron", "mat_ink_covenant": "contract_page", "mat_contract_page": "contract_page",
 		"crown_void": "crown_void", "item_seal_nail": "seal_nail", "lantern_brass": "lantern",
 		"lantern_brass_up": "lantern", "item_water_flask": "water_flask", "item_water_flask_big": "water_flask",
-		"armor_marsh_boots": "marsh_boots", "boots_spikes": "marsh_boots",
+		"armor_marsh_boots": "marsh_boots", "boots_spikes": "marsh_boots", "boots_bridge_ash": "marsh_boots", "trinket_anchor_chip": "lantern", "boots_shadow_silk": "marsh_boots", "trinket_mud_pearl": "lantern", "boots_sand_hide": "marsh_boots", "trinket_foundry_heart": "lantern", "boots_drowned_wood": "marsh_boots", "trinket_contract_seal": "lantern", "boots_void_thread": "marsh_boots", "trinket_whisper_page": "lantern", "armor_rootheart": "shade_cloth", "helm_rootheart": "crown_void", "boots_waste_ash": "marsh_boots", "trinket_root_small_heart": "lantern", "helm_nebula_lantern": "crown_void", "boots_mirror_crystal": "marsh_boots", "trinket_lantern_moth": "lantern", "armor_salt_crust": "shade_cloth", "helm_salt_crown": "crown_void", "boots_salt_brine": "marsh_boots", "trinket_spark_vent": "lantern", "armor_reed_silk": "shade_cloth", "helm_reed_bell": "crown_void", "boots_reed_silk": "marsh_boots", "trinket_bell_clapper": "lantern", "armor_anvil_iron": "shade_cloth", "helm_anvil": "crown_void", "boots_anvil_chain": "marsh_boots", "trinket_chain_link": "lantern", "armor_canyon_cloth": "shade_cloth", "helm_well_scribe": "crown_void", "boots_canyon_hide": "marsh_boots", "trinket_well_token": "lantern", "helm_balcony_seat": "crown_void", "boots_balcony": "marsh_boots", "trinket_veil_cat_bell": "lantern", "armor_tide_archive": "shade_cloth", "helm_tide_judge": "crown_void", "boots_tide_ink": "marsh_boots", "trinket_tide_rod": "lantern",
 		"gem_ember": "pristine_gem", "gem_shadow": "mythic_gem", "gem_copper": "pristine_gem",
 		"gem_mirage": "pristine_gem", "gem_frost": "pristine_gem", "gem_storm": "mythic_gem",
 		"gem_void": "mythic_gem", "item_enchant_protection": "shrine", "item_tower_key": "shard_covenant",

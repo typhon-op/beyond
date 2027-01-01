@@ -1127,6 +1127,7 @@ func _p2_open_enchant() -> void:
 				acts.append(["سحّر بحماية + %s (نجاح %d٪)" % [String(P2_GEMS[gid2]["name_ar"]), chance],
 					func() -> void: _p2_enchant_attempt(w, gid2, true); _p2_open_enchant()])
 				break
+	acts.append(["تسحير جديد للسلاح (عادي ٧٥٪/نادر ٢٠٪/أسطوري ٥٪)", func() -> void: _s02_offer(w)])
 	acts.append(["انحت جوهرة...", func() -> void: _p2_open_carve()])
 	acts.append(["ركّب جوهرة في السلاح/الدرع...", func() -> void: _p2_open_socket()])
 	acts.append(["اشترِ حجر حماية (٥٠٠ فلس)", func() -> void:
@@ -1140,6 +1141,13 @@ func _p2_open_enchant() -> void:
 	_vs_open_service("النحت والتسحير — مخاطرة", "سلاحك: %s (+%d) · نحت: %d · حماية: %d\nالفشل يستهلك الجوهرة؛ عند +٤ قد تنزل درجة. برج الحجاب فيه تسحير مضمون." % [
 		_p2_item_name(w), tier, progression.skill_level("carving"), progression.count("item_enchant_protection")], acts)
 
+
+func _s02_offer(item_id: String) -> void:
+	var old: Dictionary = progression.enchantments.get(item_id, {})
+	var new_e: Dictionary = progression.roll_enchant(rng)
+	_vs_open_service("تسحير جديد — اختر", "القديم: %s\nالجديد: %s" % [progression.enchant_text_ar(old), progression.enchant_text_ar(new_e)], [
+		["استبدل بالجديد", func() -> void: progression.apply_enchant(item_id, new_e); autosave(); _p2_open_enchant()],
+		["احتفظ بالقديم", func() -> void: _p2_open_enchant()]])
 
 func _p2_open_carve() -> void:
 	var acts: Array = []
@@ -1250,7 +1258,7 @@ func _p2_toggle_mount() -> bool:
 
 
 func _p2_speed_mult() -> float:
-	var mult := 1.0
+	var mult := 1.0 + float(progression.enchant_bonus("speed")) / 100.0
 	if progression.active_pet == "pet_sahd_falcon":
 		mult *= 1.05
 	if p2_mounted and progression.active_mount != "":
@@ -1262,6 +1270,7 @@ func _p2_speed_mult() -> float:
 
 
 func _p2_gather_bonus() -> int:
+	if rng.randf() < float(progression.enchant_bonus("loot"))/100.0: return 1
 	if progression.active_pet == "pet_copper_crab" and rng.randf() < 0.25 + 0.05 * float(_p2_pet_level("pet_copper_crab")):
 		_floater("السرطان وجد زيادة!", progression.player_pos, Color("#9FE8C8"))
 		return 1
