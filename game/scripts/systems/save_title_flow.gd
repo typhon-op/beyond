@@ -326,6 +326,9 @@ func interact() -> String:
 		var vs_first := _vs_interact()
 		if vs_first != "":
 			return vs_first
+	var v02 := _v02_interact()
+	if v02 != "":
+		return v02
 	var mx := _mx_interact()
 	if mx != "":
 		return mx
@@ -443,7 +446,7 @@ func _reset_world_state() -> void:
 	# Playtest Bug 2: fresh game must reset world, not only progression.
 	for m in monsters:
 		var t: Dictionary = MONSTER_TYPES[m["type"]]
-		m["hp"] = int(t["hp"]); m["max_hp"] = int(t["hp"]); m["shield"] = int(t["shield"])
+		m["hp"] = int(float(t["hp"]) * float(m.get("hp_mult", 1.0))); m["max_hp"] = m["hp"]; m["shield"] = int(t["shield"])
 		m["pos"] = m["spawn"]; m["alive"] = true; m["state"] = "idle"
 		m["timer"] = 0.0; m["cooldown"] = 0.0; m["respawn"] = 0.0
 		m["stun"] = 0.0; m["stun_immune"] = 0.0; m["stagger"] = 0.0; m["flash"] = 0.0

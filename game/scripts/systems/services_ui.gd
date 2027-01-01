@@ -97,6 +97,7 @@ func _build_world() -> void:
 	_p2_build_world() # v1.1 phase2 tower/stable/pets/mounts (append-only)
 	_fr_build_world() # final push East/events (append-only)
 	_lair_build_doors() # v2.3 boss lair doors
+	_v02_build_world() # V02 valley layout
 	hero = _sprite("res://assets/sprites/btv_char_hero_idle_down_v01.png", progression.player_pos - Vector2(32, 96))
 	hero.visible = true
 	hero.modulate = Color(1.10, 1.06, 1.0) # hero reads against ground
@@ -198,6 +199,92 @@ func _vs_build_world() -> void:
 	add_child(lantern_light)
 
 
+# ---- V02 valley layout: landmark, 2 side paths, shortcut, cave, elite, lore ----
+const V02_LANDMARK := Vector2(1500, 110)
+const V02_CAVE := Vector2(1880, 150)
+const V02_ELITE := Vector2(1810, 230)
+const V02_SHORTCUT_WEST := Vector2(950, 720)
+const V02_SHORTCUT_EAST := Vector2(1900, 720)
+const V02_LORE := [
+	{"id": "v02_lore_anchor", "pos": Vector2(1050, 180), "text": "لوح المرساة: «أربع مراسٍ باردة تُمسك الجسر. اكسرها، يسقط الدرع.»"},
+	{"id": "v02_lore_toll", "pos": Vector2(1400, 720), "text": "لوح الرسم: «حارس الجسر لا يطلب مالًا. يطلب أن تعود أخفّ مما جئت.»"},
+	{"id": "v02_lore_cave", "pos": Vector2(1720, 180), "text": "نقشٌ على الصخر: «خلف أشجار الرماد، كهفٌ نسيه الرسم. فيه جمرٌ لا يبرد.»"},
+]
+
+func _v02_build_world() -> void:
+	# tall landmark, culling-exempt, seen from hub approach
+	_mx_landmark("btv_prop_chain_anchor_v01", V02_LANDMARK, 7.0)
+	_mx_landmark("btv_prop_bridge_gate_v01", V02_LANDMARK + Vector2(0, 90), 3.0)
+	# two side paths: north to cave/elite, south to lore/shortcut
+	for x in range(880, 1920, 64):
+		_sprite("res://assets/sprites/btv_tile_ruined_stone_v01.png", Vector2(x, 168), 1.0, -95)
+		_sprite("res://assets/sprites/btv_tile_ruined_stone_v01.png", Vector2(x, 708), 1.0, -95)
+	# hidden cave: dark gate behind ash trees, cache inside
+	var cave := _vs_prop("btv_prop_bridge_gate_v01", V02_CAVE, 3.0)
+	cave.modulate = Color(0.25, 0.22, 0.30)
+	for off in [Vector2(-90, 30), Vector2(90, 30), Vector2(0, 80)]:
+		_vs_prop("btv_prop_ash_tree_v01", V02_CAVE + off, 2.5)
+	_vs_prop("btv_mx_prop_secret_cache_v01", V02_CAVE + Vector2(0, -70), 1.5)
+	# elite guarding cave mouth
+	_add_monster("dancer", V02_ELITE)
+	var elite: Dictionary = monsters[monsters.size() - 1]
+	elite["elite"] = true
+	elite["hp_mult"] = 6.0
+	elite["hp"] = int(elite["hp"]) * 6
+	elite["max_hp"] = elite["hp"]
+	(elite["poly"] as Sprite2D).modulate = Color(1.3, 0.75, 0.55)
+	(elite["poly"] as Sprite2D).scale *= 1.35
+	# lore tablets + shortcut doors
+	for lore in V02_LORE:
+		_vs_prop("btv_prop_archive_pillar_v01", lore["pos"], 1.2)
+	_vs_prop("btv_prop_bridge_gate_v01", V02_SHORTCUT_WEST, 2.0)
+	_vs_prop("btv_prop_bridge_gate_v01", V02_SHORTCUT_EAST, 2.0)
+
+func _v02_prompt() -> String:
+	var pos := progression.player_pos
+	for lore in V02_LORE:
+		if pos.distance_to(lore["pos"]) <= 80.0: return "تفاعل: اقرأ النقش"
+	if pos.distance_to(V02_CAVE) <= 90.0:
+		return "الكهف فارغ الآن" if narrative.lore_flags.get("v02_cave_looted", false) else "تفاعل: ادخل الكهف المخفي"
+	if pos.distance_to(V02_SHORTCUT_EAST) <= 90.0:
+		return "تفاعل: اعبر المختصر إلى أول الوادي" if narrative.lore_flags.get("v02_shortcut_open", false) else "تفاعل: افتح المختصر من هذه الجهة"
+	if pos.distance_to(V02_SHORTCUT_WEST) <= 90.0:
+		return "تفاعل: اعبر المختصر إلى آخر الوادي" if narrative.lore_flags.get("v02_shortcut_open", false) else "باب مختصر مغلق — يُفتح من الجهة البعيدة"
+	return ""
+
+func _v02_interact() -> String:
+	var pos := progression.player_pos
+	for lore in V02_LORE:
+		if pos.distance_to(lore["pos"]) <= 80.0:
+			narrative.lore_flags[String(lore["id"])] = true
+			_update_hud(String(lore["text"]))
+			play_sfx("ui_click")
+			autosave()
+			return String(lore["id"])
+	if pos.distance_to(V02_CAVE) <= 90.0 and not narrative.lore_flags.get("v02_cave_looted", false):
+		narrative.lore_flags["v02_cave_looted"] = true
+		progression.add_item("mat_ember_iron", 2)
+		progression.add_item("item_potion", 1)
+		_update_hud("كهفٌ مخفي خلف أشجار الرماد: حديد جمر ×٢ وجرعة شفاء.")
+		play_sfx("pickup")
+		autosave()
+		return "v02_cave"
+	if pos.distance_to(V02_SHORTCUT_EAST) <= 90.0:
+		if not narrative.lore_flags.get("v02_shortcut_open", false):
+			narrative.lore_flags["v02_shortcut_open"] = true
+			_update_hud("فتحتَ المختصر من الجهة البعيدة. صار الطريق قصيرًا.")
+			play_sfx("pickup")
+			autosave()
+			return "v02_shortcut_opened"
+		progression.player_pos = V02_SHORTCUT_WEST + Vector2(0, 80)
+		autosave()
+		return "v02_shortcut_west"
+	if pos.distance_to(V02_SHORTCUT_WEST) <= 90.0 and narrative.lore_flags.get("v02_shortcut_open", false):
+		progression.player_pos = V02_SHORTCUT_EAST + Vector2(0, 80)
+		autosave()
+		return "v02_shortcut_east"
+	return ""
+
 func _vs_build_hud(layer: CanvasLayer) -> void:
 	# boss bar top-center
 	boss_bar_bg = ColorRect.new(); boss_bar_bg.position = Vector2(330, 18); boss_bar_bg.size = Vector2(580, 26)
@@ -283,6 +370,8 @@ func _vs_toggle_minimap() -> void:
 
 
 func _vs_prompt() -> String:
+	var v02 := _v02_prompt()
+	if v02 != "": return v02
 	var pos := progression.player_pos
 	if fishing_state == "bite": return "تفاعل الآن! السمكة تعضّ!"
 	if fishing_state == "cast": return "تنتظر... الماء يسمع."

@@ -148,7 +148,7 @@ func _update_monster(m: Dictionary, delta: float) -> void:
 	if not m["alive"]:
 		m["respawn"] = float(m["respawn"]) - delta
 		if float(m["respawn"]) <= 0.0 and not m.get("summoned", false) and progression.player_pos.distance_to(m["spawn"]) > 320.0:
-			m["hp"] = int(t["hp"]); m["shield"] = int(t["shield"]); m["pos"] = m["spawn"]
+			m["hp"] = int(float(t["hp"]) * float(m.get("hp_mult", 1.0))); m["shield"] = int(t["shield"]); m["pos"] = m["spawn"]
 			m["alive"] = true; m["state"] = "idle"
 			m["buildup"] = {"blunt": 0.0, "slashing": 0.0, "piercing": 0.0}
 			m["poison_stacks"] = 0
