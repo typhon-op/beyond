@@ -119,15 +119,15 @@ func _run() -> void:
 	main._sync_monster(fm)
 	fm["pos"] = Vector2(31040, 31000)
 	main._sync_monster(fm)
-	check(not fspr.flip_h, "p1-7 mob moving right faces right")
+	check(not fspr.flip_h and fspr.texture.resource_path.contains("_right_v04"), "p1-7 mob moving right faces right")
 	var right_x := fspr.position.x
 	fm["pos"] = Vector2(31000, 31000)
 	main._sync_monster(fm)
-	check(fspr.flip_h, "p1-7 mob moving left faces left")
+	check(not fspr.flip_h and fspr.texture.resource_path.contains("_left_v04"), "p1-7 mob moving left faces left (directional art, no flip)")
 	check(absf((fspr.position.x + fspr.texture.get_width() * fspr.scale.x * 0.5) - 31000.0) < 0.01, "p1-7 flipped mob stays feet-centred")
 	fm["pos"] = Vector2(31000, 31040)
 	main._sync_monster(fm)
-	check(fspr.flip_h, "p1-7 vertical move keeps last facing")
+	check(fspr.texture.resource_path.contains("_down_v04"), "p1-7 vertical move faces down")
 	check(right_x > 31000.0, "p1-7 right-facing anchor sanity")
 
 	# Warden frame wiring + signature attack once per phase.
@@ -153,10 +153,10 @@ func _run() -> void:
 			b["flash"] = 0.0
 			b["pos"] = b["pos"] + Vector2(-80, 0)
 			main._p17_sync_warden(key)
-			check(spr.flip_h, "p1-7 warden moving left flips " + key)
+			check(spr.texture.resource_path.contains("_left_v04"), "p1-7 warden moving left faces left " + key)
 			b["pos"] = b["pos"] + Vector2(160, 0)
 			main._p17_sync_warden(key)
-			check(not spr.flip_h, "p1-7 warden moving right flips back " + key)
+			check(not spr.flip_h and spr.texture.resource_path.contains("_right_v04"), "p1-7 warden moving right faces right " + key)
 
 			# Signature is phase-gated: repeat calls in one phase do not refire.
 			main._bm_clear()

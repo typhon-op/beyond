@@ -242,6 +242,88 @@ func _tex(path: String) -> Texture2D:
 	return tex
 
 
+# ---------- 4-orientation sprites (Lucas: every boss/NPC/mob) ----------
+# Directional art exists for idle/move_1/move_2 (monsters+bosses) and idle
+# (NPCs): <base>_<frame>_<up|down|left|right>_v04.png. Attack/telegraph/
+# hurt/death have no directional variants, so those flip for left only.
+func _orient_from_delta(delta: Vector2, prev: String) -> String:
+	if delta.length() < 0.20:
+		return prev if prev in ["up", "down", "left", "right"] else "down"
+	# Hysteresis: near-diagonal movement keeps the previous axis.
+	if absf(delta.x) > absf(delta.y) * 1.15:
+		return "right" if delta.x > 0.0 else "left"
+	if absf(delta.y) > absf(delta.x) * 1.15:
+		return "down" if delta.y > 0.0 else "up"
+	if prev in ["left", "right"] and absf(delta.x) > 0.20:
+		return "right" if delta.x > 0.0 else "left"
+	if prev in ["up", "down"] and absf(delta.y) > 0.20:
+		return "down" if delta.y > 0.0 else "up"
+	return "right" if absf(delta.x) >= absf(delta.y) and delta.x > 0.0 else ("left" if absf(delta.x) >= absf(delta.y) else ("down" if delta.y > 0.0 else "up"))
+
+
+func _track_orientation(e: Dictionary) -> String:
+	# Updates e["orient"]/e["prev_pos"]/e["face_left"] from movement since
+	# the last sync; returns the current orientation.
+	var pos: Vector2 = e.get("pos", Vector2.ZERO)
+	var prev_pos: Vector2 = e.get("prev_pos", pos)
+	var orient := _orient_from_delta(pos - prev_pos, String(e.get("orient", "down")))
+	e["orient"] = orient
+	e["prev_pos"] = pos
+	e["face_left"] = orient == "left"
+	return orient
+
+
+func _dir_frame_path(base: String, frame: String, orient: String) -> String:
+	# Directional path when that art exists, else the plain frame (v04, then v01).
+	if frame in ["idle", "move_1", "move_2"]:
+		var dp := "res://assets/sprites/%s_%s_%s_v04.png" % [base, frame, orient]
+		if _res_exists(dp):
+			return dp
+	var p04 := "res://assets/sprites/%s_%s_v04.png" % [base, frame]
+	if _res_exists(p04):
+		return p04
+	return "res://assets/sprites/%s_%s_v01.png" % [base, frame]
+
+
+func _apply_orientation(spr: Sprite2D, e: Dictionary) -> void:
+	# Post-process a boss sprite whose texture was set by its AI state:
+	# swap idle/move to the directional variant, flip other frames for left.
+	if spr == null or spr.texture == null:
+		return
+	var orient := _track_orientation(e)
+	var path := spr.texture.resource_path
+	var file := path.get_file().trim_suffix(".png")
+	for frame in ["move_1", "move_2", "idle"]:
+		if file.ends_with("_" + frame + "_v04") or file.ends_with("_" + frame + "_v01"):
+			var base := file.substr(0, file.length() - frame.length() - 5)
+			var dp := _dir_frame_path(base, frame, orient)
+			if dp != path and _res_exists(dp):
+				spr.texture = _tex(dp)
+			spr.flip_h = false # directional art already faces its way
+			return
+	spr.flip_h = orient == "left"
+
+
+func _npc_orient(spr: Sprite2D, delta: Vector2) -> void:
+	# NPC idle art is directional; derive the base from the live texture once.
+	if spr == null or spr.texture == null:
+		return
+	if not spr.has_meta("npc_base"):
+		var file := spr.texture.resource_path.get_file().trim_suffix(".png")
+		for suffix in ["_idle_up_v04", "_idle_down_v04", "_idle_left_v04", "_idle_right_v04", "_idle_v04", "_idle_v05", "_idle_v01"]:
+			if file.ends_with(suffix):
+				spr.set_meta("npc_base", file.substr(0, file.length() - suffix.length()))
+				break
+		if not spr.has_meta("npc_base"):
+			return
+	var orient := _orient_from_delta(delta, String(spr.get_meta("npc_orient", "down")))
+	spr.set_meta("npc_orient", orient)
+	var dp := "res://assets/sprites/%s_idle_%s_v04.png" % [String(spr.get_meta("npc_base")), orient]
+	if _res_exists(dp):
+		spr.texture = _tex(dp)
+	spr.flip_h = false
+
+
 func _weapon_icon_path(wid: String) -> String:
 	# Premium v04 weapon icons wired to inventory/HUD (fallbacks share a painted cousin).
 	var m := {"wpn_cold_hammer": "builder_hammer", "wpn_crossing_hammer": "builder_hammer",

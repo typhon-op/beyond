@@ -108,6 +108,13 @@ func _sprite(path: String, pos: Vector2, scale2 := 2.0, z := 0) -> Sprite2D:
 	sp.scale = Vector2(scale2, scale2)
 	sp.position = pos
 	sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if "_v04" in path else CanvasItem.TEXTURE_FILTER_NEAREST
+	if ("btv_npc_" in path or "btv_boss_" in path or "btv_mon_" in path) and "_idle_v04.png" in path:
+		# 4-orientation default: actors face down until movement says otherwise.
+		var down_path := path.replace("_idle_v04.png", "_idle_down_v04.png")
+		if _res_exists(down_path):
+			sp.texture = _tex(down_path)
+		if "btv_npc_" in path:
+			_npc_orient(sp, Vector2.ZERO)
 	# v1.1 chunk culling: ground tiles are registered, not added; _mx_chunk_manager
 	# spawns only chunks within 1400px of hero (map-expansion.md performance gate).
 	if z <= -60 and ("btv_tile_" in path or "btv_mx_tile_" in path):
@@ -158,6 +165,8 @@ func _resolve_collision() -> void:
 
 func _vs_prop(file: String, pos: Vector2, sc := 2.0) -> Sprite2D:
 	var spr := _sprite("res://assets/sprites/%s.png" % file, pos - Vector2(16 * sc, 24 * sc), sc)
+	if "btv_npc_" in file and "_idle" in file:
+		_npc_orient(spr, Vector2.ZERO) # static NPCs face down until they move
 	prop_sprites.append({"pos": pos, "spr": spr})
 	return spr
 
@@ -678,8 +687,12 @@ func _fr_update_schedules() -> void:
 	for key in fr_town_npc_sprites:
 		var parts = String(key).split(":")
 		var np = _fr_npc_pos(parts[0], int(parts[1]))
-		(fr_town_npc_sprites[key]["spr"] as Sprite2D).position = np - Vector2(32, 96)
-		(fr_town_npc_sprites[key]["label"] as Label).position = np + Vector2(-200, -145)
+		var entry: Dictionary = fr_town_npc_sprites[key]
+		# 4-orientation: face the way the schedule move travelled.
+		_npc_orient(entry["spr"] as Sprite2D, np - (entry.get("pos", np) as Vector2))
+		entry["pos"] = np
+		(entry["spr"] as Sprite2D).position = np - Vector2(32, 96)
+		(entry["label"] as Label).position = np + Vector2(-200, -145)
 
 func _fr_rep(mercy: int, awe: int, rumor := "") -> void:
 	progression.lw_mercy = clampi(progression.lw_mercy + mercy, -100, 100)
@@ -1150,6 +1163,8 @@ func _ui_ground_add(sp: Sprite2D) -> void:
 func _vf2_prop(path: String, base: Vector2, sc: float) -> Sprite2D:
 	var sp := Sprite2D.new()
 	sp.texture = _tex(path)
+	if "btv_npc_" in path and "_idle" in path:
+		_npc_orient(sp, Vector2.ZERO) # guards face down until patrol moves them
 	sp.centered = false
 	sp.scale = Vector2(sc, sc)
 	var sz := sp.texture.get_size() * sc

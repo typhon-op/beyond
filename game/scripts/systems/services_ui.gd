@@ -312,8 +312,11 @@ func _v03_build_world() -> void:
 func _v03_update_schedules() -> void:
 	for id in v03_sprites:
 		var np := _v03_pos(String(id))
-		(v03_sprites[id]["spr"] as Sprite2D).position = np - Vector2(32, 96)
-		(v03_sprites[id]["label"] as Label).position = np + Vector2(-200, -145)
+		var entry: Dictionary = v03_sprites[id]
+		_npc_orient(entry["spr"] as Sprite2D, np - (entry.get("pos", np) as Vector2))
+		entry["pos"] = np
+		(entry["spr"] as Sprite2D).position = np - Vector2(32, 96)
+		(entry["label"] as Label).position = np + Vector2(-200, -145)
 
 func _fr_update_schedules() -> void:
 	super()
@@ -1624,7 +1627,7 @@ func _vs_boss_update(delta: float) -> void:
 	for k in cds: cds[k] = maxf(0.0, float(cds[k]) - delta)
 	boss["flash"] = maxf(0.0, float(boss["flash"]) - delta)
 	var spr := boss["spr"] as Sprite2D
-	spr.position = boss["pos"] - Vector2(48, 144)
+	spr.position = boss["pos"] - Vector2(96, 190) # L4: 256px v04 frame at 0.75, feet anchored
 	spr.z_index = _depth_z(boss["pos"].y)
 	spr.modulate = Color(2,2,2) if float(boss["flash"]) > 0.0 else (Color(0.75,0.85,1.0,0.8) if boss["echo"] else Color.WHITE)
 	for a in boss["anchors"]: # P0-4: anchors pulse warm so the weakness reads at a glance
@@ -1634,6 +1637,7 @@ func _vs_boss_update(delta: float) -> void:
 	if float(boss["stagger"]) > 0.0:
 		boss["stagger"] = float(boss["stagger"]) - delta
 		spr.texture = _tex("res://assets/sprites/btv_boss_haris_aljisr_hurt_v01.png")
+		_apply_orientation(spr, boss)
 		return
 	boss["timer"] = float(boss["timer"]) - delta
 	var dist := progression.player_pos.distance_to(boss["pos"])
@@ -1721,6 +1725,7 @@ func _vs_boss_update(delta: float) -> void:
 			if float(boss["timer"]) <= 0.0:
 				boss["state"] = "chase"
 	if float(boss["flash"]) > 0.0: spr.texture = _tex("res://assets/sprites/btv_boss_haris_aljisr_hurt_v01.png") # A03 hit frame
+	_apply_orientation(spr, boss) # 4-orientation idle/move swap
 
 
 func _mx_build_hud(layer: CanvasLayer) -> void:

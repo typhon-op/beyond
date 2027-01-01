@@ -537,6 +537,7 @@ func _ra_boss_update(key: String, delta: float) -> void:
 			if float(b["timer"]) <= 0.0:
 				b["state"] = "chase"
 	if float(b["flash"]) > 0.0: spr.texture = _tex("res://assets/sprites/%s_hurt_v01.png" % def["file"]) # A03 hit frame over flash tint
+	_apply_orientation(spr, b) # 4-orientation idle/move swap
 
 
 func _rb_monster_strike(m: Dictionary, dist: float, to_hero: Vector2) -> void:
@@ -744,6 +745,7 @@ func _rb_boss_update(key: String, delta: float) -> void:
 			if float(b["timer"]) <= 0.0:
 				b["state"] = "chase"
 	if float(b["flash"]) > 0.0: spr.texture = _tex("res://assets/sprites/%s_hurt_v01.png" % def["file"]) # A03
+	_apply_orientation(spr, b) # 4-orientation idle/move swap
 
 
 func _rc_monster_strike(m: Dictionary, dist: float, to_hero: Vector2) -> void:
@@ -999,6 +1001,7 @@ func _rc_boss_update(key: String, delta: float) -> void:
 			if float(b["timer"]) <= 0.0:
 				b["state"] = "chase"
 	if float(b["flash"]) > 0.0: spr.texture = _tex("res://assets/sprites/%s_hurt_v01.png" % def["file"]) # A03
+	_apply_orientation(spr, b) # 4-orientation idle/move swap
 
 
 func _mx_travel_menu(page: int) -> void:
@@ -1697,19 +1700,16 @@ func _p2_vt_boss_ai(delta: float) -> void:
 	b["exposed"] = maxf(0.0, float(b["exposed"]) - delta)
 	b["cooldown"] = maxf(0.0, float(b["cooldown"]) - delta)
 	var spr := b["spr"] as Sprite2D
-	# P1-7: tower bosses use their own frame set and face their travel.
-	var _vt_dx: float = (b["pos"] as Vector2).x - (b.get("prev_pos", b["pos"]) as Vector2).x
-	if _vt_dx < -0.20: b["face_left"] = true
-	elif _vt_dx > 0.20: b["face_left"] = false
-	b["prev_pos"] = b["pos"]
-	spr.flip_h = bool(b.get("face_left", true))
+	# 4-orientation: tower bosses face their travel direction.
+	var _vt_orient := _track_orientation(b)
 	var _vt_frame := "idle"
 	if float(b["flash"]) > 0.0: _vt_frame = "hurt"
 	elif Time.get_ticks_msec() - int(b.get("anim_atk_msec", -10000)) < 380: _vt_frame = "attack" # A03 strike frame
 	elif float(b.get("telegraph", 0.0)) > 0.0: _vt_frame = "telegraph"
 	elif (b["pos"] as Vector2).distance_to(progression.player_pos) > 90.0: _vt_frame = "move_2" if int(Time.get_ticks_msec() / 300) % 2 == 0 else "move_1"
-	var _vt_path := "res://assets/sprites/%s_%s_v04.png" % [String(b.get("file", "btv_boss_haris_aljisr")), _vt_frame]
+	var _vt_path := _dir_frame_path(String(b.get("file", "btv_boss_haris_aljisr")), _vt_frame, _vt_orient)
 	if ResourceLoader.exists(_vt_path): spr.texture = _tex(_vt_path)
+	spr.flip_h = _vt_orient == "left" and not ("_%s_v04.png" % _vt_orient in _vt_path)
 	spr.position = (b["pos"] as Vector2) - Vector2(96, 192)
 	spr.z_index = _depth_z((b["pos"] as Vector2).y)
 	spr.modulate = Color(2, 2, 2) if float(b["flash"]) > 0.0 else Color.WHITE
@@ -2262,7 +2262,7 @@ func _p21_tick() -> void:
 		var pos := _p21_guard_pos(String(g["tid"]), int(g["idx"]), t)
 		var spr := g["spr"] as Sprite2D
 		if spr and is_instance_valid(spr):
-			spr.flip_h = pos.x < (g["pos"] as Vector2).x - 0.01
+			_npc_orient(spr, pos - (g["pos"] as Vector2)) # 4-orientation patrol
 			spr.position = pos - Vector2(64, 192) * VFQ_CHAR_SCALE
 			spr.z_index = _depth_z(pos.y)
 			_vfq_shadow("p21_guard_%s_%d" % [g["tid"], int(g["idx"])], pos, 30.0, spr.z_index - 1)

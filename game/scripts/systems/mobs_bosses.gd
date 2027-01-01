@@ -118,14 +118,9 @@ func _sync_monster(m: Dictionary) -> void:
 	var t: Dictionary = MONSTER_TYPES[m["type"]]
 	var size: Vector2 = t["size"]
 	var spr := m["poly"] as Sprite2D
-	# P1-7 facing: remember horizontal travel with hysteresis so side-view
-	# mobs never walk backwards; vertical/idle movement keeps last facing.
+	# 4-orientation: facing follows the dominant movement axis (Lucas).
 	var _prev_pos: Vector2 = m.get("prev_pos", m["pos"])
-	var _dx: float = (m["pos"] as Vector2).x - _prev_pos.x
-	if _dx < -0.20: m["face_left"] = true
-	elif _dx > 0.20: m["face_left"] = false
-	m["prev_pos"] = m["pos"]
-	spr.flip_h = bool(m.get("face_left", false))
+	var _orient := _track_orientation(m)
 	# A03: AI moves mobs while state stays "idle" (and strafe/dash/recover
 	# had no frame), so derive move from actual displacement, held briefly
 	# so a second sync in the same frame cannot flicker back to idle.
@@ -144,8 +139,10 @@ func _sync_monster(m: Dictionary) -> void:
 	elif String(m["state"]) == "recover" and _res_exists("res://assets/sprites/btv_mon_%s_attack_v04.png" % m["file"]): _frame = "attack"
 	elif _moving or String(m["state"]) in ["chase", "move", "wander", "strafe"]: _frame = "move_2" if int(_now / 280) % 2 == 0 else "move_1"
 	if m["alive"]: m["anim_death_msec"] = 0
-	var _tp := "res://assets/sprites/btv_mon_%s_%s_v04.png" % [m["file"], _frame]
-	spr.texture = _tex(_tp if _res_exists(_tp) else "res://assets/sprites/btv_mon_%s_%s_v01.png" % [m["file"], _frame] if _res_exists("res://assets/sprites/btv_mon_%s_%s_v01.png" % [m["file"], _frame]) else "res://assets/sprites/btv_mon_%s_idle_v01.png" % m["file"])
+	var _tp := _dir_frame_path("btv_mon_%s" % m["file"], _frame, _orient)
+	spr.texture = _tex(_tp if _res_exists(_tp) else "res://assets/sprites/btv_mon_%s_idle_v01.png" % m["file"])
+	# Directional idle/move art faces its way; other frames flip for left.
+	spr.flip_h = _orient == "left" and not ("_%s_v04.png" % _orient in _tp)
 	spr.position = m["pos"] - Vector2(spr.texture.get_width() * spr.scale.x * 0.5, spr.texture.get_height() * spr.scale.y) # feet anchored (vfq), after frame swap
 	spr.visible = true # death frame shows; cleanup hides
 	spr.z_index = _depth_z(m["pos"].y)
@@ -178,7 +175,7 @@ func _vs_boss_reset() -> void:
 	if boss_bar: boss_bar.visible = false; boss_bar_bg.visible = false; boss_name_label.visible = false
 	if music_region == "boss":
 		_set_music(region if region != "" else "valley")
-	var spr := _sprite("res://assets/sprites/btv_boss_haris_aljisr_idle_v01.png", boss["pos"] - Vector2(48, 144), 3.0)
+	var spr := _sprite("res://assets/sprites/btv_boss_haris_aljisr_idle_v01.png", boss["pos"] - Vector2(96, 190), 3.0) # L4 feet anchored
 	if echo: spr.modulate = Color(0.75, 0.85, 1.0, 0.8)
 	boss["spr"] = spr
 	for ap in [Vector2(1980, 380), Vector2(2310, 380), Vector2(1980, 520), Vector2(2310, 520)]:
@@ -270,11 +267,7 @@ func _p17_sync_warden(key: String) -> void:
 		return
 	var def: Dictionary = FR_WARDENS[key]
 	var spr := b["spr"] as Sprite2D
-	var dx: float = (b["pos"] as Vector2).x - (b.get("prev_pos", b["pos"]) as Vector2).x
-	if dx < -0.20: b["face_left"] = true
-	elif dx > 0.20: b["face_left"] = false
-	b["prev_pos"] = b["pos"]
-	spr.flip_h = bool(b.get("face_left", false))
+	var orient := _track_orientation(b) # 4-orientation by movement
 	var frame := "idle"
 	if not b.get("alive", false): frame = "death_1"
 	elif float(b.get("flash", 0.0)) > 0.0: frame = "hurt"
@@ -282,10 +275,11 @@ func _p17_sync_warden(key: String) -> void:
 	elif String(b.get("state", "idle")) == "telegraph": frame = "telegraph"
 	elif fr_warden_active == key and (b["pos"] as Vector2).distance_to(progression.player_pos) > 105.0:
 		frame = "move_2" if int(Time.get_ticks_msec() / 300) % 2 == 0 else "move_1"
-	var path := "res://assets/sprites/%s_%s_v04.png" % [String(def["file"]), frame]
+	var path := _dir_frame_path(String(def["file"]), frame, orient)
 	if not ResourceLoader.exists(path):
 		path = "res://assets/sprites/%s_idle_v03.png" % String(def["file"])
 	spr.texture = _tex(path)
+	spr.flip_h = orient == "left" and not ("_%s_v04.png" % orient in path)
 	spr.scale = Vector2(0.75, 0.75)
 	spr.position = (b["pos"] as Vector2) - Vector2(96, 192) # 256px frame, feet anchored
 	spr.z_index = _depth_z((b["pos"] as Vector2).y)
