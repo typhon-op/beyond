@@ -31,7 +31,9 @@ func _run() -> void:
 	# per-region boss pitch variant + explore reset
 	main._set_ambience("throne", true)
 	main._set_music("boss")
-	check(absf(main.music_players[main.music_current].pitch_scale - 0.90) < 0.001, "A05 boss pitch throne variant")
+	check(absf(main.music_players[main.music_current].pitch_scale - 1.0) < 0.001, "D1 unique boss theme pitch 1.0")
+	for r in ["valley","forest","marsh","desert","heights","ruins","throne","waste"]:
+		check(ResourceLoader.exists("res://assets/audio/mus_boss_" + r + "_loop.ogg"), "D1 boss theme " + r)
 	main._set_music("valley")
 	check(absf(main.music_players[main.music_current].pitch_scale - 1.0) < 0.001, "A05 explore pitch reset")
 	# region walk mid-boss keeps boss music; instant teleport resets

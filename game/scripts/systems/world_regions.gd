@@ -45,14 +45,19 @@ func _set_music(new_region: String, instant := false) -> void:
 	var next_i := 1 - music_current if music_current >= 0 else 0
 	var incoming: AudioStreamPlayer = music_players[next_i]
 	var mus_file: String = _fr_parent_region(new_region) if _fr_parent_region(new_region) in ["hub","valley","forest","marsh","desert","heights","ruins","throne","waste","boss"] else "valley"
+	# D1 Nour: unique boss theme per arena region, fallback shared loop
+	if mus_file == "boss":
+		var boss_region: String = _fr_parent_region(amb_region)
+		if boss_region in ["valley","forest","marsh","desert","heights","ruins","throne","waste"] and ResourceLoader.exists("res://assets/audio/mus_boss_%s_loop.ogg" % boss_region):
+			mus_file = "boss_" + boss_region
 	var stream: AudioStream = _stream("res://assets/audio/mus_%s_loop.ogg" % mus_file)
 	if stream is AudioStreamOggVorbis:
 		(stream as AudioStreamOggVorbis).loop = true
 	incoming.stream = stream
 	# A05: one shared boss composition, pitched per fight region so each
 	# boss/warden arena reads differently; explore loops always reset to 1.0.
-	incoming.pitch_scale = {"valley": 0.97, "forest": 0.94, "marsh": 0.92, "desert": 1.0, "heights": 1.03, "ruins": 0.95, "throne": 0.90, "waste": 0.88, "hub": 1.0}.get(_fr_parent_region(amb_region), 1.0) if mus_file == "boss" else 1.0
-	var mus_gain: float = {"boss": 1.5, "throne": -0.1, "desert": -0.2, "waste": -0.5, "hub": -1.1, "marsh": -1.5, "ruins": -1.7, "valley": -1.8, "forest": -1.9, "heights": -2.5}.get(mus_file, 0.0)
+	incoming.pitch_scale = 1.0
+	var mus_gain: float = 1.5 if mus_file.begins_with("boss") else {"throne": -0.1, "desert": -0.2, "waste": -0.5, "hub": -1.1, "marsh": -1.5, "ruins": -1.7, "valley": -1.8, "forest": -1.9, "heights": -2.5}.get(mus_file, 0.0)
 	incoming.volume_db = mus_gain if instant else -40.0
 	incoming.play()
 	if music_current >= 0:
