@@ -20,6 +20,7 @@ func _ready() -> void:
 	await get_tree().process_frame # loading screen paints before heavy work
 	_vrisk_boot_stage("الإعدادات والصوت", 0.15)
 	_load_settings()
+	_r03_bind_gamepad() # R03
 	_setup_audio()
 	_apply_settings()
 	await get_tree().process_frame
@@ -210,7 +211,47 @@ func _physics_process(delta: float) -> void:
 		floaters.erase(f)
 
 
+func _r03_bind_gamepad() -> void:
+	# R03: runtime InputMap so keyboard/touch unchanged; pad verbs share actions.
+	var btns := {"attack": JOY_BUTTON_RIGHT_SHOULDER, "dodge": JOY_BUTTON_B, "interact": JOY_BUTTON_A,
+		"heavy": JOY_BUTTON_Y, "swap_weapon": JOY_BUTTON_LEFT_SHOULDER, "craft": JOY_BUTTON_X,
+		"pause_game": JOY_BUTTON_START, "move_left": JOY_BUTTON_DPAD_LEFT, "move_right": JOY_BUTTON_DPAD_RIGHT,
+		"move_up": JOY_BUTTON_DPAD_UP, "move_down": JOY_BUTTON_DPAD_DOWN}
+	for action in btns:
+		var ev := InputEventJoypadButton.new(); ev.button_index = btns[action]; ev.device = -1
+		if not InputMap.action_has_event(action, ev): InputMap.action_add_event(action, ev)
+	var axes := {"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],
+		"move_up": [JOY_AXIS_LEFT_Y, -1.0], "move_down": [JOY_AXIS_LEFT_Y, 1.0]}
+	for action in axes:
+		var ev2 := InputEventJoypadMotion.new(); ev2.axis = axes[action][0]; ev2.axis_value = axes[action][1]; ev2.device = -1
+		InputMap.action_add_event(action, ev2)
+	for action in ["pad_potion", "pad_inventory", "pad_map", "pad_class_skill", "pad_mount"]:
+		if not InputMap.has_action(action): InputMap.add_action(action)
+	var extra := {"pad_potion": JOY_BUTTON_RIGHT_STICK, "pad_inventory": JOY_BUTTON_BACK,
+		"pad_map": JOY_BUTTON_LEFT_STICK, "pad_class_skill": JOY_BUTTON_GUIDE, "pad_mount": JOY_BUTTON_MISC1}
+	# Guide/Misc may be absent on some pads; class skill also on LT via motion check in _input.
+	for action in extra:
+		var ev3 := InputEventJoypadButton.new(); ev3.button_index = extra[action]; ev3.device = -1
+		InputMap.action_add_event(action, ev3)
+	# Space is attack, never menu confirm.
+	for ev4 in InputMap.action_get_events("ui_accept"):
+		if ev4 is InputEventKey and (ev4 as InputEventKey).keycode == KEY_SPACE:
+			InputMap.action_erase_event("ui_accept", ev4)
+
+
 func _input(event: InputEvent) -> void:
+	# R03 B: menus back, gameplay dodge (dodge action fallthrough).
+	if event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed and (event as InputEventJoypadButton).button_index == JOY_BUTTON_B:
+		if paused or service_open or title_panel.visible or not game_started:
+			get_viewport().set_input_as_handled(); _handle_back("key"); return
+	if event.is_action_pressed("pad_inventory") and game_started and not paused:
+		_vs_open_inventory(); return
+	if event.is_action_pressed("pad_map") and game_started and not paused:
+		_vs_toggle_minimap(); return
+	if event.is_action_pressed("pad_potion") and game_started and not paused and not service_open:
+		_vs_use_hotbar(0); return
+	if event is InputEventJoypadMotion and (event as InputEventJoypadMotion).axis == JOY_AXIS_TRIGGER_LEFT and (event as InputEventJoypadMotion).axis_value > 0.6 and game_started and not paused and not service_open:
+		try_class_skill(); return
 	# Back/Escape must win over focused sliders, checkboxes, buttons and the
 	# Arabic LineEdit, so handle it before GUI input instead of _unhandled_input.
 	# KEY_BACKSPACE is a different key and still edits the hero name.
@@ -322,6 +363,7 @@ func _process(delta: float) -> void:
 	if not vrisk_boot_ready:
 		return
 	_sync_boss_portrait()
+	_n02_tick(delta) # N02 Whisperer, rare, gates nothing
 	_vrisk_tick()
 	if memory_timer > 0.0:
 		memory_timer -= delta

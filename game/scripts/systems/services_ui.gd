@@ -148,6 +148,7 @@ func _hide_title() -> void:
 func _update_prompt() -> void:
 	var txt := _fr_prompt()
 	if txt == "": txt = _p2_prompt()
+	if txt == "": txt = _n04_prompt() # N04 prompt mirrors interact priority
 	if txt == "":
 		txt = _vs_prompt() if fishing_state != "" else _mx_prompt()
 	if txt == "": txt = _rc_prompt()
@@ -240,6 +241,8 @@ func _v02_build_world() -> void:
 	_vs_prop("btv_prop_bridge_gate_v01", V02_SHORTCUT_WEST, 2.0)
 	_vs_prop("btv_prop_bridge_gate_v01", V02_SHORTCUT_EAST, 2.0)
 	_v03_build_world() # V03 valley life
+	_w02_build_world() # W02 regions valley standard
+	_n04_build_world() # N04 side-story people (forest..throne; valley = وهج)
 
 # ---- V03 valley life: 3 named people, daily places, post-boss lines ----
 # Work in the grey dawn/dusk, gather at the ember brazier in ember dusk,
@@ -332,16 +335,354 @@ func _v03_open(id: String) -> String:
 	var line := _v03_line(id).replace("{hero}", progression.hero_name)
 	progression.lw_npc_memory["v03:" + id] = int(progression.lw_npc_memory.get("v03:" + id, 0)) + 1
 	var place := String(p[_v03_phase() + "_ar"])
-	_vs_open_service("%s — %s" % [p["name_ar"], p["role_ar"]],
-		"%s: %s\n(%s · %s)" % [p["name_ar"], line, place, _fr_phase_ar()],
-		[["اسأل عن الجسر", func() -> void:
+	var react := _n03_reaction_line()
+	var acts: Array = _n04_actions("valley") if id == "wahaj" else []
+	acts.append(["اسأل عن الجسر", func() -> void:
 			_vs_say("%s: %s" % [p["name_ar"], "«الجسر مفتوح، والطريق لك.»" if _v03_bridge_down() else "«اكسر المراسي الباردة الأربع، يسقط درع الحارس.»"])
-			_vs_close_service()]])
+			_vs_close_service()])
+	_vs_open_service("%s — %s" % [p["name_ar"], p["role_ar"]],
+		"%s: %s%s\n(%s · %s)" % [p["name_ar"], line, ("\n" + react) if react != "" else "", place, _fr_phase_ar()], acts)
 	autosave()
 	return "v03:" + id
 
+# ---- N02 Whisperer / N03 reactions / N04 side stories (valley+forest) ----
+# Story only: reads progression+memory, gates nothing, once per whisper id.
+const N02_LINES := {
+	"whisper_first_shard": "الهمّاس: «أول قطعة من الختم في يد من طين. الملوك لم يتفقوا قطّ... لكنك لست ملكًا.»",
+	"whisper_first_bridge": "الهمّاس: «بدأتَ بالجسر. كل الطرق بعد الجسر أرخص... وكلها تصل إليّ.»",
+	"whisper_first_hard": "الهمّاس: «اخترتَ الأصعب أولًا. هذا ما فعله الملك السابع أيضًا. اسأل عرشه كيف انتهى.»",
+	"whisper_second_shard": "الهمّاس: «قطعتان. بقيت واحدة ويُفتح باب العرش. هل تريد الباب... أم تريد ما خلفه؟»",
+	"whisper_third_shard": "الهمّاس: «ثلاث. صارت لك الأغلبية. العرش ينتظر، والشجرة أيضًا. واحد منهما فقط ينتظر بصبر.»",
+	"whisper_six_shards": "الهمّاس: «ستّ كلها. لم يطلب منك أحد هذا. هكذا تبدأ العهود.»",
+	"whisper_first_death": "الهمّاس: «سقطتَ، وقمتَ. الرماد يحفظ مالك، وأنا أحفظ عدد مرّاتك.»",
+	"whisper_repeated_death": "الهمّاس: «هو لا يتعب، وأنت لا تتوقف. أستطيع أن أجعل ضربتك أثقل... والثمن صغير: ذكرى واحدة لا تحتاجها.»",
+	"whisper_ten_deaths": "الهمّاس: «عشر مرّات عدتَ من الرماد. البيت الذي تبحث عنه... هل ما زال ينتظر؟»",
+	"whisper_deathless": "الهمّاس: «لم تسقط قطّ. من لا يسقط، لا يعرف أين الأرض.»",
+	"whisper_mercy": "الهمّاس: «ترحم الغرباء، فيمشي اسمك قبلك طيّبًا. أستطيع أن أجعله يمشي أسرع... إن تركتَ لي اختيار الطريق.»",
+	"whisper_cruel": "الهمّاس: «تأخذ ما تريد، فتثقل الأسعار عليك. عندي سعر واحد لا يثقل أبدًا: أن تصغي مرة واحدة.»",
+	"whisper_helped": "الهمّاس: «أعطيتَ من وقتك لغريب. أنا لا أعطي مجانًا أبدًا... ولهذا أراقبك.»",
+	"whisper_melee": "الهمّاس: «حديدك البارد لا يخضع لوعودي. لكن يدك التي تحمل المطرقة... من يحملها حين تتعب؟»",
+	"whisper_mage": "الهمّاس: «تقرأ كتب النار بيد من طين. كل صفحة تقرؤها، أقرأ أنا صفحة منك.»",
+	"whisper_archer": "الهمّاس: «تصيب من بعيد ولا تقترب. أنا أيضًا لا أقترب أبدًا. انظر كم نتشابه.»",
+	"whisper_listened": "الهمّاس: «أصغيتَ مرة. الإصغاء عادة، والعادة باب.»",
+	"whisper_ngplus": "الهمّاس: «أكلتَ، وعدتَ، والعالم نسي. أنا لم أنسَ. هل تريد أن نتظاهر أن هذه أول مرة؟»",
+}
+var n02_cooldown := 0.0
+func _n02_pending() -> String:
+	var heard: Array = narrative.memory.get("whisper_heard", [])
+	var shards := progression.seal_shards.size()
+	var deaths := int(narrative.memory.get("deaths", 0))
+	var cand := ""
+	if shards >= 6: cand = "whisper_six_shards"
+	elif shards == 3 and deaths == 0: cand = "whisper_deathless"
+	elif shards == 3: cand = "whisper_third_shard"
+	elif shards == 2: cand = "whisper_second_shard"
+	elif shards == 1 and not progression.defeated_bosses.is_empty():
+		cand = "whisper_first_bridge" if String(progression.defeated_bosses[0]) == "boss_bridge_keeper" else "whisper_first_hard"
+	elif deaths >= 10: cand = "whisper_ten_deaths"
+	elif deaths >= 1:
+		var rep := false
+		for k in narrative.memory.get("deaths_by_boss", {}):
+			if int(narrative.memory["deaths_by_boss"][k]) >= 3: rep = true
+		cand = "whisper_repeated_death" if rep else "whisper_first_death"
+	elif progression.lw_mercy >= 30: cand = "whisper_mercy"
+	elif progression.lw_mercy <= -30: cand = "whisper_cruel"
+	elif not (narrative.memory.get("helped", []) as Array).is_empty(): cand = "whisper_helped"
+	elif narrative.lore_flags.get("ambush_listened", false): cand = "whisper_listened"
+	elif int(progression.get("rebirth_cycle")) > 0: cand = "whisper_ngplus"
+	if cand != "" and cand not in heard: return cand
+	# class line once shards>=1 (after shard lines heard)
+	if shards >= 1:
+		var cls := "whisper_" + _n02_class()
+		if cls in N02_LINES and cls not in heard: return cls
+	if shards == 1 and "whisper_first_shard" not in heard: return "whisper_first_shard"
+	return ""
+func _n02_class() -> String:
+	var w: Dictionary = WEAPONS.get(progression.equipped_weapon, {})
+	return progression.class_for_weapon(String(w.get("type", "")), bool(w.get("ranged", false)))
+func _n02_say(id: String) -> bool:
+	if id == "" or id in narrative.memory.get("whisper_heard", []): return false
+	narrative.memory["whisper_heard"].append(id)
+	_update_hud(String(N02_LINES[id]))
+	autosave()
+	return true
+func _n02_tick(delta: float) -> void:
+	for st in N04_STORIES: # N04 later-callback: leaving the area unlocks it
+		var sid := String(st["id"])
+		if _n04_step(sid) == 2 and not narrative.lore_flags.get("n04_%s_left" % sid, false):
+			var anchor: Vector2 = _v03_pos("wahaj") if sid == "valley" else st["pos"]
+			if progression.player_pos.distance_to(anchor) > 300.0:
+				narrative.lore_flags["n04_%s_left" % sid] = true
+	n02_cooldown -= delta
+	if n02_cooldown > 0.0 or service_open: return
+	n02_cooldown = 20.0
+	_n02_say(_n02_pending())
+# N03: reaction to boss order / mercy / choices, appended to NPC dialogue
+func _n03_reaction_line() -> String:
+	var bosses := progression.defeated_bosses
+	if narrative.lore_flags.get("n04_wahaj_taught", false):
+		return "«وَهَج يطرق الحديد البارد الآن ولا يحترق. كل الوادي يتحدث عنك.»"
+	if narrative.lore_flags.get("n04_thread_returned", false):
+		return "«عاد خيط الذكرى إلى صاحبه. الغابة أخفّ منذ ذلك اليوم.»"
+	for st in N04_STORIES:
+		if _n04_step(String(st["id"])) == 3:
+			return "«حكاية %s في %s صارت تُروى في المجالس.»" % [st["npc_ar"], st["region_ar"]]
+	if bosses.size() >= 3:
+		return "«ثلاثة ملوك سقطوا بترتيب اخترتَه أنت. القصة تتبعك، لا العكس.»"
+	if bosses.size() == 1:
+		return "«سمعنا بسقوط أول ملك على يدك. الطرق كلها صارت تنظر إليك.»"
+	if progression.lw_mercy >= 20: return "«اسمك يمشي قبلك طيّبًا يا %s.»" % progression.hero_name
+	if progression.lw_mercy <= -20: return "«الناس يغلقون أبوابهم حين تقترب. ماذا فعلتَ؟»"
+	return ""
+# ---- N04 side stories: 3 steps in every core region ----
+# Step 1 meet/hear, step 2 choice (visible result prop appears in world),
+# step 3 callback. Optional, never a gate; state in narrative.lore_flags
+# (n04_<id>_step / n04_<id>_choice), old valley/forest flags migrate.
+const N04_WEAVER_POS := Vector2(1350, -520)
+const N04_STORIES := [
+	{"id": "valley", "region_ar": "وادي الجَمْر", "npc_ar": "وَهَج", "role_ar": "صبيّ الجنّ المتدرّب",
+		"pos": Vector2(1420, 270), "sprite": "", "tint": Color(1, 1, 1), "title_ar": "الحديد البارد",
+		"intro_ar": "«أنت تمسك الحديد البارد ولا يحترق جلدك! علّمني، يا {hero}، أو قل لي لماذا لا يجوز.»",
+		"task_ar": "وَهَج ينتظر جوابك عند المرساة العالية: تعليمه سرّ الحديد البارد، أو رفضه.",
+		"choice_ar": "«جهّزتُ المطرقة والرماد. القرار لك: تعلّمني، أم يبقى السرّ في يدك؟»",
+		"a_label": "علّم وَهَج الحديد البارد", "a_result_ar": "«لم يحترق! طرقتُ أول مسمار بارد في أرض المَارِج.» صار لوَهَج موقد صغير عند المرساة.",
+		"a_callback_ar": "«موقدي يعمل كل غسق. أصلحتُ به سلسلة الجسر، وكل الوادي يعرف اسمك.»",
+		"a_reward": "mat_ember_iron", "a_n": 2, "helped_id": "wahaj",
+		"b_label": "ارفض تعليمه", "b_result_ar": "«أفهم. بعض الأسرار تبقى في اليد التي تعرف ثمنها.» أطفأ وَهَج موقده الصغير.",
+		"b_callback_ar": "«ما زلتُ أعدّ قرعات السلاسل. بعض الأبواب لا تُفتح، وأنا تعلّمتُ احترامها.»",
+		"b_reward": "mat_warm_ash", "b_n": 2,
+		"result_prop": "btv_prop_forge_v01", "result_off": Vector2(110, 40)},
+	{"id": "forest", "region_ar": "غابة العُتْمَة", "npc_ar": "نَسّاجة الغابة", "role_ar": "حارسة خيوط الذكرى",
+		"pos": N04_WEAVER_POS, "sprite": "btv_npc_town_reed_port_2_idle_v04", "tint": Color(0.8, 0.9, 1.1), "title_ar": "خيط الذكرى",
+		"intro_ar": "«هذا الخيط يحمل ذكرى طفلٍ من أهل الغابة. اسمع حكايته أولًا، ثم قرّر.»",
+		"task_ar": "النسّاجة تنتظر: إعادة خيط الذكرى إلى الطفل، أو أخذه مادةً لصنعك.",
+		"choice_ar": "«أعده إليّ فيعود إلى الطفل اسمه، أو خذه واصنع منه ما تشاء. لا ثالث.»",
+		"a_label": "أعد الخيط إلى النسّاجة", "a_result_ar": "«عاد الاسم إلى صاحبه.» علّقت النسّاجة جرسًا صغيرًا ينادي الطفل باسمه.",
+		"a_callback_ar": "«الطفل ينادي أمه باسمها الآن، والجرس يردّ عليه. شكرًا يا {hero}.»",
+		"a_reward": "mat_shadow_silk", "a_n": 3, "helped_id": "forest_weaver",
+		"b_label": "خذ الخيط لنفسك", "b_result_ar": "«إذن صارت الذكرى خيطًا في يدك.» بقي مكان الجرس فارغًا على الغصن.",
+		"b_callback_ar": "«الغصن ما زال فارغًا. الذكرى صارت مادة، وهذا اختيارك، أحمله معك في صمت.»",
+		"b_reward": "mat_void_thread", "b_n": 2,
+		"result_prop": "btv_prop_copper_bell_v01", "result_off": Vector2(90, -40)},
+	{"id": "marsh", "region_ar": "سَبْخَة النُّحاس", "npc_ar": "غوّاص الجرس", "role_ar": "حارس جرس العائلة الغارقة",
+		"pos": Vector2(1080, 1350), "sprite": "btv_npc_town_reed_port_0_idle_v04", "tint": Color(0.85, 1.05, 1.0), "title_ar": "جرس الغارقين",
+		"intro_ar": "«تحت هذا الماء جرس عائلة غرقت قبل أن تولد. أحرسه، ولا أعرف: أرفعه أم أدعه يرقد؟»",
+		"task_ar": "غوّاص الجرس ينتظر قرارك: رفع الجرس إلى البرج، أو تركه يرقد مع أهله.",
+		"choice_ar": "«الحبال جاهزة والماء ساكن. نرفع الجرس فيُسمع اسمهم، أم نتركه فينامون بسلام؟»",
+		"a_label": "ارفع الجرس إلى البرج", "a_result_ar": "رُنّ الجرس فوق السبخة أول مرة منذ الغرق. «سمعتَ؟ صار لهم صوت من جديد.»",
+		"a_callback_ar": "«أهل القصب يمرّون بالبرج ويذكرون أسماء الغارقين. لم يعودوا مجهولين.»",
+		"a_reward": "mat_mud_pearl", "a_n": 2, "helped_id": "marsh_diver",
+		"b_label": "دعهم يرقدون", "b_result_ar": "«إذن ينامون بسلام، وأحرس صمتهم.» وضع الغوّاص علامة قصب فوق الماء.",
+		"b_callback_ar": "«الماء ساكن، والعلامة باقية. بعض الراحة أصدق من كل رنين.»",
+		"b_reward": "mat_reed_silk", "b_n": 2,
+		"result_prop": "btv_mx_prop_bell_tower_v01", "result_off": Vector2(120, -60)},
+	{"id": "desert", "region_ar": "صحراء الصَّهْد", "npc_ar": "شيخا البئر", "role_ar": "ممثّلا قبيلتين متنازعتين",
+		"pos": Vector2(-620, 1160), "sprite": "btv_npc_town_salt_market_1_idle_v04", "tint": Color(1.1, 0.95, 0.75), "title_ar": "بئر القبيلتين",
+		"intro_ar": "«قبيلتان وبئر واحدة، يا {hero}. كلٌّ تقول: الماء لنا. احكم بيننا، فأنت غريب لا يميل.»",
+		"task_ar": "شيخا البئر ينتظران حكمك: قسمة الماء بالعدل بين القبيلتين، أو إعطاؤه لمن يدفع أكثر.",
+		"choice_ar": "«الدلاء مصفوفة والشمس عالية. احكم الآن: قسمة عادلة، أم مزاد لمن يدفع؟»",
+		"a_label": "اقسم الماء بالعدل", "a_result_ar": "حفرت القبيلتان قناة صغيرة مشتركة. «صار للبئر ظلّان، ولا خصومة.»",
+		"a_callback_ar": "«القناة تجري، والقبيلتان تتقاسمان الحراسة. اسمك يُقال عند الماء بلا غضب.»",
+		"a_reward": "mat_sandglass", "a_n": 2, "helped_id": "desert_clans",
+		"b_label": "بعه لمن يدفع أكثر", "b_result_ar": "دفعت قبيلة وانسحبت الأخرى غاضبة. صار عند البئر حارس ولوحة أسعار.",
+		"b_callback_ar": "«الماء يباع، والعطش يزيد. ربحنا مالًا وخسرنا جيرانًا. هكذا اخترتَ.»",
+		"b_reward": "mat_salt", "b_n": 3,
+		"result_prop": "btv_prop_merchant_stall_v05", "result_off": Vector2(120, 30)},
+	{"id": "heights", "region_ar": "مرتفعات الحديد", "npc_ar": "جريح المرتفعات", "role_ar": "خصم سابق يطلب المأوى",
+		"pos": Vector2(1650, -1170), "sprite": "btv_npc_town_mine_village_2_idle_v04", "tint": Color(0.9, 0.9, 1.05), "title_ar": "مأوى الخصم",
+		"intro_ar": "«كنتُ أقاتلك أمس، واليوم ساقي مكسورة والريح تأكلني. أطلب مأوى ليلة واحدة، لا أكثر.»",
+		"task_ar": "الجريح ينتظر: بناء مأوى له عند الحافة، أو تركه للريح.",
+		"choice_ar": "«الثلج يقترب. ابنِ لي سقفًا من خشب وحجر، أو امضِ ودع الريح تحكم.»",
+		"a_label": "ابنِ له مأوى", "a_result_ar": "قام مأوى صغير عند الحافة وموقد داخله. «عدوٌّ يبني لعدوّه... سأذكر هذا.»",
+		"a_callback_ar": "«ساقي شفيت، والمأوى صار ملجأ لكل عابر. تركتُ لك حديدًا صقيعيًا عند بابه.»",
+		"a_reward": "mat_frost_iron", "a_n": 2, "helped_id": "heights_foe",
+		"b_label": "اتركه للريح", "b_result_ar": "«إذن تحكم الريح.» زحف الجريح نحو صخرة، وبقي مكانه فارغًا إلا من رماد موقد مطفأ.",
+		"b_callback_ar": "«نجوتُ وحدي، كما توقّعت. لا دين بيننا الآن، ولا سلام أيضًا.»",
+		"b_reward": "mat_frost_fur", "b_n": 2,
+		"result_prop": "btv_prop_brazier_v05", "result_off": Vector2(100, 40)},
+	{"id": "ruins", "region_ar": "أطلال المدينة الغارقة", "npc_ar": "بنّاء الجدار الأخير", "role_ar": "آخر بنّائي المدينة",
+		"pos": Vector2(-1620, 320), "sprite": "btv_npc_town_mine_village_0_idle_v04", "tint": Color(0.85, 0.95, 1.05), "title_ar": "الجدار الأخير",
+		"intro_ar": "«هذا جداري الأخير، يا {hero}. خلفه شيء يطرق منذ الغرق. أكمله فيسكت، أم أكسره فيخرج؟»",
+		"task_ar": "البنّاء ينتظر: إتمام الجدار وختم ما خلفه، أو كسره وإخراج ما يطرق.",
+		"choice_ar": "«الحجارة جاهزة والمطرقة بيدي. أتمم الجدار، أم أكسره؟ الطرق يزداد.»",
+		"a_label": "أتمم الجدار واختمه", "a_result_ar": "اكتمل الجدار وسكت الطرق. «نام ما خلفه، ونمتُ أنا أول مرة منذ سنين.»",
+		"a_callback_ar": "«الجدار صامت، والمدينة أهدأ. نقش البنّاءون اسمك على آخر حجر.»",
+		"a_reward": "mat_tide_ink", "a_n": 2, "helped_id": "ruins_builder",
+		"b_label": "اكسر الجدار", "b_result_ar": "انكسر الجدار وخرج هواء قديم وكنز صغير، لا وحش. «كان يطرق لأنه يريد الخروج فقط.»",
+		"b_callback_ar": "«الفتحة باقية، والهواء يدخل المدينة. بعض الأختام سجون، تعلّمتُ متأخرًا.»",
+		"b_reward": "mat_storm_ore", "b_n": 2,
+		"result_prop": "btv_prop_archive_pillar_v01", "result_off": Vector2(110, -30)},
+	{"id": "throne", "region_ar": "عرش الحِجاب", "npc_ar": "كاتب المحو", "role_ar": "ناسخ سجلّ الأعمال",
+		"pos": Vector2(-1220, -1050), "sprite": "btv_npc_town_balcony_outpost_1_idle_v04", "tint": Color(1.0, 0.9, 1.1), "title_ar": "محو عمل واحد",
+		"intro_ar": "«أكتب أعمال العابرين في سجلّ العرش، يا {hero}. أستطيع محو عمل واحد من سجلّك. واحد فقط.»",
+		"task_ar": "كاتب المحو ينتظر: محو عمل تندم عليه، أو حفظ سجلّك كما هو.",
+		"choice_ar": "«الممحاة فوق الصفحة. أمحو عملًا واحدًا فينساه العرش، أم أغلق السجلّ كما هو؟»",
+		"a_label": "احفظ سجلّك كما هو", "a_result_ar": "«كما تشاء.» أغلق الكاتب السجلّ وختمه. «من يحمل أعماله كاملة، يمشي أثقل وأصدق.»",
+		"a_callback_ar": "«سجلّك مختوم كما هو، بلا محو. قرأه العرش وقبله. هذا نادر.»",
+		"a_reward": "mat_whisper_page", "a_n": 1, "helped_id": "throne_scribe",
+		"b_label": "امحُ عملًا واحدًا", "b_result_ar": "مُحي سطر من الصفحة وبقي مكانه أبيض. «نسي العرش، لكنك أنت لم تنسَ. أليس كذلك؟»",
+		"b_callback_ar": "«الفراغ الأبيض ما زال في صفحتك. كل من يقرأ يسأل عنه، فصار أشهر سطر.»",
+		"b_reward": "mat_void_iron", "b_n": 2,
+		"result_prop": "btv_prop_archive_pillar_v01", "result_off": Vector2(110, -30)},
+]
+var n04_result_spawned: Dictionary = {}
+var n04_result_sprites: Dictionary = {}
+
+func _n04_story(id: String) -> Dictionary:
+	for st in N04_STORIES:
+		if String(st["id"]) == id: return st
+	return {}
+
+func _n04_step(id: String) -> int:
+	# legacy 1-step saves: valley/forest already decided = story complete
+	if id == "valley" and narrative.lore_flags.get("n04_wahaj_done", false): return 3
+	if id == "forest" and narrative.lore_flags.get("n04_thread_done", false): return 3
+	return clampi(int(narrative.lore_flags.get("n04_%s_step" % id, 0)), 0, 3)
+
+func _n04_choice(id: String) -> String:
+	if id == "valley" and narrative.lore_flags.get("n04_wahaj_done", false):
+		return "a" if narrative.lore_flags.get("n04_wahaj_taught", false) else "b"
+	if id == "forest" and narrative.lore_flags.get("n04_thread_done", false):
+		return "a" if narrative.lore_flags.get("n04_thread_returned", false) else "b"
+	return String(narrative.lore_flags.get("n04_%s_choice" % id, ""))
+
+func _n04_build_world() -> void:
+	for st in N04_STORIES:
+		if String(st["sprite"]) != "":
+			var spr = _vs_prop(String(st["sprite"]), st["pos"])
+			spr.modulate = st["tint"]
+			_label(String(st["npc_ar"]), (st["pos"] as Vector2) + Vector2(-200, -145), 17, Color("#E8D9B0"))
+		if _n04_choice(String(st["id"])) != "":
+			_n04_spawn_result(st)
+
+func _n04_spawn_result(st: Dictionary) -> void:
+	var id := String(st["id"])
+	if n04_result_spawned.get(id, false):
+		_n04_refresh_results()
+		return
+	n04_result_spawned[id] = true
+	var prop = _vs_prop(String(st["result_prop"]), (st["pos"] as Vector2) + (st["result_off"] as Vector2), 1.4)
+	n04_result_sprites[id] = prop
+	_n04_refresh_results()
+
+func _n04_refresh_results() -> void:
+	# World builds before load: re-sync visible results after load/new game
+	for st in N04_STORIES:
+		var id := String(st["id"])
+		var choice := _n04_choice(id)
+		if choice != "" and not n04_result_spawned.get(id, false):
+			_n04_spawn_result(st)
+			continue
+		if n04_result_sprites.has(id):
+			var spr = n04_result_sprites[id]
+			spr.visible = choice != ""
+			spr.modulate = Color(0.55, 0.55, 0.62) if choice == "b" else Color(1, 1, 1)
+
+func _n04_prompt() -> String:
+	var pos := progression.player_pos
+	if pos.distance_to(_v03_pos("wahaj")) <= 80.0 and _n04_step("valley") < 3:
+		return "تفاعل: تحدّث مع وَهَج"
+	var n04 := _n04_nearest(pos)
+	if n04 != "":
+		return "تفاعل: تحدّث مع %s" % String(_n04_story(n04)["npc_ar"])
+	return ""
+
+func _n04_nearest(pos: Vector2) -> String:
+	var best := ""
+	var best_d := 80.0
+	for st in N04_STORIES:
+		if String(st["id"]) == "valley": continue # وهج moves with V03 schedule
+		var d := pos.distance_to(st["pos"])
+		if d <= best_d:
+			best_d = d
+			best = String(st["id"])
+	return best
+
+func _n04_begin(id: String) -> void:
+	var st := _n04_story(id)
+	narrative.lore_flags["n04_%s_step" % id] = 1
+	_vs_say("%s: %s" % [st["npc_ar"], String(st["task_ar"])])
+	_vs_close_service(); autosave()
+
+func _n04_choose(id: String, choice: String) -> void:
+	var st := _n04_story(id)
+	narrative.lore_flags["n04_%s_choice" % id] = choice
+	narrative.lore_flags["n04_%s_step" % id] = 2
+	if id == "valley":
+		narrative.lore_flags["n04_wahaj_taught"] = choice == "a"
+		narrative.lore_flags["n04_wahaj_refused"] = choice == "b"
+	if id == "forest":
+		narrative.lore_flags["n04_thread_returned"] = choice == "a"
+		narrative.lore_flags["n04_thread_traded"] = choice == "b"
+	narrative.lore_flags["n04_%s_left" % id] = false # callback is later: leave first
+	if choice == "a":
+		narrative.record_helped(String(st["helped_id"]))
+		_fr_rep(5, 0, "kind")
+	else:
+		progression.add_item(String(st["b_reward"]), int(st["b_n"]))
+		_fr_rep(-5, 0)
+		if id == "throne":
+			# erase a deed for real: last helped entry + mercy toward zero
+			var helped: Array = narrative.memory.get("helped", [])
+			if not helped.is_empty():
+				narrative.lore_flags["n04_throne_erased"] = String(helped[helped.size() - 1])
+				helped.remove_at(helped.size() - 1)
+			progression.lw_mercy = move_toward(progression.lw_mercy, 0, 10)
+	_n04_spawn_result(st)
+	_vs_say("%s: %s" % [st["npc_ar"], String(st[choice + "_result_ar"])])
+	_vs_close_service(); autosave()
+
+func _n04_finish(id: String) -> void:
+	var st := _n04_story(id)
+	var choice := _n04_choice(id)
+	narrative.lore_flags["n04_%s_step" % id] = 3
+	if id == "valley": narrative.lore_flags["n04_wahaj_done"] = true
+	if id == "forest": narrative.lore_flags["n04_thread_done"] = true
+	if choice == "a":
+		progression.add_item(String(st["a_reward"]), int(st["a_n"]))
+	_vs_say("%s: %s" % [st["npc_ar"], String(st[choice + "_callback_ar"]).replace("{hero}", progression.hero_name)])
+	_vs_close_service(); autosave()
+
+func _n04_actions(id: String) -> Array:
+	match _n04_step(id):
+		0:
+			return [["اسمع الحكاية", func() -> void: _n04_begin(id)]]
+		1:
+			var st := _n04_story(id)
+			return [[String(st["a_label"]), func() -> void: _n04_choose(id, "a")],
+				[String(st["b_label"]), func() -> void: _n04_choose(id, "b")]]
+		2:
+			if narrative.lore_flags.get("n04_%s_left" % id, false):
+				return [["عد لترى ما تغيّر", func() -> void: _n04_finish(id)]]
+			return [] # return later, after leaving the area
+	return []
+
+func _n04_open(id: String) -> String:
+	var st := _n04_story(id)
+	_qst_event("talk", "n04:" + id, 1)
+	var step := _n04_step(id)
+	var body := ""
+	match step:
+		0: body = "%s: %s" % [st["npc_ar"], String(st["intro_ar"]).replace("{hero}", progression.hero_name)]
+		1: body = "%s: %s" % [st["npc_ar"], String(st["choice_ar"]).replace("{hero}", progression.hero_name)]
+		2: body = "%s: %s%s" % [st["npc_ar"], String(st[_n04_choice(id) + "_result_ar"]),
+			"" if narrative.lore_flags.get("n04_%s_left" % id, false) else "\n(عد لاحقًا لترى ما تغيّر.)"]
+		_: body = "%s: %s" % [st["npc_ar"], String(st[_n04_choice(id) + "_callback_ar"]).replace("{hero}", progression.hero_name)]
+	_vs_open_service("%s — %s (%s)" % [st["npc_ar"], st["title_ar"], st["region_ar"]], body, _n04_actions(id))
+	autosave()
+	return "n04:" + id
+
+# compat wrappers (older tests/callers)
+func _n04_wahaj_actions() -> Array:
+	return _n04_actions("valley")
+func _n04_weaver_open() -> String:
+	return _n04_open("forest")
+
 func _v02_prompt() -> String:
 	var pos := progression.player_pos
+	var n04 := _n04_nearest(pos)
+	if n04 != "":
+		return "تفاعل: تحدّث مع %s" % String(_n04_story(n04)["npc_ar"])
 	var v03 := _v03_nearest(pos)
 	if v03 != "":
 		return "تفاعل: تحدّث مع %s" % String(_v03_person(v03)["name_ar"])
@@ -353,10 +694,13 @@ func _v02_prompt() -> String:
 		return "تفاعل: اعبر المختصر إلى أول الوادي" if narrative.lore_flags.get("v02_shortcut_open", false) else "تفاعل: افتح المختصر من هذه الجهة"
 	if pos.distance_to(V02_SHORTCUT_WEST) <= 90.0:
 		return "تفاعل: اعبر المختصر إلى آخر الوادي" if narrative.lore_flags.get("v02_shortcut_open", false) else "باب مختصر مغلق — يُفتح من الجهة البعيدة"
-	return ""
+	return _w02_prompt()
 
 func _v02_interact() -> String:
 	var pos := progression.player_pos
+	var n04 := _n04_nearest(pos)
+	if n04 != "":
+		return _n04_open(n04)
 	var v03 := _v03_nearest(pos)
 	if v03 != "":
 		return _v03_open(v03)
@@ -389,7 +733,152 @@ func _v02_interact() -> String:
 		progression.player_pos = V02_SHORTCUT_EAST + Vector2(0, 80)
 		autosave()
 		return "v02_shortcut_east"
+	return _w02_interact()
+
+# ---- W02 regions: valley standard (V02/V03) applied per core region ----
+# Landmark near entrance, side path, hidden cave + elite, 3 lore, far-side
+# shortcut, plus the region mechanic. Never a gate; flags in lore_flags.
+const W02_REGIONS := [
+	{"id": "forest", "name_ar": "غابة العُتْمَة", "landmark": Vector2(700, -700), "prop": "btv_mx_prop_web_arch_v01",
+		"cave": Vector2(1500, -820), "elite_pos": Vector2(1420, -730), "elite": "ayn_alzill", "loot": "mat_shadow_silk",
+		"near": Vector2(550, -140), "far": Vector2(1650, -140), "mech": Vector2(1000, -450), "mech_id": "w02_forest_light",
+		"mech_prompt": "تفاعل: أشعل موقد النور", "path_y": -140.0, "path_x": [550, 1650],
+		"lore": [[Vector2(650, -300), "لوح النسّاج: «الظلّ يملك من يختبئ. قف في النور، يعمى عنك.»"],
+			[Vector2(1050, -700), "نقشٌ: «الموقد المشتعل يفتح عينًا في العتمة لا تنام.»"],
+			[Vector2(1380, -820), "نقشٌ على لحاء: «خلف الخيوط كهفٌ نسجه من لا يريد أن يُرى.»"]]},
+	{"id": "marsh", "name_ar": "سَبْخَة النُّحاس", "landmark": Vector2(700, 1050), "prop": "btv_mx_prop_bell_tower_v01",
+		"cave": Vector2(1500, 1780), "elite_pos": Vector2(1420, 1690), "elite": "saratan_alnuhas", "loot": "mat_mud_pearl",
+		"near": Vector2(550, 1680), "far": Vector2(1650, 1680), "mech": Vector2(900, 1350), "mech_id": "w02_marsh_boat",
+		"mech_prompt": "تفاعل: اركب قارب القصب", "path_y": 1680.0, "path_x": [550, 1650],
+		"lore": [[Vector2(650, 1200), "لوح الغوّاص: «السبخة لا تسرق. السبخة تحتفظ، والقارب يعرف الطريق.»"],
+			[Vector2(1050, 1550), "نقشٌ: «الجرس يُسمع تحت الماء قبل أن يُرى البرج.»"],
+			[Vector2(1380, 1780), "نقشٌ على قصب: «حيث يثقل الطين، يختبئ اللؤلؤ.»"]]},
+	{"id": "desert", "name_ar": "صحراء الصَّهْد", "landmark": Vector2(-550, 120), "prop": "btv_mx_prop_ribcage_v01",
+		"cave": Vector2(-1100, 1280), "elite_pos": Vector2(-1020, 1190), "elite": "sand_crawler", "loot": "mat_sandglass",
+		"near": Vector2(-220, 780), "far": Vector2(-1080, 780), "mech": Vector2(-620, 980), "mech_id": "w02_desert_well",
+		"mech_prompt": "تفاعل: اشرب من بئر الطريق", "path_y": 780.0, "path_x": [-1080, -220],
+		"lore": [[Vector2(-350, 300), "لوح المارِد: «الصهد يأخذ الماء أولًا، ثم الأسماء.»"],
+			[Vector2(-700, 900), "نقشٌ: «بئر الطريق لا تروي الملوك، تروي العابرين.»"],
+			[Vector2(-1000, 1280), "نقشٌ على عظم: «تحت الضلوع ظلٌّ، وتحت الظلّ كهف.»"]]},
+	{"id": "heights", "name_ar": "مرتفعات الحديد", "landmark": Vector2(1450, -1680), "prop": "btv_prop_forge_v01",
+		"cave": Vector2(1500, -920), "elite_pos": Vector2(1420, -1000), "elite": "frost_wolf", "loot": "mat_frost_iron",
+		"near": Vector2(1320, -1050), "far": Vector2(1980, -1050), "mech": Vector2(1650, -1350), "mech_id": "w02_heights_wind",
+		"mech_prompt": "تفاعل: اصعد مع ريح الحافة", "path_y": -1050.0, "path_x": [1320, 1980],
+		"lore": [[Vector2(1300, -1200), "لوح البنّاء: «الحجر لا يكرهك. الحجر لا يبالي، فابنِ على مهل.»"],
+			[Vector2(1600, -1550), "نقشٌ: «ريح الحافة تحمل من يثق بها، وتسقط من يقاتلها.»"],
+			[Vector2(1400, -920), "نقشٌ على جليد: «في الكهف حديدٌ لم تمسّه نار.»"]]},
+	{"id": "ruins", "name_ar": "أطلال المدينة الغارقة", "landmark": Vector2(-1650, 40), "prop": "btv_mx_prop_archive_tower_v01",
+		"cave": Vector2(-2280, 1380), "elite_pos": Vector2(-2200, 1290), "elite": "shahid_alhibr", "loot": "mat_tide_ink",
+		"near": Vector2(-1220, 680), "far": Vector2(-2280, 680), "mech": Vector2(-1800, 320), "mech_id": "w02_ruins_puzzle",
+		"mech_prompt": "تفاعل: المس قضبان العهد بالترتيب", "path_y": 680.0, "path_x": [-2280, -1220],
+		"lore": [[Vector2(-1450, 150), "لوح كاتب العهد: «كلّ عهدٍ يُقرأ مرتين: مرةً بالعين، ومرةً بالثمن.»"],
+			[Vector2(-1800, 500), "نقشٌ: «القضبان ثلاثة: ماءٌ، ثم برقٌ، ثم حبر. من خلط، نادى العاصفة.»"],
+			[Vector2(-2180, 1380), "نقشٌ على رخام: «الغارق لا يموت، ينتظر من يقرأ اسمه.»"]]},
+]
+
+func _w02_build_world() -> void:
+	for r in W02_REGIONS:
+		_mx_landmark(String(r["prop"]), r["landmark"], 4.0)
+		var x0 := int(r["path_x"][0]); var x1 := int(r["path_x"][1])
+		for x in range(x0, x1, 64):
+			_sprite("res://assets/sprites/btv_tile_ruined_stone_v01.png", Vector2(x, float(r["path_y"]) - 12.0), 1.0, -95)
+		var cave := _vs_prop("btv_prop_bridge_gate_v01", r["cave"], 3.0)
+		cave.modulate = Color(0.25, 0.22, 0.30)
+		_vs_prop("btv_mx_prop_secret_cache_v01", (r["cave"] as Vector2) + Vector2(0, -70), 1.5)
+		_add_monster(String(r["elite"]), r["elite_pos"])
+		var elite: Dictionary = monsters[monsters.size() - 1]
+		elite["elite"] = true; elite["hp_mult"] = 5.0
+		elite["hp"] = int(elite["hp"]) * 5; elite["max_hp"] = elite["hp"]
+		(elite["poly"] as Sprite2D).modulate = Color(1.3, 0.85, 0.6)
+		(elite["poly"] as Sprite2D).scale *= 1.35
+		for lore in r["lore"]:
+			_vs_prop("btv_prop_archive_pillar_v01", lore[0], 1.2)
+		_vs_prop("btv_prop_bridge_gate_v01", r["near"], 2.0)
+		_vs_prop("btv_prop_bridge_gate_v01", r["far"], 2.0)
+		_vs_prop("btv_prop_brazier_v05", r["mech"], 1.6)
+
+func _w02_region(id: String) -> Dictionary:
+	for r in W02_REGIONS:
+		if String(r["id"]) == id: return r
+	return {}
+
+func _w02_prompt() -> String:
+	var pos := progression.player_pos
+	for r in W02_REGIONS:
+		var id := String(r["id"])
+		if pos.distance_to(r["mech"]) <= 90.0: return String(r["mech_prompt"])
+		for i in range(r["lore"].size()):
+			if pos.distance_to(r["lore"][i][0]) <= 80.0: return "تفاعل: اقرأ النقش"
+		if pos.distance_to(r["cave"]) <= 90.0:
+			return "الكهف فارغ الآن" if narrative.lore_flags.get("w02_cave_" + id, false) else "تفاعل: ادخل الكهف المخفي"
+		if pos.distance_to(r["far"]) <= 90.0:
+			return "تفاعل: اعبر المختصر" if narrative.lore_flags.get("w02_shortcut_" + id, false) else "تفاعل: افتح المختصر من هذه الجهة"
+		if pos.distance_to(r["near"]) <= 90.0:
+			return "تفاعل: اعبر المختصر" if narrative.lore_flags.get("w02_shortcut_" + id, false) else "باب مختصر مغلق — يُفتح من الجهة البعيدة"
 	return ""
+
+func _w02_interact() -> String:
+	var pos := progression.player_pos
+	for r in W02_REGIONS:
+		var id := String(r["id"])
+		if pos.distance_to(r["mech"]) <= 90.0:
+			return _w02_mechanic(r)
+		for i in range(r["lore"].size()):
+			if pos.distance_to(r["lore"][i][0]) <= 80.0:
+				narrative.lore_flags["w02_lore_%s_%d" % [id, i]] = true
+				_update_hud(String(r["lore"][i][1])); play_sfx("ui_click"); autosave()
+				return "w02_lore_%s_%d" % [id, i]
+		if pos.distance_to(r["cave"]) <= 90.0 and not narrative.lore_flags.get("w02_cave_" + id, false):
+			narrative.lore_flags["w02_cave_" + id] = true
+			progression.add_item(String(r["loot"]), 2); progression.add_item("item_potion", 1)
+			_update_hud("كهفٌ مخفي في %s: %s ×٢ وجرعة شفاء." % [r["name_ar"], ITEM_AR.get(String(r["loot"]), String(r["loot"]))])
+			play_sfx("pickup"); autosave()
+			return "w02_cave_" + id
+		if pos.distance_to(r["far"]) <= 90.0:
+			if not narrative.lore_flags.get("w02_shortcut_" + id, false):
+				narrative.lore_flags["w02_shortcut_" + id] = true
+				_update_hud("فتحتَ مختصر %s من الجهة البعيدة." % r["name_ar"]); play_sfx("pickup"); autosave()
+				return "w02_shortcut_opened_" + id
+			progression.player_pos = (r["near"] as Vector2) + Vector2(0, 80); autosave()
+			return "w02_shortcut_near_" + id
+		if pos.distance_to(r["near"]) <= 90.0 and narrative.lore_flags.get("w02_shortcut_" + id, false):
+			progression.player_pos = (r["far"] as Vector2) + Vector2(0, 80); autosave()
+			return "w02_shortcut_far_" + id
+	return ""
+
+func _w02_mechanic(r: Dictionary) -> String:
+	var id := String(r["id"])
+	match id:
+		"forest": # light vs dark: lit brazier calms darkness, lantern on
+			narrative.lore_flags["w02_forest_lit"] = true
+			lantern_on = true
+			if lantern_light: lantern_light.energy = 1.2
+			_update_hud("اشتعل موقد النور. العتمة تتراجع حول الطريق.")
+		"marsh": # boat across the mud, both ways by nearest dock side
+			var east := progression.player_pos.x > 1250.0
+			progression.player_pos = Vector2(900, 1350) if east else Vector2(1600, 1350)
+			_update_hud("قارب القصب يعبر بك الطين بصمت.")
+		"desert": # route well: thirst reset + small heal, never a gate
+			rb_thirst = 0.0
+			progression.hero_hp = mini(progression.max_hp(), progression.hero_hp + 25)
+			_update_hud("شربتَ من بئر الطريق. خفّ العطش.")
+		"heights": # wind ledge lift to the high shelf and back
+			var high := progression.player_pos.y < -1500.0
+			progression.player_pos = Vector2(1650, -1350) if high else Vector2(1650, -1780)
+			_update_hud("ريح الحافة تحملك كما تحمل الثلج.")
+		"ruins": # covenant rods puzzle: 3 touches in lore order, then cache
+			var step := int(narrative.lore_flags.get("w02_ruins_step", 0))
+			if step >= 3:
+				_update_hud("القضبان صامتة. العهد قُرئ وانتهى.")
+				return "w02_ruins_done"
+			narrative.lore_flags["w02_ruins_step"] = step + 1
+			if step + 1 >= 3:
+				progression.add_item("mat_tide_ink", 2); progression.add_item("mat_storm_ore", 1)
+				_update_hud("ماءٌ، برقٌ، حبر. انفتح درج العهد: حبر المدّ ×٢ وخام عاصفة.")
+			else:
+				_update_hud("رنّ قضيبٌ تحت يدك. بقي %d." % (2 - step))
+	play_sfx("pickup"); autosave()
+	return String(r["mech_id"])
 
 func _vs_build_hud(layer: CanvasLayer) -> void:
 	# boss bar top-center
@@ -1181,6 +1670,7 @@ func _vs_boss_update(delta: float) -> void:
 							progression.player_pos += (progression.player_pos - boss["pos"]).normalized() * 40.0
 						boss["state"] = "recover"; boss["timer"] = 0.8
 					"tele_slam":
+						spr.texture = _tex("res://assets/sprites/btv_boss_haris_aljisr_attack_v01.png") # A03
 						play_sfx("heavy_strike")
 						if progression.player_pos.distance_to(boss.get("slam_pos", boss["pos"])) <= 56.0:
 							damage_hero(16 if phase == 1 else 20, 99) # P0-4: gentler phase-1 slam
@@ -1194,6 +1684,7 @@ func _vs_boss_update(delta: float) -> void:
 							boss["slam_delayed"] = false
 							boss["state"] = "recover"; boss["timer"] = 1.6 # V04 opening after big attack
 					"tele_toll":
+						spr.texture = _tex("res://assets/sprites/btv_boss_haris_aljisr_attack_v01.png") # A03
 						for ang in [-0.35, 0.0, 0.35]:
 							var dir: Vector2 = (progression.player_pos - boss["pos"]).normalized().rotated(ang)
 							projectiles.append({"pos": boss["pos"] + Vector2(0, -60), "vel": dir * 200.0,
@@ -1203,6 +1694,7 @@ func _vs_boss_update(delta: float) -> void:
 					"tele_charge":
 						boss["state"] = "charge"; boss["timer"] = 1.4; boss["charge_hit"] = false
 		"charge":
+			spr.texture = _tex("res://assets/sprites/btv_boss_haris_aljisr_attack_v01.png") # A03 charge strike frame
 			boss["pos"] += boss["charge_dir"] * 260.0 * delta
 			if not boss.get("charge_hit", false) and dist < 52.0:
 				boss["charge_hit"] = true
@@ -1215,6 +1707,7 @@ func _vs_boss_update(delta: float) -> void:
 			elif float(boss["timer"]) <= 0.0:
 				boss["state"] = "recover"; boss["timer"] = 1.6 # V04 opening after charge
 		"rain":
+			spr.texture = _tex("res://assets/sprites/btv_boss_haris_aljisr_attack_v01.png") # A03 channel frame
 			if float(boss["timer"]) <= 0.0 and int(boss.get("rain_left", 0)) > 0:
 				boss["rain_left"] = int(boss["rain_left"]) - 1
 				boss["timer"] = 0.4
@@ -1227,6 +1720,7 @@ func _vs_boss_update(delta: float) -> void:
 		"recover", "stagger":
 			if float(boss["timer"]) <= 0.0:
 				boss["state"] = "chase"
+	if float(boss["flash"]) > 0.0: spr.texture = _tex("res://assets/sprites/btv_boss_haris_aljisr_hurt_v01.png") # A03 hit frame
 
 
 func _mx_build_hud(layer: CanvasLayer) -> void:
@@ -2377,7 +2871,7 @@ func _map_build_full(layer: CanvasLayer) -> void:
 	var legend := [["#FFD94D", "أنت (اتجاه النظر)"], ["#FF8C42", "الحدّاد / السندان"],
 		["#2EC4B6", "أكشاك التجار"], ["#FFFFFF", "شخصيات البلدة"], ["#FF5DA2", "هدف / مهمة"],
 		["#F2B544", "مقام"], ["#C39BD3", "المصرف"], ["#E86A2C", "وكر مكتشف"], ["#5E8FB0", "ماء / مستنقع"],
-		["#EAD19A", "طريق"], ["#F2B544", "سرّ وُجد ✦"], ["#FF5DA2", "علاماتك"]]
+		["#EAD19A", "طريق"], ["#F2B544", "سرّ وُجد"], ["#FF5DA2", "علاماتك"]]
 	var ly := 150.0
 	for row in legend:
 		var sw := ColorRect.new()
@@ -2517,6 +3011,8 @@ func _w03_refresh_map() -> void:
 		var node := poi["node"] as CanvasItem
 		if not is_instance_valid(node):
 			continue
+		if poi["kind"] == "shrine":
+			(node as Polygon2D).color = Color("#F2B544") if (poi["id"] == "hub" or poi["id"] in progression.lit_shrines) else Color(0.85, 0.80, 0.68, 0.55)
 		if poi["kind"] == "shrine" and (poi["id"] == "hub" or poi["id"] in progression.lit_shrines):
 			node.visible = true # lit shrines always findable (travel)
 		else:
@@ -3005,8 +3501,10 @@ func _sf_tick() -> void:
 	if boss_bar and boss_bar_bg and boss_bar.visible:
 		boss_bar.size.x = minf(boss_bar.size.x, boss_bar_bg.size.x - 4.0)
 	# NPC idle cycle (existing idle_2/idle_3 frames)
+	# R05: frames change only on the 900ms phase; skip string/path/exists
+	# work for every town NPC on all other frames.
 	var phase := int(now / 900) % 3
-	for key in fr_town_npc_sprites:
+	for key in (fr_town_npc_sprites if phase != sf_npc_phase else {}):
 		var entry: Dictionary = fr_town_npc_sprites[key]
 		var spr_v: Variant = entry.get("spr")
 		if spr_v and is_instance_valid(spr_v):
@@ -3016,13 +3514,16 @@ func _sf_tick() -> void:
 				var base := path.get_file().replace("_idle_v04.png", "").replace("_idle_2_v04.png", "").replace("_idle_3_v04.png", "")
 				var suffix := "_idle_v04.png" if phase == 0 else "_idle_%d_v04.png" % (phase + 1)
 				var np := "res://assets/sprites/" + base + suffix
-				if ResourceLoader.exists(np) and path != np: spr.texture = _tex(np)
+				if path != np and _res_exists(np): spr.texture = _tex(np)
+	sf_npc_phase = phase
 	# pet/mount move frames + grounding shadows
 	if p2_pet_spr and is_instance_valid(p2_pet_spr) and p2_pet_spr.visible and progression.active_pet != "":
 		var moving := stick_active and stick_vector.length() > 0.15
 		var pf := "attack" if p2_pet_bite_cd > 1.7 else ("attack_2" if p2_pet_bite_cd > 1.45 else (("move_1" if int(now / 260) % 2 == 0 else "move_2") if moving else "idle"))
-		var pp := "res://assets/sprites/%s.png" % String(P2_PETS[progression.active_pet]["file"]).replace("_idle_v02", "_" + pf + "_v04").replace("_idle_v04", "_" + pf + "_v04")
-		if ResourceLoader.exists(pp): p2_pet_spr.texture = _tex(pp)
+		if pf != sf_pet_frame: # R05
+			sf_pet_frame = pf
+			var pp := "res://assets/sprites/%s.png" % String(P2_PETS[progression.active_pet]["file"]).replace("_idle_v02", "_" + pf + "_v04").replace("_idle_v04", "_" + pf + "_v04")
+			if _res_exists(pp): p2_pet_spr.texture = _tex(pp)
 		_vfq_shadow("sf_pet", p2_pet_spr.position + Vector2(32, 64), 20.0, p2_pet_spr.z_index - 1)
 	if p2_mount_spr and is_instance_valid(p2_mount_spr) and p2_mount_spr.visible:
 		_vfq_shadow("sf_mount", progression.player_pos + Vector2(0, 6), 42.0, p2_mount_spr.z_index - 1)

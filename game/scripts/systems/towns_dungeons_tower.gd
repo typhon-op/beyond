@@ -32,7 +32,7 @@ func damage_hero(raw_dmg: int, acc: int) -> bool:
 		sig_block_ready = false
 		_floater("صدّ درع الشرفة الضربة!", progression.player_pos, Color("#6FC7E8"))
 		return false
-	var dmg := mitigate(float(raw_dmg) * (1.0 + 0.35 * progression.rebirth_cycle), int((progression.defence() + _p2_socket_def()) * (0.9 if progression.endgame_path == "FALLEN" else 1.0)))
+	var dmg := mitigate(float(raw_dmg) * (0.5 if String(settings.get("difficulty","normal")) == "story" else 1.0) * (1.0 + 0.35 * progression.rebirth_cycle), int((progression.defence() + _p2_socket_def()) * (0.9 if progression.endgame_path == "FALLEN" else 1.0)))
 	progression.hero_hp -= dmg
 	if progression.equipped_weapon == "wpn_mirror_kingslayer": sig_stored_damage = int(round(float(dmg) * 0.10))
 	hurt_flash = 0.25
@@ -48,7 +48,20 @@ func damage_hero(raw_dmg: int, acc: int) -> bool:
 	return true
 
 
+func _n01_active_boss_id() -> String:
+	# N01: which boss (if any) the player fell before; story memory only.
+	if boss_active and boss.get("alive", false): return "boss_bridge_keeper"
+	if ra_boss_active != "" and ra_bosses.get(ra_boss_active, {}).get("alive", false): return String(RA_BOSS_DEFS[ra_boss_active]["id"])
+	if rb_boss_active != "" and rb_bosses.get(rb_boss_active, {}).get("alive", false): return String(RB_BOSS_DEFS[rb_boss_active]["id"])
+	if rc_boss_active != "" and rc_bosses.get(rc_boss_active, {}).get("alive", false): return String(RC_BOSS_DEFS[rc_boss_active]["id"])
+	if fr_warden_active != "" and fr_wardens.get(fr_warden_active, {}).get("alive", false): return String(FR_WARDENS[fr_warden_active]["id"])
+	if vt_active and vt_boss.get("alive", false) and vt_floor == 6: return "boss_proud"
+	if vt_active and vt_boss.get("alive", false) and vt_floor == 9: return "boss_qabid"
+	return ""
+
+
 func _die() -> void:
+	narrative.record_death(_n01_active_boss_id()) # N01, before boss resets below
 	_fa_start_death(progression.player_pos)
 	hero_dead = true
 	var dropped := progression.count("seal_fals") / 2
@@ -381,10 +394,12 @@ func _ra_physics(delta: float) -> void:
 	ra_hero_slow = maxf(0.0, ra_hero_slow - delta)
 	# darkness overlay in forest (lantern shrinks it)
 	if ra_dark_overlay:
-		var in_forest := progression.player_pos.y < 0.0
+		var dark_reg := _mx_region_at(progression.player_pos)
+		var in_forest := dark_reg in ["forest", "nebula"] or (progression.player_pos.x >= 240.0 and progression.player_pos.x < 2400.0 and progression.player_pos.y >= -900.0 and progression.player_pos.y < 0.0)
 		var alpha := 0.0
 		if in_forest:
 			alpha = 0.18 if lantern_on and progression.count("lantern_brass_up") > 0 else (0.30 if lantern_on else 0.48)
+			if narrative.lore_flags.get("w02_forest_lit", false): alpha *= 0.6
 		ra_dark_overlay.color.a = alpha
 		ra_dark_overlay.position = progression.player_pos - Vector2(1200, 700)
 	# hazards tick
@@ -453,7 +468,7 @@ func _ra_boss_update(key: String, delta: float) -> void:
 		progression.player_pos = progression.player_pos.move_toward(b["pos"], 42.0 * delta)
 	match String(b["state"]):
 		"idle", "chase":
-			spr.texture = _tex("res://assets/sprites/%s_move_%d_v01.png" % [def["file"], 1 if int(Time.get_ticks_msec()/280)%2==0 else 2])
+			spr.texture = _tex("res://assets/sprites/%s_move_%d_v01.png" % [def["file"], 1 if int(Time.get_ticks_msec()/280)%2==0 else 2]) if dist > 95.0 else _tex("res://assets/sprites/%s_idle_v01.png" % def["file"]) # A03 idle when stationary
 			# nassaj P3 lights-out: hunts by sound; still/slow hero breaks tracking
 			var hero_loud: bool = hero_moving and not _ra_in_light(progression.player_pos)
 			if key == "nassaj" and phase == 3 and not hero_loud:
@@ -488,6 +503,7 @@ func _ra_boss_update(key: String, delta: float) -> void:
 		"tele_sweep", "tele_fan", "tele_dive":
 			spr.texture = _tex("res://assets/sprites/%s_telegraph_v01.png" % def["file"])
 			if float(b["timer"]) <= 0.0:
+				spr.texture = _tex("res://assets/sprites/%s_attack_v01.png" % def["file"]) # A03 strike frame (v04 via _tex)
 				match String(b["state"]):
 					"tele_sweep":
 						if dist <= 115.0:
@@ -507,6 +523,7 @@ func _ra_boss_update(key: String, delta: float) -> void:
 							damage_hero(int(def["dmg"]) + 4, int(def["acc"]))
 						b["state"] = "recover"; b["timer"] = 1.1 # punish window
 		"rain":
+			spr.texture = _tex("res://assets/sprites/%s_attack_v01.png" % def["file"]) # A03 channel frame
 			if float(b["timer"]) <= 0.0 and int(b.get("rain_left", 0)) > 0:
 				b["rain_left"] = int(b["rain_left"]) - 1
 				b["timer"] = 0.38
@@ -519,6 +536,7 @@ func _ra_boss_update(key: String, delta: float) -> void:
 		"recover":
 			if float(b["timer"]) <= 0.0:
 				b["state"] = "chase"
+	if float(b["flash"]) > 0.0: spr.texture = _tex("res://assets/sprites/%s_hurt_v01.png" % def["file"]) # A03 hit frame over flash tint
 
 
 func _rb_monster_strike(m: Dictionary, dist: float, to_hero: Vector2) -> void:
@@ -664,7 +682,7 @@ func _rb_boss_update(key: String, delta: float) -> void:
 		rb_thirst = clampf(rb_thirst + 7.0 * delta * (1.0 - _pet_bonus("thirst")), 0.0, 100.0)
 	match String(b["state"]):
 		"idle", "chase":
-			spr.texture = _tex("res://assets/sprites/%s_move_%d_v01.png" % [def["file"], 1 if int(Time.get_ticks_msec()/280)%2==0 else 2])
+			spr.texture = _tex("res://assets/sprites/%s_move_%d_v01.png" % [def["file"], 1 if int(Time.get_ticks_msec()/280)%2==0 else 2]) if dist > 105.0 else _tex("res://assets/sprites/%s_idle_v01.png" % def["file"]) # A03
 			if dist > 105.0:
 				b["pos"] = b["pos"].move_toward(progression.player_pos, float(def["speed"]) * (1.25 if phase == 3 else 1.0) * delta)
 				b["pos"].x = clampf(b["pos"].x, arena.position.x + 40, arena.position.x + arena.size.x - 40)
@@ -686,6 +704,7 @@ func _rb_boss_update(key: String, delta: float) -> void:
 		"tele_sweep", "tele_fan", "tele_slam", "tele_mirage":
 			spr.texture = _tex("res://assets/sprites/%s_telegraph_v01.png" % def["file"])
 			if float(b["timer"]) <= 0.0:
+				spr.texture = _tex("res://assets/sprites/%s_attack_v01.png" % def["file"]) # A03
 				match String(b["state"]):
 					"tele_sweep":
 						if dist <= 125.0:
@@ -711,6 +730,7 @@ func _rb_boss_update(key: String, delta: float) -> void:
 						_floater("علقت يداه! اضرب اليد!", b["pos"], Color("#6FC7E8"))
 						b["state"] = "recover"; b["timer"] = 3.0
 		"rain":
+			spr.texture = _tex("res://assets/sprites/%s_attack_v01.png" % def["file"]) # A03
 			if float(b["timer"]) <= 0.0 and int(b.get("rain_left", 0)) > 0:
 				b["rain_left"] = int(b["rain_left"]) - 1
 				b["timer"] = 0.38
@@ -723,6 +743,7 @@ func _rb_boss_update(key: String, delta: float) -> void:
 		"recover":
 			if float(b["timer"]) <= 0.0:
 				b["state"] = "chase"
+	if float(b["flash"]) > 0.0: spr.texture = _tex("res://assets/sprites/%s_hurt_v01.png" % def["file"]) # A03
 
 
 func _rc_monster_strike(m: Dictionary, dist: float, to_hero: Vector2) -> void:
@@ -920,7 +941,7 @@ func _rc_boss_update(key: String, delta: float) -> void:
 				b["shield"] = int(b["shield"]) + 80
 				_floater("اكتمل العقد!", b["pos"], Color("#F2E28A"))
 		"idle", "chase":
-			spr.texture = _tex("res://assets/sprites/%s_move_%d_v01.png" % [def["file"], 1 if int(Time.get_ticks_msec()/280)%2==0 else 2])
+			spr.texture = _tex("res://assets/sprites/%s_move_%d_v01.png" % [def["file"], 1 if int(Time.get_ticks_msec()/280)%2==0 else 2]) if dist > 110.0 else _tex("res://assets/sprites/%s_idle_v01.png" % def["file"]) # A03
 			if dist > 110.0:
 				b["pos"] = b["pos"].move_toward(progression.player_pos, float(def["speed"]) * (1.25 if phase == 3 else 1.0) * delta)
 				b["pos"].x = clampf(b["pos"].x, arena.position.x + 40, arena.position.x + arena.size.x - 40)
@@ -942,6 +963,7 @@ func _rc_boss_update(key: String, delta: float) -> void:
 		"tele_decree":
 			spr.texture = _tex("res://assets/sprites/%s_telegraph_v01.png" % def["file"])
 			if float(b["timer"]) <= 0.0:
+				spr.texture = _tex("res://assets/sprites/%s_attack_v01.png" % def["file"]) # A03
 				if progression.player_pos.distance_to(b.get("decree_pos", Vector2.ZERO)) <= 105.0 and dodge_timer <= 0.0:
 					damage_hero(int(def["dmg"]) + 4, int(def["acc"]))
 					meter = 0.0
@@ -963,6 +985,7 @@ func _rc_boss_update(key: String, delta: float) -> void:
 						_rc_boss_projectile(b, base.rotated(ang), 255.0, int(def["dmg"]) - 8)
 				b["state"] = "recover"; b["timer"] = 0.95
 		"rain":
+			spr.texture = _tex("res://assets/sprites/%s_attack_v01.png" % def["file"]) # A03
 			if float(b["timer"]) <= 0.0 and int(b.get("rain_left", 0)) > 0:
 				b["rain_left"] = int(b["rain_left"]) - 1
 				b["timer"] = 0.36
@@ -975,6 +998,7 @@ func _rc_boss_update(key: String, delta: float) -> void:
 		"recover":
 			if float(b["timer"]) <= 0.0:
 				b["state"] = "chase"
+	if float(b["flash"]) > 0.0: spr.texture = _tex("res://assets/sprites/%s_hurt_v01.png" % def["file"]) # A03
 
 
 func _mx_travel_menu(page: int) -> void:
@@ -1681,6 +1705,7 @@ func _p2_vt_boss_ai(delta: float) -> void:
 	spr.flip_h = bool(b.get("face_left", true))
 	var _vt_frame := "idle"
 	if float(b["flash"]) > 0.0: _vt_frame = "hurt"
+	elif Time.get_ticks_msec() - int(b.get("anim_atk_msec", -10000)) < 380: _vt_frame = "attack" # A03 strike frame
 	elif float(b.get("telegraph", 0.0)) > 0.0: _vt_frame = "telegraph"
 	elif (b["pos"] as Vector2).distance_to(progression.player_pos) > 90.0: _vt_frame = "move_2" if int(Time.get_ticks_msec() / 300) % 2 == 0 else "move_1"
 	var _vt_path := "res://assets/sprites/%s_%s_v04.png" % [String(b.get("file", "btv_boss_haris_aljisr")), _vt_frame]
@@ -1728,8 +1753,9 @@ func _p2_vt_boss_ai(delta: float) -> void:
 	if float(b["telegraph"]) > 0.0:
 		b["telegraph"] = float(b["telegraph"]) - delta
 		spr.modulate = Color(1.6, 0.8, 0.8)
-		if float(b["telegraph"]) <= 0.0 and dist <= 130.0:
-			damage_hero(int(b["dmg"]), 26)
+		if float(b["telegraph"]) <= 0.0:
+			b["anim_atk_msec"] = Time.get_ticks_msec() # A03
+			if dist <= 130.0: damage_hero(int(b["dmg"]), 26)
 		return
 	if float(b["cooldown"]) <= 0.0:
 		if dist <= 120.0:
@@ -1737,6 +1763,7 @@ func _p2_vt_boss_ai(delta: float) -> void:
 			b["cooldown"] = 2.2
 			_floater("!", b["pos"], Color("#C0392B"))
 		elif int(b["phase"]) >= 2 and dist <= 460.0:
+			b["anim_atk_msec"] = Time.get_ticks_msec() # A03 volley cast frame (no warning: reported gap)
 			b["cooldown"] = 3.0
 			var base_ang := to_hero.angle()
 			for i in range(-1, 2):
@@ -1864,6 +1891,15 @@ func _fr_dungeon_exit() -> void:
 
 
 func _fr_warden_physics(delta: float) -> void:
+	# A05 audio safety net: warden kill clears fr_warden_active in economy
+	# code with no music restore; if boss music plays but no boss is active
+	# anywhere, sting + return to the region loop. Other boss deaths
+	# already restore music themselves, so this stays a no-op for them.
+	if music_region == "boss" and not hero_dead and fr_warden_active == "" and ra_boss_active == "" and rb_boss_active == "" and rc_boss_active == "" and not boss_active and not vt_boss.get("alive", false):
+		var parent := _fr_parent_region(amb_region)
+		if parent in ["forest", "marsh", "desert", "heights", "ruins", "throne", "waste"]:
+			play_sfx("boss_defeat_" + parent)
+		_set_music(region if region != "" else "valley")
 	for key in FR_WARDENS:
 		var b: Dictionary = fr_wardens.get(key, {})
 		if b.is_empty():
@@ -1888,12 +1924,14 @@ func _fr_warden_physics(delta: float) -> void:
 			_boss_splash(key, bool(b["echo"]))
 			_popup("%s — %s" % [def["name_ar"], def["weak_ar"]])
 			play_sfx("boss_intro_" + _fr_parent_region(key))
+			_set_music("boss") # A05: wardens had intro sting but explore music
 		if fr_warden_active != key:
 			continue
 		if not arena.grow(180.0).has_point(progression.player_pos):
 			fr_warden_active = ""
 			boss_bar.visible = false; boss_bar_bg.visible = false; boss_name_label.visible = false
 			_fr_reset_wardens()
+			_set_music(region if region != "" else "valley") # A05: end boss music on retreat
 			_update_hud("تراجعتَ. عاد الحارس إلى أرضه.")
 			continue
 		boss_bar.size.x = 576.0 * clampf(float(b["hp"]) / float(maxi(1, int(b["max_hp"]))), 0.0, 1.0)
@@ -2385,7 +2423,7 @@ func _p22_spawn_miniboss(did: String, lay: Dictionary) -> void:
 	fr_dungeon_miniboss = m
 	fr_dungeon_monsters.append(m)
 	_popup("الزعيم الصغير: %s! اقتله لتفتح البوابة والصندوق." % String(mb["name_ar"]))
-	play_sfx("boss_roar") if ResourceLoader.exists("res://assets/audio/boss_roar.ogg") else play_sfx("shard_pickup")
+	play_sfx("boss_roar") # A05: procedural stream registered in core_util (was missing-file fallback)
 
 
 func _p22_enter(did: String) -> void:

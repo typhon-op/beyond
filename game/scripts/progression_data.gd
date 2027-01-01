@@ -230,6 +230,11 @@ var tower_mods_done: Array = [] # tower modifier ids cleared at least once
 var daily_date: String = "" # device date the daily goals belong to (YYYY-MM-DD)
 var daily_goals: Array = [] # {id,kind,target,need,have,reward,claimed}
 var daily_done_total: int = 0
+var achievements_unlocked: Array = [] # R04 offline, monotonic
+const ACHIEVEMENT_DEFS := [
+ {"id":"ach_kills_1","kind":"kills","need":1,"name_ar":"أول سقوط"},{"id":"ach_kills_100","kind":"kills","need":100,"name_ar":"مئة سقوط"},{"id":"ach_kills_500","kind":"kills","need":500,"name_ar":"خمسمئة سقوط"},{"id":"ach_kills_1000","kind":"kills","need":1000,"name_ar":"ألف سقوط"},
+ {"id":"ach_bosses_1","kind":"bosses","need":1,"name_ar":"سقوط أول حارس"},{"id":"ach_bosses_6","kind":"bosses","need":6,"name_ar":"ستة حراس"},{"id":"ach_bosses_12","kind":"bosses","need":12,"name_ar":"اثنا عشر حارسًا"},{"id":"ach_bosses_18","kind":"bosses","need":18,"name_ar":"كل الحراس والملوك"},
+ {"id":"ach_quests_1","kind":"quests","need":1,"name_ar":"أول مهمة"},{"id":"ach_quests_10","kind":"quests","need":10,"name_ar":"عشر مهام"},{"id":"ach_quests_25","kind":"quests","need":25,"name_ar":"خمس وعشرون مهمة"},{"id":"ach_quests_50","kind":"quests","need":50,"name_ar":"خمسون مهمة"}]
 # v2.3 save v11: hero stats, lairs, quest sync logs
 var hero_stats: Dictionary = {"strength": 0, "marksmanship": 0, "spirit": 0, "vitality": 0, "agility": 0, "fortune": 0}
 var stat_points: int = 0
@@ -243,6 +248,10 @@ var pet_pity: Dictionary = {}
 var lair_key_pity: Dictionary = {}
 var visited_regions: Array = []
 var crafted_once: Array = []
+# W03 map fog/pins (additive; old saves seed from visited/lit)
+var map_revealed: Array = [] # 36x24 cell indices revealed
+var map_pins: Array = [] # [[x,y,color_idx],...] max 5
+var w03_needs_seed: bool = false # transient old-save marker, not saved
 const PET_IDS := ["pet_ash_pup", "pet_shadow_owl", "pet_copper_crab", "pet_sahd_falcon", "pet_frost_pup", "pet_ink_wisp", "pet_throne_hound", "pet_root_sprout", "pet_lantern_moth", "pet_salt_gecko", "pet_reed_heron", "pet_ember_fox", "pet_well_toad", "pet_veil_cat", "pet_storm_eel", "pet_ash_beetle", "pet_mirror_wisp", "pet_cinder_imp"]
 const STAT_CAPS := {"strength": 60, "marksmanship": 60, "vitality": 60, "agility": 60, "spirit": 60, "fortune": 25}
 
@@ -714,6 +723,7 @@ func to_dict() -> Dictionary:
 		"lair_opened": lair_opened, "lair_discovered": lair_discovered, "lair_side_looted": lair_side_looted,
 		"boss_lore_seen": boss_lore_seen, "pet_pity": pet_pity, "lair_key_pity": lair_key_pity,
 		"visited_regions": visited_regions, "crafted_once": crafted_once,
+		"map_revealed": map_revealed, "map_pins": map_pins, "achievements_unlocked": achievements_unlocked,
 	}
 
 func from_dict(d: Dictionary) -> void:
@@ -757,7 +767,7 @@ func from_dict(d: Dictionary) -> void:
 	hero_hp = max_hp() if saved_hp >= old_max_hp else clampi(saved_hp, 1, max_hp())
 	ash_pile_seals = clampi(int(d.get("ash_pile_seals", d.get("ash_pile_dinars", 0))), 0, 999999) # v2.5 migration
 	var ap: Array = d.get("ash_pile_pos", [0, 0]) if d.get("ash_pile_pos") is Array else [0, 0]
-	ash_pile_pos = Vector2(clampf(float(ap[0]) if ap.size() > 0 else 0.0, -4180.0, 9580.0), clampf(float(ap[1]) if ap.size() > 1 else 0.0, -5380.0, 5380.0))
+	ash_pile_pos = Vector2(clampf(float(ap[0]) if ap.size() > 0 else 0.0, -8380.0, 9580.0), clampf(float(ap[1]) if ap.size() > 1 else 0.0, -5380.0, 5380.0))
 	defeated_bosses = d.get("defeated_bosses", []) if d.get("defeated_bosses") is Array else []
 	seal_shards = d.get("seal_shards", []) if d.get("seal_shards") is Array else []
 	endgame_path = String(d.get("endgame_path", "NONE"))
@@ -766,7 +776,7 @@ func from_dict(d: Dictionary) -> void:
 	rebirth_cycle = clampi(int(d.get("rebirth_cycle", 0)), 0, 99)
 	second_map_unlocked = bool(d.get("second_map_unlocked", false)) or endgame_path == "STEADFAST"
 	var p: Array = d.get("player_pos", [SPAWN_POS.x, SPAWN_POS.y]) if d.get("player_pos") is Array else [SPAWN_POS.x, SPAWN_POS.y]
-	player_pos = Vector2(clampf(float(p[0]) if p.size() > 0 else SPAWN_POS.x, -4180.0, 9580.0), clampf(float(p[1]) if p.size() > 1 else SPAWN_POS.y, -5380.0, 5380.0))
+	player_pos = Vector2(clampf(float(p[0]) if p.size() > 0 else SPAWN_POS.x, -8380.0, 9580.0), clampf(float(p[1]) if p.size() > 1 else SPAWN_POS.y, -5380.0, 5380.0))
 	if player_pos == Vector2(320, 360): # migrate pre-1.0.1 spawn hidden behind hub props
 		player_pos = SPAWN_POS
 	bank = {}
@@ -946,6 +956,12 @@ func from_dict(d: Dictionary) -> void:
 						drops.append(String(v))
 			boss_log[String(k)] = {"kills": clampi(int(entry.get("kills", 0)), 0, 99999),
 				"best_sec": clampf(float(entry.get("best_sec", 0.0)), 0.0, 86400.0), "drops": drops}
+	achievements_unlocked = []
+	if d.get("achievements_unlocked") is Array:
+		var _valid := {}
+		for _def in ACHIEVEMENT_DEFS: _valid[String(_def["id"])] = true
+		for v in d["achievements_unlocked"]:
+			if _valid.has(String(v)) and not (String(v) in achievements_unlocked): achievements_unlocked.append(String(v))
 	tower_mods_done = []
 	if d.get("tower_mods_done") is Array:
 		for v in d["tower_mods_done"]:
@@ -983,6 +999,19 @@ func from_dict(d: Dictionary) -> void:
 			for v in d[field]:
 				if String(v) != "" and not (String(v) in arr): arr.append(String(v))
 		set(field, arr)
+	# W03 fog/pins load; missing key on a progressed save = seed, don't lose map
+	map_revealed = []
+	if d.get("map_revealed") is Array:
+		for v in d["map_revealed"]:
+			var idx := clampi(int(v), 0, 36 * 24 - 1)
+			if not (idx in map_revealed): map_revealed.append(idx)
+	elif not visited_regions.is_empty() or lit_shrines.size() > 1:
+		w03_needs_seed = true
+	map_pins = []
+	if d.get("map_pins") is Array:
+		for v in d["map_pins"]:
+			if v is Array and v.size() >= 2 and map_pins.size() < 5:
+				map_pins.append([clampf(float(v[0]), -8400.0, 9600.0), clampf(float(v[1]), -5400.0, 5400.0), clampi(int(v[2]) if v.size() > 2 else 0, 0, 2)])
 	pet_pity = {}
 	if d.get("pet_pity") is Dictionary:
 		for k in d["pet_pity"]: pet_pity[String(k)] = clampi(int(d["pet_pity"][k]), 0, 99999)

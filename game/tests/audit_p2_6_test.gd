@@ -164,7 +164,10 @@ func _run() -> void:
 	check(not side_q.is_empty(), "p2-6 an available side quest exists")
 	if not side_q.is_empty():
 		check(main._qst_accept(String(side_q["id"])), "p2-6 accept side quest")
-		check(main._qst_track(String(side_q["id"])), "p2-6 track side quest")
+		# N05: _qst_track toggles; accept may already auto-track this quest.
+		if main._qst_tracked_id() != String(side_q["id"]):
+			check(main._qst_track(String(side_q["id"])), "p2-6 track side quest")
+		check(main._qst_tracked_id() == String(side_q["id"]), "p2-6 side quest tracked")
 		check(String(main._qst_tracker_text()).contains(String(side_q["title_ar"])), "p2-6 tracker shows quest title")
 		check(String(main._p24_tracker_text()).contains(String(side_q["title_ar"])), "p2-6 HUD tracker prefers tracked quest")
 		check(main._map_quest_pos() == main._qst_tracker_pos(), "p2-6 minimap marker follows tracked quest")

@@ -183,7 +183,7 @@ func _apply_buildup(m: Dictionary, type: String, amount: float) -> void:
 	b[type] = float(b[type]) + amount
 	if float(b[type]) < 100.0:
 		return
-	b[type] = 0.0
+	b[type] = float(b[type]) - 100.0 # preserve overflow buildup
 	match type:
 		"blunt":
 			if float(m["stun_immune"]) <= 0.0:
@@ -326,6 +326,7 @@ func _kill_monster(m: Dictionary) -> void:
 	_p27_daily_progress("hunt", String(m["type"]))
 	_p24_board_progress("hunt", String(m["type"]), 1) # P2-4 regional hunt
 	_qst_event("kill", String(m["type"]), 1) # P2-6 quest kill
+	_r04_check() # R04
 	if bool(m.get("elite", false)):
 		_p24_board_progress("elite", String(m["type"]), 1) # P0-6a: spawned elite only
 	if String(m["type"]) == "blower" and rng.randf() < 0.10:
@@ -402,7 +403,13 @@ func _vrisk_write_atomic(path: String, text: String) -> bool:
 		return false
 	f.store_string(text)
 	f.flush()
+	var write_err := f.get_error()
+	var written := f.get_length()
 	f.close()
+	# R06 low storage: a partial tmp must never be renamed over a valid save.
+	if write_err != OK or written != text.to_utf8_buffer().size():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp_path))
+		return false
 	var tmp_abs := ProjectSettings.globalize_path(tmp_path)
 	var path_abs := ProjectSettings.globalize_path(path)
 	var old_abs := ProjectSettings.globalize_path(old_path)
@@ -468,7 +475,8 @@ func _vrisk_preserve_future(path: String) -> bool:
 
 
 func _vrisk_has_any_save() -> bool:
-	return not _read_save(SAVE_PATH).is_empty() or not _read_save(SAVE_BACKUP_PATH).is_empty() \
+	return not _read_save(SAVE_PATH).is_empty() or not _read_save(SAVE_PATH + ".old").is_empty() \
+		or not _read_save(SAVE_BACKUP_PATH).is_empty() \
 		or not _read_save(SAVE_BACKUP_PATH + "2").is_empty() or _vrisk_future_save_path() != ""
 
 
@@ -492,6 +500,7 @@ func save_game(path := SAVE_PATH, silent := false) -> bool:
 			_vrisk_copy_atomic(SAVE_BACKUP_PATH, SAVE_BACKUP_PATH + "2")
 		_vrisk_copy_atomic(path, SAVE_BACKUP_PATH)
 	if not _vrisk_write_atomic(path, text):
+		_update_hud("تعذّر الحفظ؛ تحقّق من مساحة التخزين. حفظك السابق محفوظ.")
 		return false
 	if _read_save(SAVE_BACKUP_PATH).is_empty():
 		_vrisk_write_atomic(SAVE_BACKUP_PATH, text) # first save: seed a valid backup
@@ -686,6 +695,7 @@ func _ra_damage_boss(dmg: int, guaranteed: bool) -> bool:
 
 
 func _ra_boss_die(key: String) -> void:
+	narrative.record_boss_kill(String(RA_BOSS_DEFS[key]["id"]), hero_class()) # N01
 	_qst_event("kill", "boss:" + key, 1) # P2-6 boss quest
 	_p24_on_boss_defeated(String(RA_BOSS_DEFS[key]["id"])) # P2-4 boss echo task
 	call_deferred("_p27_fight_end", key) # P2-7 boss log
@@ -695,7 +705,7 @@ func _ra_boss_die(key: String) -> void:
 	b["alive"] = false
 	ra_boss_active = ""
 	boss_bar.visible = false; boss_bar_bg.visible = false; boss_name_label.visible = false
-	(b["spr"] as Sprite2D).modulate = Color(0.4, 0.4, 0.45, 0.7)
+	_fx_boss_death_seq(b["spr"], String(def["file"])) # A03 death_1->2->3, was grey tint only
 	play_sfx("monster_death")
 	_set_music("forest" if key == "nassaj" else "marsh")
 	var first := not (String(def["id"]) in progression.defeated_bosses)
@@ -864,6 +874,7 @@ func _rb_damage_boss(dmg: int, guaranteed: bool) -> bool:
 
 
 func _rb_boss_die(key: String) -> void:
+	narrative.record_boss_kill(String(RB_BOSS_DEFS[key]["id"]), hero_class()) # N01
 	_qst_event("kill", "boss:" + key, 1) # P2-6 boss quest
 	_p24_on_boss_defeated(String(RB_BOSS_DEFS[key]["id"])) # P2-4 boss echo task
 	call_deferred("_p27_fight_end", key) # P2-7 boss log
@@ -873,7 +884,7 @@ func _rb_boss_die(key: String) -> void:
 	b["alive"] = false
 	rb_boss_active = ""
 	boss_bar.visible = false; boss_bar_bg.visible = false; boss_name_label.visible = false
-	(b["spr"] as Sprite2D).modulate = Color(0.4, 0.4, 0.45, 0.7)
+	_fx_boss_death_seq(b["spr"], String(def["file"])) # A03 death_1->2->3, was grey tint only
 	play_sfx("monster_death")
 	_set_music(String(def["region"]))
 	var first := not (String(def["id"]) in progression.defeated_bosses)
@@ -977,8 +988,127 @@ func _rc_forge_seal_nail() -> bool:
 	return false
 
 
+const BOSS_NAME_AR := {
+	"boss_bridge_keeper": "حارس الجسر", "boss_nassaj_alzill": "نسّاج الظلّ",
+	"boss_alghawwas": "الغوّاص", "boss_almarid": "المارِد", "boss_albanna": "البنّاء",
+	"boss_katib_alahd": "كاتب العهد", "boss_almalik_alsabi": "الملك السابع",
+	"boss_qalb_aljidhr": "قلب الجذر", "boss_almalik_almutakabbir": "الملك المتكبّر",
+	"boss_qabid_alramad": "قابض الرماد",
+	"warden_nebula": "حارس السديم", "warden_salt": "أمير الملح", "warden_reed": "سيّدة القصب",
+	"warden_anvil": "حدّاد القمم", "warden_canyon": "كاتب الآبار", "warden_balcony": "حارس الشرفة",
+	"warden_drowned": "قاضي المدّ", "warden_waste_deep": "جذر البوار",
+}
+func _boss_name_ar(bid: String) -> String:
+	return String(BOSS_NAME_AR.get(bid, ""))
+
+# ---- N06 ending scenes built from the player's choices ----
+# Snapshot BEFORE NG+ clears bosses/shards; paged service panels,
+# skippable via the always-present close button; purely presentational.
+func _n06_snapshot() -> Dictionary:
+	var classes: Dictionary = {}
+	for bid in narrative.memory.get("boss_kill_class", {}):
+		var c := String(narrative.memory["boss_kill_class"][bid])
+		classes[c] = int(classes.get(c, 0)) + 1
+	var dom := ""
+	var dom_n := 0
+	for c in classes:
+		if int(classes[c]) > dom_n:
+			dom_n = int(classes[c]); dom = String(c)
+	var max_fell := 0
+	for bid in narrative.memory.get("deaths_by_boss", {}):
+		max_fell = maxi(max_fell, int(narrative.memory["deaths_by_boss"][bid]))
+	return {
+		"bosses": progression.defeated_bosses.duplicate(),
+		"shards": progression.seal_shards.size(),
+		"deaths": int(narrative.memory.get("deaths", 0)), "max_fell": max_fell,
+		"mercy": progression.lw_mercy, "helped": (narrative.memory.get("helped", []) as Array).size(),
+		"dominant_class": dom, "title": progression.first_choice_title,
+		"cycle": progression.rebirth_cycle, "hero": progression.hero_name,
+		"wahaj": "taught" if narrative.lore_flags.get("n04_wahaj_taught", false) else ("refused" if narrative.lore_flags.get("n04_wahaj_refused", false) else ""),
+		"thread": "returned" if narrative.lore_flags.get("n04_thread_returned", false) else ("traded" if narrative.lore_flags.get("n04_thread_traded", false) else ""),
+		"n04_done": _n06_n04_done(),
+	}
+
+func _n06_n04_done() -> int:
+	var n := 0
+	for id in ["valley", "forest", "marsh", "desert", "heights", "ruins", "throne"]:
+		if int(narrative.lore_flags.get("n04_%s_step" % id, 0)) >= 3: n += 1
+	if narrative.lore_flags.get("n04_wahaj_done", false) and int(narrative.lore_flags.get("n04_valley_step", 0)) < 3: n += 1
+	if narrative.lore_flags.get("n04_thread_done", false) and int(narrative.lore_flags.get("n04_forest_step", 0)) < 3: n += 1
+	return n
+
+func _n06_ending_pages(kind: String, snap: Dictionary) -> Array:
+	var pages: Array = []
+	var bosses: Array = snap["bosses"]
+	var road := "مشيتَ في أرض المَارِج بلا طريق مفروض، يا %s." % snap["hero"]
+	if not bosses.is_empty():
+		road += "\nأول من سقط بيدك: %s." % _boss_name_ar(String(bosses[0]))
+		if bosses.size() > 1:
+			road += "\nوآخرهم: %s. الترتيب كان اختيارك، والقصة تبعتك." % _boss_name_ar(String(bosses[bosses.size() - 1]))
+	pages.append(road)
+	var hand := ""
+	var dom := String(snap["dominant_class"])
+	if dom != "" and progression.CLASS_DEFS.has(dom):
+		hand += "يدك التي حسمت أكثر المعارك: يد %s.\n" % String(progression.CLASS_DEFS[dom]["name_ar"])
+	if int(snap["deaths"]) == 0:
+		hand += "لم تسقط قطّ في الطريق كله."
+	elif int(snap["max_fell"]) >= 3:
+		hand += "وقعتَ وقمتَ %d مرّات، وخصم واحد أخذ منك أكثر من غيره، ثم سقط." % int(snap["deaths"])
+	else:
+		hand += "سقطتَ وقمتَ %d مرّات، والرماد حفظ مالك كل مرة." % int(snap["deaths"])
+	pages.append(hand)
+	var people := ""
+	if int(snap["mercy"]) >= 20:
+		people += "اسمك يمشي قبلك طيّبًا في المجالس.\n"
+	elif int(snap["mercy"]) <= -20:
+		people += "الأبواب تُغلق حين تقترب، والأسعار تثقل عليك.\n"
+	if String(snap["wahaj"]) == "taught":
+		people += "وَهَج يطرق الحديد البارد الآن ولا يحترق.\n"
+	elif String(snap["wahaj"]) == "refused":
+		people += "وَهَج ما زال يعدّ قرعات السلاسل، ويحترم بابًا لم يُفتح.\n"
+	if String(snap["thread"]) == "returned":
+		people += "وفي الغابة طفل ينادي أمه باسمها."
+	elif String(snap["thread"]) == "traded":
+		people += "وفي الغابة غصن فارغ ينتظر جرسًا لن يأتي."
+	if int(snap.get("n04_done", 0)) > 0:
+		people += "\nأتممتَ %d من حكايات أهل المناطق، فصارت تُروى بعدك." % int(snap["n04_done"])
+	if people == "":
+		people = "مررتَ بالناس خفيفًا، فلم يترك مرورك أثرًا يُروى."
+	pages.append(people.strip_edges())
+	match kind:
+		"fallen":
+			var close := "أكلتَ من شجرة الرماد الخالد، وعلامة الثمرة على يدك."
+			close += "\nلقبك الأول: الساقط." if String(snap["title"]) == "" else "\nلقبك الأول يبقى: %s." % snap["title"]
+			close += "\nاستيقظتَ في عَتَبَة الرَّماد، والدورة %d بدأت. العالم نسي، والهمّاس لم ينسَ." % (int(snap["cycle"]) + 1)
+			pages.append(close)
+		"steadfast":
+			pages.append("رفضتَ الثمرة.\nأرض البوار لا تملك من رفضها، يا %s.\nاصنع مسمار الختم، وأغلق الحِجاب من الداخل." % snap["hero"])
+		"resealed":
+			var close2 := "دفعتَ مسمار الختم في قلب الجذر، فانغلق الحِجاب من الداخل."
+			close2 += "\nمشيتَ نحو بيتك وذاكرتك كاملة، يا %s." % snap["hero"]
+			if String(snap["title"]) != "":
+				close2 += "\nالنهاية: إغلاق الحِجاب — %s." % snap["title"]
+			close2 += "\nشكرًا للعب ما وراء الحِجاب."
+			pages.append(close2)
+	return pages
+
+func _n06_show_ending(kind: String, snap: Dictionary) -> void:
+	var titles := {"fallen": "النهاية: الساقط", "steadfast": "الثابت", "resealed": "إغلاق الحِجاب"}
+	_n06_show_page(String(titles.get(kind, "النهاية")), _n06_ending_pages(kind, snap), 0)
+
+func _n06_show_page(title: String, pages: Array, idx: int) -> void:
+	if idx >= pages.size():
+		_vs_close_service()
+		return
+	var last := idx >= pages.size() - 1
+	var acts: Array = [["متابعة اللعب" if last else "التالي", func() -> void: _n06_show_page(title, pages, idx + 1)]]
+	if not last:
+		acts.append(["تخطي »", func() -> void: _vs_close_service()]) # A04: skip whole ending
+	_vs_open_service(title, String(pages[idx]), acts)
+
 func _rc_tree_choice(eat: bool) -> String:
 	_vs_close_service()
+	var snap := _n06_snapshot() # N06: before NG+ clears bosses/shards
 	save_game("user://save_before_tree.json", true)
 	if eat:
 		progression.endgame_path = "FALLEN"
@@ -992,7 +1122,6 @@ func _rc_tree_choice(eat: bool) -> String:
 		progression.player_pos = flame_pos + Vector2(60, 30)
 		region = "hub"; _set_ambience("hub", true)
 		_vs_boss_reset(); _ra_boss_reset_all(); _rb_boss_reset_all(); _rc_boss_reset_all()
-		_vs_say("استيقظتَ في عَتَبَة الرَّماد. علامة الثمرة على يدك. الدورة %d بدأت." % progression.rebirth_cycle, "npc_blip_low")
 		_show_region("عَتَبَة الرَّماد")
 	else:
 		progression.endgame_path = "STEADFAST"
@@ -1001,22 +1130,23 @@ func _rc_tree_choice(eat: bool) -> String:
 		progression.second_map_unlocked = true
 		progression.player_pos = rc_shrine_waste + Vector2(70, 30)
 		region = "waste"; _set_ambience("waste", true)
-		_vs_say("رفضتَ. أرض البوار لا تملك من رفضها. اصنع مسمار الختم.", "npc_blip_low")
 		_show_region("أرض البوار")
 	hero.position = progression.player_pos - Vector2(32, 96)
 	camera.position = progression.player_pos; camera.reset_smoothing()
 	autosave()
+	_n06_show_ending("fallen" if eat else "steadfast", snap)
 	return "fallen" if eat else "steadfast"
 
 
 func _rc_reseal() -> String:
+	var snap := _n06_snapshot()
 	progression.add_item("item_seal_nail", -1)
 	progression.resealed = true
 	progression.player_pos = flame_pos + Vector2(60, 30)
 	region = "hub"; _set_ambience("hub", true)
 	hero.position = progression.player_pos - Vector2(32, 96)
 	camera.position = progression.player_pos; camera.reset_smoothing()
-	_vs_open_service("إغلاق الحِجاب", "دفعتَ مسمار الختم في قلب الجذر. انغلق الحِجاب من الداخل، ومشيتَ نحو بيتك وذاكرتك كاملة.\nالنهاية: إغلاق الحِجاب — %s\nشكرًا للعب ما وراء الحِجاب." % progression.first_choice_title, [["متابعة اللعب", func() -> void: _vs_close_service()]])
+	_n06_show_ending("resealed", snap)
 	play_sfx("shard_pickup")
 	autosave()
 	return "resealed"
@@ -1117,6 +1247,7 @@ func _rc_damage_boss(dmg: int, guaranteed: bool) -> bool:
 
 
 func _rc_boss_die(key: String) -> void:
+	narrative.record_boss_kill(String(RC_BOSS_DEFS[key]["id"]), hero_class()) # N01
 	_qst_event("kill", "boss:" + key, 1) # P2-6 boss quest
 	_p24_on_boss_defeated(String(RC_BOSS_DEFS[key]["id"])) # P2-4 boss echo task
 	call_deferred("_p27_fight_end", key) # P2-7 boss log
@@ -1577,6 +1708,7 @@ func _fr_damage_warden(key: String, raw: float, guaranteed := false) -> bool:
 
 
 func _fr_kill_warden(key: String) -> void:
+	narrative.record_boss_kill(String(FR_WARDENS[key]["id"]), hero_class()) # N01
 	_qst_event("kill", "boss:" + key, 1) # P2-6 boss quest
 	_p24_on_boss_defeated(String(FR_WARDENS[key]["id"])) # P2-4 boss echo task
 	call_deferred("_p27_fight_end", key) # P2-7 boss log
@@ -1584,6 +1716,7 @@ func _fr_kill_warden(key: String) -> void:
 	var def: Dictionary = FR_WARDENS[key]
 	b["alive"] = false
 	_p17_sync_warden(key) # P1-7 death frame remains as the fallen warden
+	_fx_boss_death_seq(b["spr"], String(def["file"])) # A03 death_1->2->3 (v04 via _tex)
 	var first: bool = not (String(def["id"]) in progression.defeated_bosses)
 	if first:
 		progression.defeated_bosses.append(String(def["id"]))
@@ -1644,7 +1777,8 @@ func _fr_end_event(completed: bool) -> void:
 
 
 func _fr_event_reward(seals: int, item := "", amount := 0, flag := "") -> void:
-	if flag in ["traveler_healed", "traveler_carried", "caravan_escorted", "pet_rescued", "guardian_offer"]: _fr_rep(2, 0, "kind")
+	if flag in ["traveler_healed", "traveler_carried", "caravan_escorted", "pet_rescued", "guardian_offer"]:
+		_fr_rep(2, 0, "kind"); narrative.record_helped(flag) # N01
 	elif flag in ["caravan_robbed", "guardian_fight", "duel_won"]: _fr_rep(-1, 2, "robbed" if flag == "caravan_robbed" else "feared")
 	elif flag in ["ambush_listened", "meteor_listened", "secret_bought"]: _fr_rep(0, 1, "whispered")
 	# P1-3: scale by region index; downgrade void/storm-tier items in starter regions.
@@ -1913,6 +2047,16 @@ func _fr_open_event() -> void:
 				["احتمِ في الدائرة وانتظر", func() -> void:
 					_p13_start("zone", "احتمِ حتى تمرّ العاصفة.", {"duration": 14.0, "time_left": 60.0, "radius": 110.0, "seals": 50, "item": "item_potion", "amount": 1, "flag": "surge_sheltered"})],
 			]
+		"rare_beast":
+			acts = [
+				["اصطد الوحش النادر", func() -> void:
+					_p13_start("kill", "الوحش النادر يقاتل بشراسة!")
+					_p13_spawn_wave(1, true)],
+				["اتبع أثره إلى عرينه", func() -> void:
+					_p13_start("travel", "اتبع أثر الوحش النادر إلى العلامة.", {"target": _p13_target(800.0), "time_left": 110.0, "seals": 90, "item": "mat_warm_ash", "amount": 3, "flag": "rare_beast_tracked"})],
+				["دعه يمضي وراقبه", func() -> void:
+					_p13_start("zone", "راقب الوحش النادر من الدائرة.", {"duration": 10.0, "time_left": 60.0, "radius": 170.0, "seals": 50, "item": "", "amount": 0, "flag": "rare_beast_spared"})],
+			]
 		"secret_seller":
 			acts = [
 				["اتبع الإشاعة إلى العلامة", func() -> void:
@@ -2154,10 +2298,10 @@ func _inv_compare_text(id: String) -> String:
 	if slot == "armor":
 		weight = " · وزن %s (تفادٍ ×%.2f، سحر ×%.2f)" % [String(progression.WEIGHT_AR[progression.armor_weight(id)]), {"heavy": 1.25, "leather": 1.0, "cloth": 0.90}[progression.armor_weight(id)], {"heavy": 0.95, "leather": 1.05, "cloth": 1.15}[progression.armor_weight(id)]]
 	if diff > 0:
-		return "▲ أقوى من %s بمقدار %d %s.%s" % [_inv_name(current), diff, unit, weight]
+		return "(+) أقوى من %s بمقدار %d %s.%s" % [_inv_name(current), diff, unit, weight]
 	if diff < 0:
-		return "▼ أضعف من %s بمقدار %d %s.%s" % [_inv_name(current), -diff, unit, weight]
-	return "● مساوٍ لـ%s في %s؛ الفرق في الأثر الجانبي.%s" % [_inv_name(current), unit, weight]
+		return "(-) أضعف من %s بمقدار %d %s.%s" % [_inv_name(current), -diff, unit, weight]
+	return "(=) مساوٍ لـ%s في %s؛ الفرق في الأثر الجانبي.%s" % [_inv_name(current), unit, weight]
 
 
 func _inv_compare_color(id: String) -> Color:
@@ -2245,6 +2389,54 @@ func _inv_add(node: Node) -> Node:
 	return node
 
 
+# ---- A04 cutscenes: one skippable panel per Seal Shard ----
+# Opening intro already skippable (button + Back); endings above get an
+# explicit skip. Shard panels queue so they never steal a service/boss
+# panel, show once per shard id, and gate nothing.
+const A04_SHARD_DEFS := {
+	"shard_bridge": ["شظية الجسر", "سقط حارس الجسر، وبقيت الشظية دافئة كجمرٍ تحت الرماد.\nوعدُ الملك كان صادقًا، وكان هو الفخّ."],
+	"shard_darkness": ["شظية العُتْمَة", "خيطٌ من ظلّ نسّاج الظلّ انقطع، والشظية تلمع بلا نور.\nالغابة تتنفّس من جديد، ولا تنسى من مرّ بها."],
+	"shard_marsh": ["شظية السَّبْخَة", "من ماءٍ ثقيلٍ صعدت الشظية، عليها ملحٌ ونحاس.\nالغوّاص غاص أخيرًا بلا عهدٍ يشدّه إلى القاع."],
+	"shard_desert": ["شظية الصَّهْد", "حرارة المارِد انطفأت، وبقيت الشظية باردة في يدك.\nالصحراء لا تعطي سرّها، لكنها تكفّ عن المطالبة به."],
+	"shard_heights": ["شظية الحديد", "حجر البنّاء تصدّع، وخرجت الشظية من قلب الجدار.\nما بُني ليحبس صار الآن مفتاحًا في يد حدّاد."],
+	"shard_covenant": ["شظية العهد", "حبر كاتب العهد جفّ، وانحلّ سطرٌ من العهد القديم.\nالشظية لا تتكلّم، لكن الحِجاب سمعها."],
+}
+
+func _a04_shard_pages(shard_id: String) -> Array:
+	var def: Array = A04_SHARD_DEFS.get(shard_id, [])
+	if def.is_empty():
+		return []
+	var n := progression.seal_shards.size()
+	var prog := "الشظايا في يدك: %d من ٦." % n
+	prog += "\nعرش الحِجاب مفتوح الآن." if n >= 3 else "\nأيّ ثلاثٍ تفتح عرش الحِجاب."
+	return [String(def[1]), prog]
+
+func _a04_show_shard_page(shard_id: String, idx: int) -> void:
+	var pages := _a04_shard_pages(shard_id)
+	if idx >= pages.size():
+		_vs_close_service()
+		return
+	var last := idx >= pages.size() - 1
+	var acts: Array = [["متابعة اللعب" if last else "التالي", func() -> void: _a04_show_shard_page(shard_id, idx + 1)]]
+	if not last:
+		acts.append(["تخطي »", func() -> void: _vs_close_service()])
+	_vs_open_service(String(A04_SHARD_DEFS[shard_id][0]), String(pages[idx]), acts)
+
+func _a04_queue_new_shards() -> void:
+	for sid in progression.seal_shards:
+		var id := String(sid)
+		if A04_SHARD_DEFS.has(id) and not (id in a04_shard_seen_ids):
+			a04_shard_seen_ids.append(id)
+			a04_pending_shards.append(id)
+
+func _a04_tick_pending() -> void:
+	if a04_pending_shards.is_empty() or service_open or not game_started:
+		return
+	if boss_bar and boss_bar.visible:
+		return # wait until the fight ceremony is over
+	var id := String(a04_pending_shards.pop_front())
+	_a04_show_shard_page(id, 0)
+
 func _polish_ceremony_show(title: String, subtitle: String, portrait_name: String, gold: bool) -> void:
 	if not hud_layer:
 		return
@@ -2292,11 +2484,18 @@ func _polish_ceremony_tick() -> void:
 		return
 	if polish_shards_seen < 0 or not game_started:
 		polish_shards_seen = progression.seal_shards.size()
+		a04_shard_seen_ids = progression.seal_shards.duplicate() # loaded shards: no replay
 	elif progression.seal_shards.size() > polish_shards_seen:
 		polish_shards_seen = progression.seal_shards.size()
 		_narrative_trigger("first_shard")
+		_a04_queue_new_shards()
 		_polish_ceremony_show("شظية ختم جديدة", "الشظايا: %d — ثلاث تفتح عرش الحِجاب" % polish_shards_seen, "", true)
 		play_sfx("shard_pickup")
+	elif progression.seal_shards.size() < polish_shards_seen: # new game / NG+ reset
+		polish_shards_seen = progression.seal_shards.size()
+		a04_shard_seen_ids = progression.seal_shards.duplicate()
+		a04_pending_shards.clear()
+	_a04_tick_pending()
 	var showing := boss_bar.visible and boss_name_label.text != ""
 	if showing and boss_name_label.text != polish_boss_seen:
 		polish_boss_seen = boss_name_label.text
@@ -2484,6 +2683,32 @@ func _p27_boss_killed(key: String, seconds: float, drops: Array) -> void:
 	entry["drops"] = seen
 	progression.boss_log[key] = entry
 	_p27_daily_progress("boss", key, 1)
+	if not _r04_check().is_empty(): autosave() # R04
+
+
+func _r04_progress(kind: String) -> int:
+	if kind == "kills":
+		var n := 0
+		for k in progression.kills: n += int(progression.kills[k])
+		return n
+	if kind == "bosses":
+		var u := {}
+		for b in progression.defeated_bosses: u[String(b)] = true
+		return mini(18, maxi(progression.boss_log.size(), u.size()))
+	var done: Array = narrative.quest_state.get("completed", []) if narrative.quest_state is Dictionary else []
+	var u2 := {}
+	for q in done: u2[String(q)] = true
+	return u2.size()
+
+
+func _r04_check(silent := false) -> Array:
+	var fresh: Array = []
+	for def in ProgressionData.ACHIEVEMENT_DEFS:
+		if not (String(def["id"]) in progression.achievements_unlocked) and _r04_progress(String(def["kind"])) >= int(def["need"]):
+			progression.achievements_unlocked.append(String(def["id"])); fresh.append(def)
+	if not fresh.is_empty() and not silent:
+		_popup("إنجاز جديد: %s" % String(fresh[0]["name_ar"])); play_sfx("board_complete")
+	return fresh
 
 
 func _p27_fight_end(key: String) -> void:
@@ -2902,16 +3127,14 @@ func _qst_maybe_complete(qid: String) -> bool:
 		progression.add_item(String(reward["item"]), int(reward.get("item_count", 1)))
 	_gain_combat_xp(int(reward.get("xp", 0)))
 	narrative.lore_flags["quest_done_" + qid] = true
+	narrative.record_helped(String(def.get("npc", ""))) # N01
 	if String(st.get("tracked", "")) == qid:
-		st["tracked"] = ""
-		for q in _qst_all():
-			if String(q.get("prereq", "")) == qid and _qst_state(String(q["id"])) == "available":
-				st["tracked"] = String(q["id"])
-				break
+		st["tracked"] = "" # N05: never auto-track the next quest; player chooses
 	_popup(_qst_ui("completed_msg_ar") % String(def.get("title_ar", "")))
 	_update_hud("%s — %s" % [_qst_ui("completed_msg_ar") % String(def.get("title_ar", "")), String(reward.get("text_ar", ""))])
 	play_sfx("board_complete")
 	_p24_refresh_tracker()
+	_r04_check() # R04
 	autosave()
 	return true
 

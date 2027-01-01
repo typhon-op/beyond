@@ -86,7 +86,7 @@ func _run() -> void:
 		item_total += 1
 		if main._item_description(id).strip_edges() != "" and main._item_source(id).strip_edges() != "":
 			item_ok += 1
-	check(item_total == 202, "p1-2 item universe is 202 (%d)" % item_total) # v2.5 +5 seal/incense items
+	check(item_total == 243, "p1-2 item universe is 243 (%d)" % item_total) # v2.5 +5 seal/incense items
 	check(item_ok == item_total, "p1-2 all items/weapons return lore (%d/%d)" % [item_ok, item_total])
 	for shard in ["shard_bridge", "shard_darkness", "shard_marsh", "shard_desert", "shard_heights", "shard_covenant"]:
 		check(main._item_description(shard).strip_edges() != "", "p1-2 shard lore " + shard)

@@ -28,6 +28,7 @@ func _setup_audio() -> void:
 		sfx_streams[id] = load("res://assets/audio/sfx_%s.wav" % id)
 	sfx_streams["heavy"] = sfx_streams["heavy_strike"] # V06: callers used "heavy", was silent
 	sfx_streams["footstep"] = _v06_footstep_stream() # V06: original procedural ash step
+	sfx_streams["boss_roar"] = _a05_boss_roar_stream() # A05: miniboss roar was a missing-file fallback to shard_pickup
 	for i in range(12):
 		var pl := AudioStreamPlayer.new()
 		pl.bus = "SFX"
@@ -62,6 +63,34 @@ func _v06_footstep_stream() -> AudioStreamWAV:
 		lp = lp * 0.72 + noise * 0.28
 		var env := sin(PI * float(i) / float(frames))
 		var v := int(clampf(lp * env * 0.55, -1.0, 1.0) * 32767.0)
+		data[i * 2] = v & 0xff
+		data[i * 2 + 1] = (v >> 8) & 0xff
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = rate
+	wav.data = data
+	return wav
+
+
+func _a05_boss_roar_stream() -> AudioStreamWAV:
+	# Original procedural roar: falling low saw + sub sine + breath noise, ~0.9s.
+	var rate := 22050
+	var frames := int(rate * 0.9)
+	var data := PackedByteArray()
+	data.resize(frames * 2)
+	var phase := 0.0
+	var lp := 0.0
+	var seed_v := 987654
+	for i in frames:
+		var t := float(i) / float(frames)
+		var freq := lerpf(105.0, 52.0, t) * (1.0 + 0.06 * sin(TAU * 11.0 * float(i) / rate))
+		phase += TAU * freq / rate
+		seed_v = (seed_v * 1103515245 + 12345) & 0x7fffffff
+		var noise := float(seed_v % 2000) / 1000.0 - 1.0
+		lp = lp * 0.82 + noise * 0.18
+		var env := sin(PI * pow(t, 0.7)) # fast attack, long decay
+		var saw: float = 2.0 * (phase / TAU - floorf(phase / TAU + 0.5))
+		var v := int(clampf((saw * 0.32 + sin(phase * 0.5) * 0.38 + lp * 0.30) * env * 0.8, -1.0, 1.0) * 32767.0)
 		data[i * 2] = v & 0xff
 		data[i * 2 + 1] = (v >> 8) & 0xff
 	var wav := AudioStreamWAV.new()
@@ -171,17 +200,34 @@ func _rect(pos: Vector2, size: Vector2, color: Color, parent: Node = null) -> Po
 	return p
 
 
+func _res_exists(path: String) -> bool: # R05 memoised exists check
+	if res_exists_cache.has(path):
+		return bool(res_exists_cache[path])
+	var ok := ResourceLoader.exists(path)
+	res_exists_cache[path] = ok
+	return ok
+
+
 func _tex(path: String) -> Texture2D:
 	# Premium v04: painted boss frames, seamless biome tiles, VFX, weapon icons.
-	if "_v01.png" in path and ("btv_boss_" in path or "btv_tile_" in path or "btv_vfx_" in path or "btv_fx_" in path or "btv_wpn_" in path or "btv_char_" in path or "btv_npc_" in path or "btv_mon_" in path or "btv_pet_" in path or "btv_mount_" in path or "btv_prop_" in path or "btv_icon_" in path):
-		var v04 := path.replace("_v01.png", "_v04.png")
-		if ResourceLoader.exists(v04): path = v04
-	if "_v02.png" in path and ("btv_char_" in path or "btv_npc_" in path or "btv_mon_" in path or "btv_pet_" in path or "btv_mount_" in path):
-		var v04b := path.replace("_v02.png", "_v04.png")
-		if ResourceLoader.exists(v04b): path = v04b
-	if "_v01.png" in path and ("btv_char_" in path or "btv_npc_" in path or "btv_mon_" in path or "btv_boss_" in path):
-		var v02 := path.replace("_v01.png", "_v02.png")
-		if ResourceLoader.exists(v02): path = v02
+	# R05: resolve v01/v02->v04 once per input path; hot callers (_sync_monster
+	# per active mob per frame) then hit texture_cache directly.
+	var _input_path := path
+	if tex_resolve_cache.has(path):
+		path = String(tex_resolve_cache[path])
+		if texture_cache.has(path):
+			return texture_cache[path]
+	else:
+		if "_v01.png" in path and ("btv_boss_" in path or "btv_tile_" in path or "btv_vfx_" in path or "btv_fx_" in path or "btv_wpn_" in path or "btv_char_" in path or "btv_npc_" in path or "btv_mon_" in path or "btv_pet_" in path or "btv_mount_" in path or "btv_prop_" in path or "btv_icon_" in path):
+			var v04 := path.replace("_v01.png", "_v04.png")
+			if ResourceLoader.exists(v04): path = v04
+		if "_v02.png" in path and ("btv_char_" in path or "btv_npc_" in path or "btv_mon_" in path or "btv_pet_" in path or "btv_mount_" in path):
+			var v04b := path.replace("_v02.png", "_v04.png")
+			if ResourceLoader.exists(v04b): path = v04b
+		if "_v01.png" in path and ("btv_char_" in path or "btv_npc_" in path or "btv_mon_" in path or "btv_boss_" in path):
+			var v02 := path.replace("_v01.png", "_v02.png")
+			if ResourceLoader.exists(v02): path = v02
+		tex_resolve_cache[_input_path] = path
 	if texture_cache.has(path): # LRU touch: reinsert at back (dict order)
 		var hit: Texture2D = texture_cache[path]
 		texture_cache.erase(path); texture_cache[path] = hit
@@ -278,7 +324,7 @@ func _make_panel(layer: CanvasLayer, pos: Vector2, size: Vector2) -> Panel:
 
 
 func _style_btn(b: Button, px := 22) -> Button:
-	b.focus_mode = Control.FOCUS_NONE # Back/Escape must reach _unhandled_input
+	b.focus_mode = Control.FOCUS_ALL # R03 gamepad menu focus; Back handled in _input
 	b.add_theme_font_size_override("font_size", px)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.10, 0.11, 0.14, 0.94)
@@ -288,7 +334,8 @@ func _style_btn(b: Button, px := 22) -> Button:
 	var sb2 := sb.duplicate() as StyleBoxFlat; sb2.bg_color = Color("#7A4A26")
 	b.add_theme_stylebox_override("pressed", sb2)
 	b.add_theme_stylebox_override("hover", sb2)
-	b.add_theme_stylebox_override("focus", sb)
+	var sbf := sb.duplicate() as StyleBoxFlat; sbf.border_color = Color("#F2B544"); sbf.set_border_width_all(5); sbf.bg_color = Color(0.22,0.16,0.08,0.98)
+	b.add_theme_stylebox_override("focus", sbf)
 	var sbd := sb.duplicate() as StyleBoxFlat
 	sbd.bg_color = Color(0.10, 0.10, 0.11, 0.85)
 	sbd.border_color = Color("#8A5A30")
@@ -314,6 +361,39 @@ func _checkbox_icon(checked: bool) -> ImageTexture:
 				if y + j >= 0 and y + j < 30:
 					img.set_pixel(i, y + j, Color("#6FC7E8"))
 	return ImageTexture.create_from_image(img)
+
+
+# R02: Arabic is the default; English covers core UI (title/pause/settings/help).
+# Story/world text stays Arabic until a full translation pass.
+func _lang() -> String:
+	return "en" if String(settings.get("language", "ar")) == "en" else "ar"
+
+func _tr(ar: String, en: String) -> String:
+	return en if _lang() == "en" else ar
+
+func _apply_language() -> void:
+	settings["language"] = _lang()
+	if title_panel and title_panel.has_meta("r02_title"):
+		var c: Array = title_panel.get_meta("r02_title")
+		if c.size() >= 5 and is_instance_valid(c[0]) and is_instance_valid(c[2]):
+			(c[0] as Label).text = _tr("ما وراء الحِجاب", "Beyond the Veil")
+			(c[1] as Label).text = _tr("القصة تتبع اللاعب، لا العكس", "The story follows the player, not the opposite")
+			(c[2] as Button).text = _tr("متابعة", "Continue")
+			(c[3] as Button).text = _tr("لعبة جديدة", "New Game")
+			(c[4] as Button).text = _tr("الإعدادات", "Settings")
+	if pause_panel and pause_panel.has_meta("label") and is_instance_valid(pause_panel.get_meta("label")):
+		(pause_panel.get_meta("label") as Label).text = _tr("الإعدادات", "Settings") if settings_only else _tr("إيقاف مؤقت — الإعدادات", "Paused — Settings")
+	var texts := {"master_label": ["الصوت العام", "Master"], "music_label": ["الموسيقى", "Music"], "sfx_label": ["المؤثرات", "Effects"], "ambience_label": ["الأجواء", "Ambience"], "mute": ["كتم الصوت", "Mute"], "vibration": ["الاهتزاز", "Vibration"], "fps_label": ["معدل الإطارات", "Frame Rate"], "fps_30": ["30 إطارًا", "30 FPS"], "fps_60": ["60 إطارًا", "60 FPS"], "language": ["اللغة: العربية", "Language: English"], "btn_متابعة": ["رجوع" if settings_only else "متابعة", "Back" if settings_only else "Resume"], "btn_حفظ": ["حفظ", "Save"], "btn_تحميل": ["تحميل", "Load"], "btn_تبديل السلاح": ["تبديل السلاح", "Swap Weapon"], "btn_القائمة الرئيسية": ["القائمة الرئيسية", "Main Menu"], "btn_خروج": ["خروج", "Exit"], "fr_رسوم": ["رسوم", "Graphics"], "fr_لمس": ["لمس", "Touch"], "btn_journal": ["مذكرات", "Journal"], "btn_goals": ["أهداف", "Goals"], "btn_hero": ["البطل", "Hero"], "btn_fr_هروب لمقام": ["هروب لمقام", "Escape"], "fr_وصول": ["وصول", "Access"]}
+	for k in texts:
+		if setting_controls.has(k):
+			var ctl = setting_controls[k]
+			if ctl is Label or ctl is Button or ctl is CheckBox:
+				ctl.text = _tr(texts[k][0], texts[k][1])
+	if p14_title_help_btn: p14_title_help_btn.text = _tr("المساعدة", "Help")
+	if p14_pause_help_btn: p14_pause_help_btn.text = _tr("مساعدة", "Help")
+	if p14_help_title: p14_help_title.text = _tr("المساعدة — التحكم", "Help — Controls")
+	if p14_help_body: p14_help_body.text = P14_HELP_TEXT_EN if _lang() == "en" else P14_HELP_TEXT
+	if p14_help_close_btn: p14_help_close_btn.text = _tr("رجوع", "Back")
 
 
 func _fps_cap_value() -> int:
@@ -455,6 +535,8 @@ func _load_settings() -> void:
 					if parsed.has(k):
 						settings[k] = parsed[k]
 	settings["fps_cap"] = _fps_cap_value()
+	settings["language"] = _lang()
+	if not String(settings.get("difficulty","normal")) in ["story","normal"]: settings["difficulty"]="normal"
 
 
 func _apply_depth() -> void:

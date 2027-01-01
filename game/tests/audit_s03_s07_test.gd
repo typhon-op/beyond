@@ -49,7 +49,7 @@ func _run() -> void:
 	main.progression.add_item("armor_shadow_cloak", 1)
 	main.progression.equip_gear("armor_shadow_cloak")
 	var cmp: String = main._inv_compare_text("armor_frost_iron")
-	check("▲" in cmp and "ثقيل" in cmp, "S03 compare shows gain + weight: " + cmp)
+	check("(+)" in cmp and "ثقيل" in cmp, "S03 compare shows gain + weight: " + cmp)
 	check(main._inv_compare_color("armor_frost_iron") == Color("#7FB069"), "S03 compare green")
 	main.progression.equip_gear("armor_frost_iron")
 	check(main._inv_compare_color("armor_shadow_cloak") == Color("#C0392B"), "S03 compare red")

@@ -311,11 +311,15 @@ var texture_cache_bytes := 0
 
 var texture_cache_sizes: Dictionary = {}
 
+var tex_resolve_cache: Dictionary = {} # R05: input path -> v04/v02-resolved path
+
+var res_exists_cache: Dictionary = {} # R05: ResourceLoader.exists memo (assets immutable at runtime)
+
 var stream_cache: Dictionary = {}
 
 var prop_sprites: Array = []
 
-var settings := {"master": 0.9, "music": 0.8, "sfx": 0.9, "ambience": 0.8, "mute": false, "vibration": true, "quality": "high", "particles": true, "shadows": true, "fps_cap": 60, "resolution_scale": 1.0, "screen_shake": true, "damage_numbers": true, "text_scale": 1.0, "touch_layout": {}, "touch_preset": "default", "touch_scale": 1.0, "touch_opacity": 1.0, "floating_stick": false}
+var settings := {"master": 0.9, "music": 0.8, "sfx": 0.9, "ambience": 0.8, "mute": false, "vibration": true, "quality": "high", "particles": true, "shadows": true, "fps_cap": 60, "resolution_scale": 1.0, "screen_shake": true, "damage_numbers": true, "text_scale": 1.0, "touch_layout": {}, "touch_preset": "default", "touch_scale": 1.0, "touch_opacity": 1.0, "floating_stick": false, "difficulty": "normal", "pad_deadzone": 0.25, "language": "ar"}
 
 var game_started := false
 
@@ -1144,6 +1148,7 @@ const FR_EVENT_DEFS := {
 	"monster_migration": {"name_ar": "هجرة الوحوش", "cooldown": 1500, "body": "قطيع وحوشٍ يعبر الطريق نحو سرٍّ ما."},
 	"lost_pet": {"name_ar": "حيوان ضائع", "cooldown": 1200, "body": "جروٌ صغير يبكي قرب الحجارة."},
 	"weather_surge": {"name_ar": "عاصفة المنطقة", "cooldown": 1800, "body": "عاصفة المنطقة تشتدّ؛ الغنائم أغنى والخطر أقرب."},
+	"rare_beast": {"name_ar": "وحشٌ نادر", "cooldown": 2400, "body": "وحشٌ نادر يعبر الطريق، على ظهره غبارٌ يلمع. صِده، اتبعه، أو دعه يمضي."},
 	"secret_seller": {"name_ar": "إشاعة: بائع الأسرار", "cooldown": 2700, "body": "إشاعة عن بائعٍ مقنّع يعرض همسًا بثمن. اتبع أثرها إن شئت."},
 }
 
@@ -1243,6 +1248,7 @@ const P13_REWARD_TABLE := {
 	"monster_migration": [110, "mat_warm_ash", 4, "migration_hunted"],
 	"lost_pet": [80, "item_pet_food", 2, "pet_rescued"],
 	"weather_surge": [130, "gem_storm", 1, "surge_faced"],
+	"rare_beast": [140, "mat_ember_heart", 1, "rare_beast_hunted"],
 	"secret_seller": [30, "mat_whisper_page", 1, "secret_bought"],
 }
 
@@ -1290,6 +1296,10 @@ var polish_boss_frac := 1.0
 var polish_phase_seen := 1
 
 var polish_shards_seen := -1
+
+var a04_shard_seen_ids: Array = [] # A04: shard cutscene shown/queued once per id
+
+var a04_pending_shards: Array = [] # A04: queued while a service/boss panel is open
 
 
 # ---------- Tiles & Drops pass (_td_): premium tiles + world loot display ----------
@@ -1414,6 +1424,16 @@ var map_full_arrow: Polygon2D
 var map_full_quest: Polygon2D
 
 var map_full_open := false
+# W03 fog/secrets/pins
+var map_fog_cells: Array = [] # ColorRect per 36x24 cell, idx order
+var map_poi_nodes: Array = [] # {node,pos,kind,id}
+var map_dyn_nodes: Array = [] # secret + pin marks, rebuilt on refresh
+var map_mini_fog: Array = [] # 18x12 minimap fog rects
+var map_mini_dyn: Array = [] # minimap pin marks
+var w03_reveal_timer := 0.0
+var w03_pin_color := 0
+var map_mini_cache_key := "" # R05: minimap fog/pin rebuild key (revealed+pins+scale+visible)
+const W03_PIN_COLORS := [Color("#FF5DA2"), Color("#2EC4B6"), Color("#FFD94D")]
 
 const MAP_FRAME_POS := Vector2(16, 112)
 
@@ -1645,6 +1665,10 @@ var sf_status_text := ""
 var sf_status_t := 0.0
 
 var sf_last_msec := 0
+
+var sf_npc_phase := -1 # R05: town NPC idle frames only change on 900ms phase
+
+var sf_pet_frame := "" # R05: pet frame path only re-resolved on change
 
 
 # ================= TOWN HOUSES / COLLISION (_fxc_) =================
@@ -2014,6 +2038,7 @@ var p14_drawer_map_btn: Button
 
 const P14_DRAWER_CELL := Vector2(84, 56)
 
+const P14_HELP_TEXT_EN := "Touch:\nJoystick: move\nAttack: hold for combos\nDodge: quick evade; Iron Strike breaks shields\nInteract: talk, gather, open; Potion: quick heal\nTools: bag, skills, map, mount, companion, tome, save, swap weapon, food, lantern\nPause: settings and help\n\nKeyboard:\nWASD or arrows: move\nSpace or J: attack; K or Shift: dodge; L: Iron Strike\nE: interact; C: craft at anvil; Q: swap weapon\nI: bag; T: skills; M: minimap; R: mount\n1 to 4: potion, food, tome, lantern\nShift+3: choose tome\nF5: save; F6: load; Esc: pause or back"
 const P14_HELP_TEXT := "باللمس:\nعصا التحكم: الحركة\nهجوم: اضغط مطوّلًا للهجوم المتتابع\nتفادي: مراوغة سريعة، وضربة الحديد: ضربة ثقيلة تكسر الدروع\nتفاعل: حديث وجمع وفتح، وجرعة: علاج سريع\nأدوات: الحقيبة والمهارات والخريطة والمطية والرفيق والكتاب والحفظ وتبديل السلاح والطعام والفانوس\nإيقاف: الإعدادات والمساعدة\n\nبلوحة المفاتيح:\nWASD أو الأسهم: الحركة\nمسافة أو J: هجوم، وK أو Shift: تفادي، وL: ضربة الحديد\nE: تفاعل، وC: صنع عند السندان، وQ: تبديل السلاح\nI: الحقيبة، وT: المهارات، وM: الخريطة المصغرة، وR: المطية\n1 إلى 4: الجرعة والطعام والكتاب والفانوس\nShift مع 3: اختيار الكتاب\nF5: حفظ، وF6: تحميل، وEsc: إيقاف أو رجوع"
 
 
@@ -2169,6 +2194,6 @@ var qst_by_id: Dictionary = {}
 
 var qst_loaded := false
 
-var qst_filter := "active"
+var qst_filter := "story" # N05: chronicle first
 
 var qst_tick_timer := 0.0

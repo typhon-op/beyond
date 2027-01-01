@@ -32,7 +32,7 @@ func _run() -> void:
 	p.add_item("crown_void", 1)
 	check(p.equipped_helm == "helm_veil" and p.defence() == 42, "p1-1 helm slot independent (%d)" % p.defence())
 	p.equip_gear("crown_void")
-	check(p.defence() == 50, "p1-1 crown replaces helm in slot (%d)" % p.defence())
+	check(p.defence() == 53, "p1-1 crown replaces helm in slot + throne 2pc set bonus (%d)" % p.defence())
 	p.add_item("armor_marsh_boots", 1)
 	p.add_item("boots_spikes", 1)
 	check(p.equipped_boots == "armor_marsh_boots", "p1-1 boots slot auto-equips first pair")

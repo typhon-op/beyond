@@ -1371,8 +1371,9 @@ func _h04_tick_rings() -> void:
 	h04_hero_ring.visible = game_started and not hero_dead
 	var seen := {}
 	if game_started and not hero_dead:
-		for m in monsters:
-			if not m["alive"] or progression.player_pos.distance_to(m["pos"]) > 1100.0:
+		# R05: rings only exist within 1100px = exactly the active set.
+		for m in (fr_active_monsters if not fr_active_monsters.is_empty() else monsters):
+			if not m["alive"] or progression.player_pos.distance_squared_to(m["pos"]) > 1100.0 * 1100.0:
 				continue
 			var mid := (m["poly"] as Node).get_instance_id()
 			seen[mid] = true
@@ -1427,6 +1428,7 @@ func _cf_telegraph_decal(key: int, pos: Vector2, radius: float, color: Color) ->
 	decal.position = pos + Vector2(0, 6)
 	decal.color = color
 	decal.visible = true
+	if key >= 770001 and key <= 770004: decal.set_meta("r01_ttl", 1.5) # R01 signature warning persists
 	decal.z_index = _depth_z(pos.y) - 2 # ground decal, under the sprite
 
 
@@ -1466,10 +1468,11 @@ func _cf_tick(delta: float) -> void:
 	# Ground telegraphs: every melee wind-up paints its strike footprint.
 	var seen := {}
 	if game_started and not hero_dead:
-		for m in monsters:
+		# R05: only active mobs can be telegraphing (others never update).
+		for m in (fr_active_monsters if not fr_active_monsters.is_empty() else monsters):
 			if not m["alive"] or String(m["state"]) != "telegraph":
 				continue
-			if progression.player_pos.distance_to(m["pos"]) > 900.0:
+			if progression.player_pos.distance_squared_to(m["pos"]) > 900.0 * 900.0:
 				continue
 			var mid := (m["poly"] as Node).get_instance_id()
 			seen[mid] = true
@@ -1481,6 +1484,10 @@ func _cf_tick(delta: float) -> void:
 			seen[-1] = true
 			_cf_telegraph_decal(-1, progression.player_pos, 96.0, Color(0.95, 0.72, 0.25, 0.30))
 	for key in cf_telegraphs.keys():
+		var _d = cf_telegraphs[key]
+		if is_instance_valid(_d) and float((_d as Polygon2D).get_meta("r01_ttl", 0.0)) > 0.0:
+			(_d as Polygon2D).set_meta("r01_ttl", float((_d as Polygon2D).get_meta("r01_ttl")) - delta)
+			seen[key] = true # R01 keep boss signature decal, rim+shape not colour only
 		if not seen.has(key):
 			var decal = cf_telegraphs[key]
 			if is_instance_valid(decal):

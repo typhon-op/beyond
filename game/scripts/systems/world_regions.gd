@@ -32,7 +32,10 @@ func _set_ambience(new_region: String, instant := false) -> void:
 			tw.tween_property(outgoing, "volume_db", -40.0, 1.5)
 			tw.chain().tween_callback(outgoing.stop)
 	amb_current = next_i
-	_set_music(new_region, instant)
+	# A05: walking across a region line mid-boss must not kill boss music;
+	# instant (teleport/load/respawn) still resets it.
+	if instant or music_region != "boss":
+		_set_music(new_region, instant)
 
 
 func _set_music(new_region: String, instant := false) -> void:
@@ -46,6 +49,9 @@ func _set_music(new_region: String, instant := false) -> void:
 	if stream is AudioStreamOggVorbis:
 		(stream as AudioStreamOggVorbis).loop = true
 	incoming.stream = stream
+	# A05: one shared boss composition, pitched per fight region so each
+	# boss/warden arena reads differently; explore loops always reset to 1.0.
+	incoming.pitch_scale = {"valley": 0.97, "forest": 0.94, "marsh": 0.92, "desert": 1.0, "heights": 1.03, "ruins": 0.95, "throne": 0.90, "waste": 0.88, "hub": 1.0}.get(_fr_parent_region(amb_region), 1.0) if mus_file == "boss" else 1.0
 	var mus_gain: float = {"boss": 1.5, "throne": -0.1, "desert": -0.2, "waste": -0.5, "hub": -1.1, "marsh": -1.5, "ruins": -1.7, "valley": -1.8, "forest": -1.9, "heights": -2.5}.get(mus_file, 0.0)
 	incoming.volume_db = mus_gain if instant else -40.0
 	incoming.play()
@@ -746,9 +752,16 @@ func _fr_apply_graphics() -> void:
 	if fr_hero_shadow:
 		fr_hero_shadow.visible = bool(settings.get("shadows", true))
 	var ts = clampf(float(settings.get("text_scale", 1.0)), 0.85, 1.3)
-	if hud_inv: hud_inv.add_theme_font_size_override("font_size", int(round(16.0 * ts))) # pol2: VBox stats line base 16
-	if hud_status: hud_status.add_theme_font_size_override("font_size", int(round(20.0 * ts)))
-	if fr_clock_label: fr_clock_label.add_theme_font_size_override("font_size", int(round(20.0 * ts)))
+	if hud_layer: _r01_scale_text(hud_layer, ts) # R01 all HUD text, base captured once
+
+
+func _r01_scale_text(n: Node, ts: float) -> void:
+	if n is Label or n is Button or n is CheckBox:
+		var c := n as Control
+		if not c.has_meta("r01_base_px"):
+			c.set_meta("r01_base_px", c.get_theme_font_size("font_size"))
+		c.add_theme_font_size_override("font_size", int(round(float(c.get_meta("r01_base_px")) * ts)))
+	for ch in n.get_children(): _r01_scale_text(ch, ts)
 
 
 func _fr_refresh_spatial() -> void:
@@ -777,8 +790,9 @@ func _fr_nearby_buckets(table: Dictionary, radius_chunks: int) -> Array:
 func _fr_refresh_active(force := false) -> void:
 	fr_active_monsters.clear()
 	var r2 = 1100.0 * 1100.0
+	var _pp := progression.player_pos # R05
 	for m in monsters:
-		if not m["alive"] or int(m.get("poison_stacks", 0)) > 0 or progression.player_pos.distance_squared_to(m["pos"]) <= r2:
+		if _pp.distance_squared_to(m["pos"]) <= r2 or not m["alive"] or int(m.get("poison_stacks", 0)) > 0:
 			fr_active_monsters.append(m)
 		elif (m["poly"] as Sprite2D).visible:
 			(m["poly"] as Sprite2D).visible = false
@@ -890,7 +904,7 @@ func _fr_chunk_manager(force := false) -> void:
 		if vis2: fr_visible_props.append(pr)
 
 
-func _fr_process_spawn_queue(budget := 96) -> void:
+func _fr_process_spawn_queue(budget := 40) -> void: # R05: was 96, chunk-cross spike spread over ~3 frames
 	var n = mini(budget, fr_spawn_queue.size())
 	for i in range(n):
 		var q: Dictionary = fr_spawn_queue.pop_front()
@@ -1427,8 +1441,10 @@ func _vfq_tick() -> void:
 			tspr.z_index = _depth_z(np.y)
 			_vfq_shadow("town_" + String(key), np, 30.0, tspr.z_index - 1)
 	# mobs: top-down scale + contact shadow (feet anchored in _sync_monster)
-	for i in range(monsters.size()):
-		var m: Dictionary = monsters[i]
+	# R05: active set (1100px, refreshed 4Hz) instead of all 401 monsters;
+	# beyond that sprites are culled/hidden anyway. Fallback before first refresh.
+	var _vfq_mobs: Array = fr_active_monsters if not fr_active_monsters.is_empty() else monsters
+	for m in _vfq_mobs:
 		if (m["pos"] as Vector2).distance_squared_to(progression.player_pos) > 1800.0 * 1800.0:
 			continue # P3-4: off-view mob shadow/scale sync resumes on approach
 		var mspr_v: Variant = m["poly"]
@@ -1437,10 +1453,11 @@ func _vfq_tick() -> void:
 			mspr.scale = Vector2(VFQ_CHAR_SCALE, VFQ_CHAR_SCALE)
 			if mspr.texture:
 				mspr.position = m["pos"] - Vector2(mspr.texture.get_width() * VFQ_CHAR_SCALE * 0.5, mspr.texture.get_height() * VFQ_CHAR_SCALE)
+			var _mon_key := "mon_%d" % (m["poly"] as Node).get_instance_id()
 			if m["alive"]:
-				_vfq_shadow("mon_%d" % i, m["pos"], 28.0, _depth_z(m["pos"].y) - 1)
-			elif vfq_shadows.has("mon_%d" % i):
-				var _shv: Variant = vfq_shadows["mon_%d" % i]
+				_vfq_shadow(_mon_key, m["pos"], 28.0, _depth_z(m["pos"].y) - 1)
+			elif vfq_shadows.has(_mon_key):
+				var _shv: Variant = vfq_shadows[_mon_key]
 				if _shv and is_instance_valid(_shv): (_shv as Polygon2D).visible = false
 
 

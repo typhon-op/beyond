@@ -32,7 +32,7 @@ func _run() -> void:
 		if not ResourceLoader.exists("res://assets/sprites/%s.png" % a): assets_ok = false
 	check(assets_ok, "C3/C4/C5 icons glow floors mural exist")
 	# E2 events playable, E3 tricks >=8, E4 wardens distinct, E5 towns distinct, E6 intro
-	check(main.FR_EVENT_DEFS.size() == 12, "E2 12 events present (playable beats, p1_3)")
+	check(main.FR_EVENT_DEFS.size() == 13 and main.FR_EVENT_DEFS.has("rare_beast"), "E2 13 events present (playable beats, p1_3 + W04 rare beast)")
 	var tricks := {}
 	for m in main.MONSTER_TYPES: tricks[String(main.MONSTER_TYPES[m].get("trick", ""))] = true
 	check(tricks.size() >= 8, "E3 >=8 mob trick archetypes (%d)" % tricks.size())

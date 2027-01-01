@@ -233,7 +233,7 @@ func _build_pause(layer: CanvasLayer) -> void:
 	for row_i in range(2):
 		var row: Array = [["mute", "كتم الصوت"], ["vibration", "الاهتزاز"]][row_i]
 		var cb := CheckBox.new(); cb.text = row[1]
-		cb.position = Vector2(800 if row_i == 0 else 470, y); cb.size = Vector2(320, 46)
+		cb.position = Vector2(910 if row_i == 0 else 690, y); cb.size = Vector2(210, 46)
 		cb.layout_direction = Control.LAYOUT_DIRECTION_LTR
 		cb.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		cb.add_theme_font_size_override("font_size", 24); cb.visible = false
@@ -254,6 +254,11 @@ func _build_pause(layer: CanvasLayer) -> void:
 		cb.toggled.connect(func(v: bool) -> void: settings[key2] = v; _apply_settings(); _save_settings())
 		layer.add_child(cb)
 		setting_controls[key2] = cb
+	var lang_btn := _style_btn(Button.new(), 20)
+	lang_btn.position = Vector2(470, y); lang_btn.size = Vector2(210, 46); lang_btn.visible = false
+	lang_btn.pressed.connect(func() -> void: settings["language"] = "ar" if _lang() == "en" else "en"; _save_settings(); _apply_language())
+	layer.add_child(lang_btn)
+	setting_controls["language"] = lang_btn
 	y += 52.0
 	# FPS choice is visible in the main Settings panel (title + pause),
 	# not buried in Graphics: exactly 30 or 60, saved and applied at once.
@@ -289,10 +294,10 @@ func _build_pause(layer: CanvasLayer) -> void:
 		b.pressed.connect(bdef[1]); layer.add_child(b)
 		setting_controls["btn_" + bdef[0]] = b
 		y += 56.0
-	var fr_btns := [["رسوم", func() -> void: _fr_open_graphics()], ["لمس", func() -> void: _fr_open_touch_settings()], ["مذكرات", func() -> void: _open_journal()], ["أهداف", func() -> void: _p27_open_goals()], ["البطل", func() -> void: toggle_pause(false); _hero_screen()], ["هروب لمقام", func() -> void: _fr_escape_to_shrine()]]
+	var fr_btns := [["رسوم", func() -> void: _fr_open_graphics()], ["لمس", func() -> void: _fr_open_touch_settings()], ["مذكرات", func() -> void: _open_journal()], ["أهداف", func() -> void: _p27_open_goals()], ["البطل", func() -> void: toggle_pause(false); _hero_screen()], ["هروب لمقام", func() -> void: _fr_escape_to_shrine()], ["وصول", func() -> void: _r01_open_accessibility()]]
 	for i in range(fr_btns.size()):
 		var fb := _style_btn(Button.new(), 20); fb.text = fr_btns[i][0]
-		fb.position = Vector2(392 + i * 140, 758); fb.size = Vector2(132, 52); fb.visible = false
+		fb.position = Vector2(392 + i * 118, 758); fb.size = Vector2(112, 52); fb.visible = false
 		fb.pressed.connect(fr_btns[i][1]); layer.add_child(fb)
 		setting_controls["btn_journal" if i == 2 else ("btn_goals" if i == 3 else ("btn_hero" if i == 4 else (("btn_fr_" if i == 5 else "fr_") + fr_btns[i][0])))] = fb
 
@@ -313,6 +318,8 @@ func _build_title(layer: CanvasLayer) -> void:
 	set_btn.position = Vector2(600, 584); set_btn.size = Vector2(400, 72)
 	set_btn.pressed.connect(func() -> void: toggle_pause(true, true)); layer.add_child(set_btn)
 	title_panel.set_meta("controls", [t, sub, continue_btn, new_btn, set_btn])
+	title_panel.set_meta("r02_title", [t, sub, continue_btn, new_btn, set_btn])
+	_apply_language()
 
 
 func interact() -> String:
@@ -392,6 +399,8 @@ func interact() -> String:
 func load_game(path := SAVE_PATH) -> bool:
 	var parsed := _read_save(path)
 	if parsed.is_empty():
+		parsed = _read_save(path + ".old") # R06 forced close between renames
+	if parsed.is_empty():
 		parsed = _read_save(SAVE_BACKUP_PATH) # corrupt/future main -> valid backup
 	if parsed.is_empty():
 		parsed = _read_save(SAVE_BACKUP_PATH + "2")
@@ -403,6 +412,8 @@ func load_game(path := SAVE_PATH) -> bool:
 	narrative = NarrativeData.new()
 	progression.from_dict(parsed.get("progression", {}))
 	narrative.from_dict(parsed.get("narrative", {}))
+	_n04_refresh_results() # N04 visible results survive Continue
+	_r04_check(true) # R04 retroactive silent
 	meter = 0.0
 	attack_timer = 0.0; attack_flash = 0.0; dodge_timer = 0.0; dodge_cooldown = 0.0
 	heavy_windup = -1.0; hero_dead = false
@@ -439,7 +450,7 @@ func _show_title() -> void:
 			hud_layer.move_child(c, -1)
 	for c in title_panel.get_meta("controls"):
 		(c as Control).visible = true
-	continue_btn.disabled = _read_save(SAVE_PATH).is_empty() and _read_save(SAVE_BACKUP_PATH).is_empty() and _read_save(SAVE_BACKUP_PATH + "2").is_empty()
+	continue_btn.disabled = not _vrisk_has_any_save() or (_read_save(SAVE_PATH).is_empty() and _read_save(SAVE_PATH + ".old").is_empty() and _read_save(SAVE_BACKUP_PATH).is_empty() and _read_save(SAVE_BACKUP_PATH + "2").is_empty())
 
 
 func _reset_world_state() -> void:
@@ -489,6 +500,7 @@ func start_new_game(hero_name := "") -> void:
 	ash_pile_poly.visible = false
 	_td_clear_drops()
 	_reset_world_state()
+	_n04_refresh_results() # hide previous run's N04 results
 	_fr_on_load()
 	_hide_title()
 	game_started = true
@@ -521,14 +533,14 @@ func toggle_pause(show: bool, from_title := false) -> void:
 	pause_panel.modulate.a = 1.0
 	pause_panel.visible = show
 	var pause_title := pause_panel.get_meta("label") as Label
-	pause_title.text = "الإعدادات" if settings_only else "إيقاف مؤقت — الإعدادات"
+	_apply_language()
 	pause_title.visible = show
 	for k in setting_controls:
 		var ctl := setting_controls[k] as Control
 		# From title: pure settings only — sliders, checkboxes, back. No save/load/quit/swap/menu.
 		ctl.visible = show and (not settings_only or not String(k).begins_with("btn_") or k == "btn_متابعة")
 	if setting_controls.has("btn_متابعة"):
-		(setting_controls["btn_متابعة"] as Button).text = "رجوع" if settings_only else "متابعة"
+		(setting_controls["btn_متابعة"] as Button).text = _tr("رجوع", "Back") if settings_only else _tr("متابعة", "Resume")
 	if show and hud_layer:
 		hud_layer.move_child(pause_panel, -1)
 		hud_layer.move_child(pause_panel.get_meta("label"), -1)
@@ -555,6 +567,9 @@ func _handle_back(source := "direct") -> void:
 			return
 		back_last_source = source
 		back_last_msec = now_msec
+	if r07_open: # R07: Back closes credits first, stays in pause/title
+		_r07_close_credits()
+		return
 	if p14_help_open: # P1-4: Back closes help first, stays in pause/title
 		_p14_close_help()
 		return
@@ -595,11 +610,7 @@ func _handle_back(source := "direct") -> void:
 
 
 func _save_settings() -> void:
-	var tmp := SETTINGS_PATH + ".tmp"
-	var f := FileAccess.open(tmp, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(settings)); f.close()
-		DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(SETTINGS_PATH))
+	_vrisk_write_atomic(SETTINGS_PATH, JSON.stringify(settings)) # R06 same atomic path as saves
 
 
 func _fr_build_hud(layer: CanvasLayer) -> void:
@@ -758,6 +769,23 @@ func _fr_open_graphics() -> void:
 		["حجم النص +/-", func() -> void:
 			settings["text_scale"] = 1.15 if float(settings.get("text_scale", 1.0)) < 1.1 else 1.0
 			_apply_settings(); _save_settings(); _fr_open_graphics()],
+	])
+
+
+func _r01_open_accessibility() -> void:
+	var diff_ar := "القصة (ضرر النصف)" if String(settings.get("difficulty", "normal")) == "story" else "عادية"
+	_vs_open_service("إمكانية الوصول", "حجم النص %.0f%% · الصعوبة: %s\nالتحذيرات بشكل وحافة، لا باللون وحده." % [float(settings.get("text_scale", 1.0)) * 100.0, diff_ar], [
+		["حجم النص: عادي/كبير/أكبر", func() -> void:
+			var ts := float(settings.get("text_scale", 1.0))
+			settings["text_scale"] = 1.15 if ts < 1.1 else (1.3 if ts < 1.25 else 1.0)
+			_apply_settings(); _save_settings(); _r01_open_accessibility()],
+		["الصعوبة: عادية / قصة", func() -> void:
+			settings["difficulty"] = "normal" if String(settings.get("difficulty", "normal")) == "story" else "story"
+			_save_settings(); _r01_open_accessibility()],
+		["تحرير مواضع الأزرار", func() -> void: _fr_open_touch_settings()],
+		["اهتزاز الشاشة", func() -> void: settings["screen_shake"] = not bool(settings.get("screen_shake", true)); _save_settings(); _r01_open_accessibility()],
+		["الاهتزاز", func() -> void: settings["vibration"] = not bool(settings.get("vibration", true)); _save_settings(); _r01_open_accessibility()],
+		["أرقام الضرر", func() -> void: settings["damage_numbers"] = not bool(settings.get("damage_numbers", true)); _save_settings(); _r01_open_accessibility()],
 	])
 
 

@@ -126,15 +126,27 @@ func _sync_monster(m: Dictionary) -> void:
 	elif _dx > 0.20: m["face_left"] = false
 	m["prev_pos"] = m["pos"]
 	spr.flip_h = bool(m.get("face_left", false))
-	spr.position = m["pos"] - Vector2(spr.texture.get_width() * spr.scale.x * 0.5, spr.texture.get_height() * spr.scale.y) # feet anchored (vfq)
-	spr.visible = m["alive"]
+	# A03: AI moves mobs while state stays "idle" (and strafe/dash/recover
+	# had no frame), so derive move from actual displacement, held briefly
+	# so a second sync in the same frame cannot flicker back to idle.
+	var _now := Time.get_ticks_msec()
+	if (m["pos"] as Vector2).distance_to(_prev_pos) > 0.20: m["anim_moved_msec"] = _now
+	var _moving: bool = _now - int(m.get("anim_moved_msec", -10000)) < 180
 	var _frame := "idle"
-	if not m["alive"]: _frame = "death"
+	if not m["alive"]:
+		# A03: play death_1->2->3 where painted (27/30), else hold death.
+		if int(m.get("anim_death_msec", 0)) <= 0: m["anim_death_msec"] = _now
+		var _dstep := 1 + mini(2, int((_now - int(m["anim_death_msec"])) / 350))
+		_frame = "death_%d" % _dstep if _res_exists("res://assets/sprites/btv_mon_%s_death_%d_v01.png" % [m["file"], _dstep]) else "death"
 	elif float(m["flash"]) > 0.0: _frame = "hurt"
 	elif String(m["state"]) == "telegraph": _frame = "telegraph"
-	elif String(m["state"]) in ["chase", "move", "wander"]: _frame = "move_2" if int(Time.get_ticks_msec() / 280) % 2 == 0 else "move_1"
+	elif String(m["state"]) == "dash": _frame = "attack" if _res_exists("res://assets/sprites/btv_mon_%s_attack_v04.png" % m["file"]) else "telegraph"
+	elif String(m["state"]) == "recover" and _res_exists("res://assets/sprites/btv_mon_%s_attack_v04.png" % m["file"]): _frame = "attack"
+	elif _moving or String(m["state"]) in ["chase", "move", "wander", "strafe"]: _frame = "move_2" if int(_now / 280) % 2 == 0 else "move_1"
+	if m["alive"]: m["anim_death_msec"] = 0
 	var _tp := "res://assets/sprites/btv_mon_%s_%s_v04.png" % [m["file"], _frame]
-	spr.texture = _tex(_tp if ResourceLoader.exists(_tp) else "res://assets/sprites/btv_mon_%s_idle_v01.png" % m["file"])
+	spr.texture = _tex(_tp if _res_exists(_tp) else "res://assets/sprites/btv_mon_%s_%s_v01.png" % [m["file"], _frame] if _res_exists("res://assets/sprites/btv_mon_%s_%s_v01.png" % [m["file"], _frame]) else "res://assets/sprites/btv_mon_%s_idle_v01.png" % m["file"])
+	spr.position = m["pos"] - Vector2(spr.texture.get_width() * spr.scale.x * 0.5, spr.texture.get_height() * spr.scale.y) # feet anchored (vfq), after frame swap
 	spr.visible = true # death frame shows; cleanup hides
 	spr.z_index = _depth_z(m["pos"].y)
 	var frac := clampf(float(m["hp"]) / float(m.get("max_hp", t["hp"])), 0.0, 1.0)
@@ -266,7 +278,7 @@ func _p17_sync_warden(key: String) -> void:
 	var frame := "idle"
 	if not b.get("alive", false): frame = "death_1"
 	elif float(b.get("flash", 0.0)) > 0.0: frame = "hurt"
-	elif String(b.get("state", "idle")) == "signature": frame = "attack"
+	elif String(b.get("state", "idle")) in ["signature", "recover"]: frame = "attack" # A03: melee strike resolves into recover
 	elif String(b.get("state", "idle")) == "telegraph": frame = "telegraph"
 	elif fr_warden_active == key and (b["pos"] as Vector2).distance_to(progression.player_pos) > 105.0:
 		frame = "move_2" if int(Time.get_ticks_msec() / 300) % 2 == 0 else "move_1"

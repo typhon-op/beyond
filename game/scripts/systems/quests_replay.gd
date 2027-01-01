@@ -4,7 +4,147 @@ extends "res://scripts/systems/services_ui.gd"
 ## P3-5 module split: part of one inheritance chain (state_data -> ... -> save_title_flow -> main.gd).
 ## Shared state lives in state_data.gd; callees are always in this or an earlier file.
 
+# R07 credits/licenses screen (local, no push until final game).
+var r07_done := false
+var r07_open := false
+var r07_dim: ColorRect
+var r07_panel: Panel
+var r07_title: Label
+var r07_scroll: ScrollContainer
+var r07_body: Label
+var r07_close_btn: Button
+var r07_title_btn: Button
+var r07_pause_btn: Button
 
+
+func _r07_read(path: String) -> String:
+	if FileAccess.file_exists(path):
+		var f := FileAccess.open(path, FileAccess.READ)
+		if f:
+			return f.get_as_text()
+	return ""
+
+
+func _r07_credits_text() -> String:
+	var parts: Array[String] = []
+	parts.append("ما وراء الحِجاب\nBeyond the Veil\n\nتصميم وتطوير: TYPHON\nالمالك والمخرج: Lucas\nالقصة تتبع اللاعب، لا العكس.\n\nكل المحتوى الأصلي (الكود والفن والصوت والكتابة) خاص بهذا المشروع.\nالمكوّنات الخارجية أدناه تبقى تحت رخصها الخاصة.")
+	var notice := _r07_read("res://NOTICE.txt")
+	if notice != "":
+		parts.append("—— NOTICE.txt ——\n" + notice)
+	var lic := _r07_read("res://LICENSE.txt")
+	if lic != "":
+		parts.append("—— LICENSE.txt ——\n" + lic)
+	var ofl := _r07_read("res://licenses/OFL-1.1.txt")
+	if ofl != "":
+		parts.append("—— SIL Open Font License 1.1 (Noto Sans / Noto Sans Arabic) ——\n" + ofl)
+	parts.append("—— Godot Engine license ——\n" + Engine.get_license_text())
+	return "\n\n".join(parts)
+
+
+func _r07_setup() -> void:
+	r07_done = true
+	# Entry on title menu (bottom-right corner, title flow owns visibility).
+	r07_title_btn = _style_btn(Button.new(), 22)
+	r07_title_btn.name = "R07TitleCredits"
+	r07_title_btn.text = "الاعتمادات والرخص"
+	r07_title_btn.position = Vector2(1224, 812)
+	r07_title_btn.size = Vector2(340, 56)
+	r07_title_btn.pressed.connect(func() -> void: _r07_open_credits())
+	hud_layer.add_child(r07_title_btn)
+	if title_panel:
+		var ctrls: Array = title_panel.get_meta("controls")
+		if not ctrls.has(r07_title_btn):
+			ctrls.append(r07_title_btn)
+			title_panel.set_meta("controls", ctrls)
+		r07_title_btn.visible = title_panel.visible
+	# Entry in pause/settings, beside the help button.
+	r07_pause_btn = _style_btn(Button.new(), 16)
+	r07_pause_btn.name = "R07PauseCredits"
+	r07_pause_btn.text = "اعتمادات"
+	r07_pause_btn.position = Vector2(558, 48)
+	r07_pause_btn.size = Vector2(104, 46)
+	r07_pause_btn.visible = false
+	r07_pause_btn.pressed.connect(func() -> void: _r07_open_credits())
+	hud_layer.add_child(r07_pause_btn)
+	# Screen: dim + panel + title + scrollable body + close, hidden at rest.
+	r07_dim = ColorRect.new()
+	r07_dim.position = Vector2.ZERO
+	r07_dim.size = Vector2(1600, 900)
+	r07_dim.color = Color(0.02, 0.02, 0.05, 0.78)
+	r07_dim.visible = false
+	hud_layer.add_child(r07_dim)
+	r07_panel = _make_panel(hud_layer, Vector2(260, 36), Vector2(1080, 828))
+	r07_panel.visible = false
+	r07_title = _hud_label(hud_layer, Vector2(300, 52), Vector2(1000, 52), 36, Color("#F2B544"))
+	r07_title.text = "الاعتمادات والرخص"
+	r07_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	r07_title.visible = false
+	r07_scroll = ScrollContainer.new()
+	r07_scroll.position = Vector2(320, 116)
+	r07_scroll.size = Vector2(960, 636)
+	r07_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	r07_scroll.visible = false
+	hud_layer.add_child(r07_scroll)
+	r07_body = Label.new()
+	r07_body.custom_minimum_size = Vector2(920, 0)
+	r07_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r07_body.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	r07_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	r07_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	r07_body.add_theme_font_size_override("font_size", 19)
+	r07_body.add_theme_color_override("font_color", Color("#D8D2C4"))
+	r07_body.text = _r07_credits_text()
+	r07_scroll.add_child(r07_body)
+	r07_close_btn = _style_btn(Button.new(), 24)
+	r07_close_btn.name = "R07CreditsClose"
+	r07_close_btn.text = "رجوع"
+	r07_close_btn.position = Vector2(700, 770)
+	r07_close_btn.size = Vector2(200, 56)
+	r07_close_btn.visible = false
+	r07_close_btn.pressed.connect(func() -> void: _r07_close_credits())
+	hud_layer.add_child(r07_close_btn)
+
+
+func _r07_controls() -> Array:
+	return [r07_dim, r07_panel, r07_title, r07_scroll, r07_close_btn]
+
+
+func _r07_open_credits() -> void:
+	if not r07_done:
+		_r07_setup()
+	if tf_playing:
+		_tf_skip() # logo never overlays the credits screen
+	r07_open = true
+	for c in _r07_controls():
+		if c != null and is_instance_valid(c):
+			(c as Control).visible = true
+			hud_layer.move_child(c, -1)
+	if r07_scroll:
+		r07_scroll.scroll_vertical = 0
+	play_sfx("ui_click")
+
+
+func _r07_close_credits() -> void:
+	r07_open = false
+	for c in _r07_controls():
+		if c != null and is_instance_valid(c):
+			(c as Control).visible = false
+	play_sfx("ui_click")
+
+
+func _r07_tick() -> void:
+	if not hud_layer:
+		return
+	if not r07_done:
+		_r07_setup()
+	if r07_pause_btn:
+		r07_pause_btn.visible = paused and not r07_open and not p14_help_open and not (name_panel and name_panel.visible)
+		if r07_pause_btn.visible and pause_panel and r07_pause_btn.get_index() < pause_panel.get_index():
+			hud_layer.move_child(r07_pause_btn, -1)
+	if r07_open:
+		for c in _r07_controls():
+			if c != null and is_instance_valid(c):
+				(c as Control).visible = true
 
 
 func _npc_stage_line(npc_id: String) -> String:
@@ -646,10 +786,12 @@ func _p2_damage_vt_boss(raw: int, guaranteed: bool) -> bool:
 
 
 func _p2_vt_boss_die() -> void:
+	if vt_floor == 6: narrative.record_boss_kill("boss_proud", hero_class()) # N01
+	elif vt_floor == 9: narrative.record_boss_kill("boss_qabid", hero_class()) # N01
 	vt_boss["alive"] = false
 	if vt_floor == 6: call_deferred("_p27_fight_end", "proud") # P2-7 boss log
 	elif vt_floor == 9: call_deferred("_p27_fight_end", "qabid")
-	(vt_boss["spr"] as Sprite2D).modulate = Color(0.4, 0.4, 0.4, 0.5)
+	_fx_boss_death_seq(vt_boss["spr"], String(vt_boss.get("file", "btv_boss_haris_aljisr"))) # A03 death_1->2->3, was grey tint only
 	boss_bar.visible = false
 	boss_bar_bg.visible = false
 	boss_name_label.visible = false
@@ -1076,6 +1218,15 @@ func _map_fixes(layer: CanvasLayer) -> void:
 	map_detail.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	map_detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(map_detail)
+	# W03 minimap fog 18x12 (same revealed data, half resolution)
+	map_mini_fog.clear()
+	for cy in range(12):
+		for cx in range(18):
+			var fog := ColorRect.new()
+			fog.color = Color("#141210")
+			fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			layer.add_child(fog)
+			map_mini_fog.append(fog)
 	# --- color-coded landmark/NPC/quest markers ---
 	map_markers.clear()
 	for lm in _map_landmarks():
@@ -1110,6 +1261,7 @@ func _map_open_full() -> void:
 		return
 	map_full_open = true
 	_refresh_map_lair_pins() # discovered lairs only
+	_w03_refresh_map() # W03 fog/secrets/pins
 	if map_full:
 		map_full.visible = true
 		hud_layer.move_child(map_full, -1)
@@ -1126,6 +1278,7 @@ func _map_quest_pos() -> Vector2:
 func _map_tick() -> void:
 	if not map_header or not minimap_bg:
 		return
+	_w03_tick(0.016) # throttled inside (0.5s)
 	var v: bool = minimap_bg.visible and game_started
 	var sc := mx_minimap_scale
 	# frame + docked header follow 1x/2x/hidden
@@ -1160,10 +1313,38 @@ func _map_tick() -> void:
 		map_tap_btn.visible = v and not map_full_open
 		map_tap_btn.position = MAP_FRAME_POS
 		map_tap_btn.size = minimap_bg.size
+	# W03 minimap fog + pins sync
+	# R05: fog cells (216) + pin nodes only change when revealed/pins/scale/
+	# visibility change; previously pin Polygon2Ds were freed+recreated and
+	# all fog rects repositioned every frame (alloc spike).
+	var _mini_key := "%d|%s|%.2f|%s" % [progression.map_revealed.hash(), str(progression.map_pins), sc, str(v)]
+	var _mini_dirty := _mini_key != map_mini_cache_key
+	if _mini_dirty:
+		map_mini_cache_key = _mini_key
+	for i in range(map_mini_fog.size() if _mini_dirty else 0):
+		var fog := map_mini_fog[i] as ColorRect
+		var cx := i % 18
+		var cy := i / 18
+		fog.visible = v and not (((cy * 2) * 36 + cx * 2) in progression.map_revealed)
+		fog.position = MAP_INNER_POS + Vector2(float(cx) * MAP_INNER_SIZE.x * sc / 18.0, float(cy) * MAP_INNER_SIZE.y * sc / 12.0)
+		fog.size = Vector2(MAP_INNER_SIZE.x * sc / 18.0 + 1.0, MAP_INNER_SIZE.y * sc / 12.0 + 1.0)
+	if _mini_dirty:
+		for n in map_mini_dyn:
+			if is_instance_valid(n):
+				(n as Node).queue_free()
+		map_mini_dyn.clear()
+	if _mini_dirty and v and hud_layer:
+		for p in progression.map_pins:
+			var pin := Polygon2D.new()
+			pin.polygon = PackedVector2Array([Vector2(0, 6), Vector2(4, -2), Vector2(0, -6), Vector2(-4, -2)])
+			pin.color = W03_PIN_COLORS[clampi(int(p[2]), 0, 2)]
+			pin.position = _minimap_map(Vector2(float(p[0]), float(p[1])))
+			hud_layer.add_child(pin)
+			map_mini_dyn.append(pin)
 	# landmark markers + pulsing quest target
 	for m in map_markers:
 		var node := m["node"] as Polygon2D
-		node.visible = v
+		node.visible = v and _w03_revealed_at(m["pos"])
 		node.position = _minimap_map(m["pos"])
 	if map_quest_marker:
 		map_quest_marker.visible = v
@@ -1416,6 +1597,7 @@ func _p14_setup() -> void:
 	p14_help_close_btn.visible = false
 	p14_help_close_btn.pressed.connect(func() -> void: _p14_close_help())
 	hud_layer.add_child(p14_help_close_btn)
+	_apply_language()
 
 
 func _p14_open_help() -> void:
@@ -1436,6 +1618,7 @@ func _p14_tick() -> void:
 		return
 	if not p14_done:
 		_p14_setup()
+	_r07_tick() # R07 credits/licenses entries + screen
 	if lt_backing and is_instance_valid(lt_backing):
 		lt_backing.size.y = maxf(lt_backing.size.y, 640.0) # room for title help button
 	if p14_pause_help_btn:
@@ -1619,8 +1802,26 @@ func _p27_open_goals() -> void:
 			var idx := i
 			acts.append(["استلم مكافأة: %s" % String(g.get("text_ar", g["id"])),
 				func() -> void: _p27_daily_claim(idx); _p27_open_goals()])
+	acts.append(["الإنجازات (%d/%d)" % [progression.achievements_unlocked.size(), 12], func() -> void: _r04_open_achievements()])
 	acts.append(["سجلّ الجمع والزعماء", func() -> void: _p27_open_goals()])
 	_vs_open_service("أهداف إعادة اللعب", _p27_goals_text(), acts)
+
+
+func _r04_open_achievements() -> void:
+	_vs_close_service()
+	for child in journal_list.get_children(): child.queue_free()
+	journal_title.text = "الإنجازات (%d/%d)" % [progression.achievements_unlocked.size(), 12]
+	for def in ProgressionData.ACHIEVEMENT_DEFS:
+		var done: bool = String(def["id"]) in progression.achievements_unlocked
+		var label := Label.new()
+		label.text = ("أُتمّ — %s" % String(def["name_ar"])) if done else ("%s — %d/%d" % [String(def["name_ar"]), mini(_r04_progress(String(def["kind"])), int(def["need"])), int(def["need"])])
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		label.add_theme_font_size_override("font_size", 24)
+		label.add_theme_color_override("font_color", Color("#F2B544") if done else Color("#D8D2C4"))
+		journal_list.add_child(label)
+	journal_panel.visible = true; journal_title.visible = true; journal_scroll.visible = true; journal_close_btn.visible = true
+	for node in [journal_panel, journal_title, journal_scroll, journal_close_btn]: hud_layer.move_child(node, -1)
+	play_sfx("ui_click")
 
 
 func _p27_open_tower_mods() -> void:
@@ -1848,7 +2049,8 @@ func _qst_accept(qid: String) -> bool:
 func _qst_track(qid: String) -> bool:
 	if _qst_state(qid) != "active":
 		return false
-	_qst_ensure_state()["tracked"] = qid
+	# N05: tapping the tracked quest again untracks — no forced path
+	_qst_ensure_state()["tracked"] = "" if _qst_tracked_id() == qid else qid
 	_p24_refresh_tracker()
 	autosave()
 	return true
@@ -1969,6 +2171,7 @@ func _qst_quest_text(q: Dictionary) -> String:
 func _qst_filter_match(q: Dictionary, filter: String) -> bool:
 	var chain := String(q.get("chain", ""))
 	match filter:
+		"story": return false # N05 chronicle: no objectives, no markers
 		"all": return true
 		"main": return chain == "main"
 		"region": return chain.begins_with("region_")
@@ -1977,6 +2180,63 @@ func _qst_filter_match(q: Dictionary, filter: String) -> bool:
 		"active": return _qst_state(String(q["id"])) in ["active", "available"]
 	return true
 
+
+# ---- N05 journal: what happened / what changed, no forcing markers ----
+func _n05_story_lines() -> Array:
+	var lines: Array = []
+	var bosses: Array = progression.defeated_bosses
+	var deaths := int(narrative.memory.get("deaths", 0))
+	if bosses.is_empty() and deaths == 0 and progression.seal_shards.is_empty():
+		return ["حكايتك لم تُكتب بعد يا %s. الطرق كلها مفتوحة، والقصة تتبعك لا العكس." % progression.hero_name]
+	lines.append("— ما حدث —")
+	for bid in bosses:
+		var name_ar := _boss_name_ar(String(bid))
+		if name_ar == "": continue
+		var line := "سقط %s" % name_ar
+		var cls := String((narrative.memory.get("boss_kill_class", {}) as Dictionary).get(String(bid), ""))
+		if cls != "" and progression.CLASS_DEFS.has(cls):
+			line += " بيد %s" % String(progression.CLASS_DEFS[cls]["name_ar"])
+		var fell := int((narrative.memory.get("deaths_by_boss", {}) as Dictionary).get(String(bid), 0))
+		if fell > 0:
+			line += "، بعد أن وقعتَ أمامه %d مرّات" % fell
+		lines.append(line + ".")
+	if not progression.seal_shards.is_empty():
+		lines.append("قطع الختم في يدك: %d من ٦. أيّ ثلاث تفتح العرش." % progression.seal_shards.size())
+	if deaths == 0:
+		lines.append("لم تسقط قطّ. من لا يسقط، لا يعرف أين الأرض.")
+	elif deaths >= 10:
+		lines.append("عدتَ من الرماد %d مرّات، وما زلتَ تمشي." % deaths)
+	else:
+		lines.append("سقطتَ وقمتَ %d مرّات." % deaths)
+	if progression.lw_mercy >= 20:
+		lines.append("اسمك يمشي قبلك طيّبًا؛ الناس يذكرون رحمتك.")
+	elif progression.lw_mercy <= -20:
+		lines.append("الناس يغلقون أبوابهم حين تقترب؛ قسوتك تسبقك.")
+	var helped: Array = narrative.memory.get("helped", [])
+	if not helped.is_empty():
+		lines.append("مددتَ يدك لـ%d من أهل هذا العالم." % helped.size())
+	var completed: int = (_qst_ensure_state()["completed"] as Array).size()
+	if completed > 0:
+		lines.append("أتممتَ %d من مهام أهل المَارِج." % completed)
+	lines.append("— ما تغيّر —")
+	for st in N04_STORIES:
+		var sid := String(st["id"])
+		var step := _n04_step(sid)
+		if step == 0: continue
+		if step < 3:
+			lines.append("%s: حكاية %s بدأت ولم تنتهِ." % [st["region_ar"], st["npc_ar"]])
+		else:
+			var ch := _n04_choice(sid)
+			lines.append("%s: %s" % [st["region_ar"], String(st[ch + "_callback_ar"]).replace("{hero}", progression.hero_name)])
+	if progression.first_choice_title != "":
+		lines.append("لقبك الأول الذي لا يتغيّر: %s." % progression.first_choice_title)
+	if progression.rebirth_cycle > 0:
+		lines.append("دورة البعث %d: العالم نسي، وأنت تذكّر." % progression.rebirth_cycle)
+	if progression.resealed:
+		lines.append("أغلقتَ الحِجاب من الداخل، ومشيتَ نحو بيتك وذاكرتك كاملة.")
+	elif progression.endgame_path == "STEADFAST":
+		lines.append("رفضتَ الثمرة، وأرض البوار مفتوحة للثابت وحده.")
+	return lines
 
 func _qst_open_journal(filter := "active") -> bool:
 	if journal_panel == null or not _qst_load():
@@ -1989,7 +2249,7 @@ func _qst_open_journal(filter := "active") -> bool:
 	var filters := HBoxContainer.new()
 	filters.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	filters.add_theme_constant_override("separation", 8)
-	for pair in [["active", _qst_ui("active_ar")], ["main", _qst_ui("main_ar")], ["region", _qst_ui("region_ar")],
+	for pair in [["story", "حكايتي"], ["active", _qst_ui("active_ar")], ["main", _qst_ui("main_ar")], ["region", _qst_ui("region_ar")],
 			["side", _qst_ui("side_ar")], ["boss", _qst_ui("boss_ar")], ["all", _qst_ui("all_ar")]]:
 		var fid := String(pair[0])
 		var b := _style_btn(Button.new(), 20)
@@ -1998,6 +2258,17 @@ func _qst_open_journal(filter := "active") -> bool:
 		b.pressed.connect(func() -> void: _qst_open_journal(fid))
 		filters.add_child(b)
 	journal_list.add_child(filters)
+	if filter == "story":
+		for line in _n05_story_lines():
+			var sl := Label.new()
+			sl.text = String(line)
+			sl.custom_minimum_size = Vector2(756, 0)
+			sl.layout_direction = Control.LAYOUT_DIRECTION_LTR
+			sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			sl.add_theme_font_size_override("font_size", 23)
+			sl.add_theme_color_override("font_color", Color("#F2E28A") if String(line).begins_with("—") else Color("#D8D2C4"))
+			journal_list.add_child(sl)
 	var head := Label.new()
 	head.text = _qst_ui("quests_ar")
 	head.custom_minimum_size = Vector2(756, 44)
