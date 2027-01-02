@@ -210,15 +210,26 @@ func _v01_tick(delta: float) -> void:
 	if v01_step_t > 150.0:
 		v01_step += 1; v01_step_t = 0.0; _v01_show()
 
-# V5: hazard pools were one 32px sprite stretched over the whole rect
-# (flat rectangle). Tile 64px cells instead; _sprite picks the painted
-# v05 variants per cell, so the pool reads as ground, not a decal.
-func _v5_tile_pool(rect: Rect2, tile_v01: String) -> void:
+# V5: hazard pools were one sprite resized AFTER chunk registration,
+# so the chunk manager overwrote the scale and pools rendered ~8px
+# (invisible hazards). Tile 64px cells of the painted v05 variants,
+# registered directly with correct scale/modulate in the spec.
+func _v5_tile_pool(rect: Rect2, base: String, tint := Color.WHITE) -> void:
 	var cx := rect.position.x
 	while cx < rect.position.x + rect.size.x:
 		var cy := rect.position.y
 		while cy < rect.position.y + rect.size.y:
-			_sprite("res://assets/sprites/" + tile_v01, Vector2(cx, cy), 2.0, -60)
+			var letter := "abcdefgh"[absi(int(cx / 64.0) * 7 + int(cy / 64.0) * 13) % 8]
+			var path := "res://assets/sprites/btv_tile_%s_%s_v05.png" % [base, letter]
+			var sp := Sprite2D.new()
+			sp.texture = _tex(path)
+			sp.centered = false
+			sp.scale = Vector2(2.0, 2.0) # 32px v05 pool tile -> 64px cell
+			sp.position = Vector2(cx, cy)
+			sp.z_index = -60
+			sp.modulate = tint
+			sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			_mx_register_tile(path, sp)
 			cy += 64.0
 		cx += 64.0
 
@@ -238,7 +249,7 @@ func _ra_build_world() -> void:
 			elif (x / 64 + y / 64) % 3 == 0: f2 = "btv_tile_copper_salt_ground_v01.png"
 			_sprite("res://assets/sprites/" + f2, Vector2(x, y), 2.0, -100)
 	for pool in ra_poison_pools:
-		_v5_tile_pool(pool, "btv_tile_poison_pool_v01.png")
+		_v5_tile_pool(pool, "poison_pool")
 	# shrines + props
 	_vs_prop("btv_prop_flame_shrine_v01", ra_shrine_forest)
 	_vs_prop("btv_prop_flame_shrine_v01", ra_shrine_marsh)
@@ -296,9 +307,9 @@ func _rb_build_world() -> void:
 			elif (x / 64 + y / 64) % 4 == 0: f2 = "btv_tile_frost_rock_v01.png"
 			_sprite("res://assets/sprites/" + f2, Vector2(x, y), 2.0, -100)
 	for z in rb_shade_zones:
-		_v5_tile_pool(z, "btv_tile_shade_pool_v01.png")
+		_v5_tile_pool(z, "shade_pool")
 	for z in rb_quicksand:
-		_v5_tile_pool(z, "btv_tile_quicksand_v01.png")
+		_v5_tile_pool(z, "quicksand")
 	for p in rb_mirage_pools:
 		_sprite("res://assets/sprites/btv_tile_mirage_pool_v01.png", p - Vector2(64, 32), 4.0, -60)
 	_vs_prop("btv_prop_flame_shrine_v01", rb_shrine_desert)
@@ -489,6 +500,15 @@ func _mx_build_world() -> void:
 	rc_ink_pools.append(Rect2(-1950, 2200, 220, 140))
 	rc_ink_pools.append(Rect2(-1600, 2450, 220, 140))
 	rc_ink_pools.append(Rect2(-2150, 2500, 200, 130))
+	# V5: appended outer hazards had no visual at all; tile them now.
+	_v5_tile_pool(Rect2(4050, -850, 220, 130), "poison_pool")
+	_v5_tile_pool(Rect2(4350, -550, 200, 120), "poison_pool")
+	for i in range(4):
+		_v5_tile_pool(Rect2(-1050 + i * 260, 2050 + (i % 2) * 320, 220, 180), "shade_pool")
+	_v5_tile_pool(Rect2(-800, 2150, 280, 160), "quicksand")
+	_v5_tile_pool(Rect2(-350, 2350, 240, 140), "quicksand")
+	for z in rc_ink_pools: # initial + appended; ink never had a visual
+		_v5_tile_pool(z, "shade_pool", Color(0.35, 0.30, 0.55, 0.92))
 	rc_rods.append(Vector2(-2000, 2150))
 	rc_rods.append(Vector2(-1600, 2150))
 	rc_rods.append(Vector2(-1800, 2550))
@@ -913,6 +933,12 @@ func _fr_build_world() -> void:
 	for i in range(4): rb_shade_zones.append(Rect2(-2800 + i * 1300, 3400 + (i % 2) * 700, 280, 220))
 	for i in range(4):
 		rb_shade_zones.append(Rect2(5800 + i * 800, -250 + (i % 2) * 500, 260, 200))
+	_v5_tile_pool(Rect2(7000, -4400, 420, 260), "poison_pool")
+	_v5_tile_pool(Rect2(7000, 750, 420, 260), "quicksand")
+	_v5_tile_pool(Rect2(-2600, 3400, 360, 240), "poison_pool")
+	for i in range(4):
+		_v5_tile_pool(Rect2(-2800 + i * 1300, 3400 + (i % 2) * 700, 280, 220), "shade_pool")
+		_v5_tile_pool(Rect2(5800 + i * 800, -250 + (i % 2) * 500, 260, 200), "shade_pool")
 	_fr_reset_wardens()
 	_fr_refresh_spatial()
 	_fr_refresh_active(true)

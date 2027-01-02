@@ -596,10 +596,13 @@ func _mx_tile_file(region_id: String, x: int, y: int) -> String:
 	match region_id:
 		"valley": return "btv_tile_scorched_ground_%s_v01.png" % ("a" if alt else "b")
 		"forest", "nebula": return "btv_tile_forest_ground_%s_v01.png" % ("a" if alt else "b")
-		"marsh", "reed": return "btv_tile_marsh_mud_a_v01.png" if alt else "btv_tile_reed_bank_v01.png"
-		"desert", "salt", "canyon": return "btv_tile_sand_%s_v01.png" % ("a" if alt else "b")
+		"marsh": return "btv_tile_marsh_mud_a_v01.png" if alt else "btv_tile_reed_bank_v01.png"
+		"reed": return "btv_tile_reed_bank_v01.png" if alt else "btv_tile_marsh_water_a_v01.png" # V5 reed identity
+		"desert", "canyon": return "btv_tile_sand_%s_v01.png" % ("a" if alt else "b")
+		"salt": return "btv_tile_copper_salt_ground_a_v01.png" # V5 salt identity (v05 family)
 		"heights", "anvil": return "btv_tile_snow_a_v01.png" if alt else "btv_tile_ice_a_v01.png"
-		"ruins", "drowned": return "btv_tile_drowned_stone_%s_v01.png" % ("a" if alt else "b")
+		"ruins": return "btv_tile_drowned_stone_%s_v01.png" % ("a" if alt else "b")
+		"drowned": return "btv_tile_drowned_stone_a_v01.png" if alt else "btv_tile_drowned_water_a_v01.png" # V5 drowned identity
 		"throne", "balcony": return "btv_tile_void_floor_%s_v01.png" % ("a" if alt else "b")
 		"waste": return "btv_tile_waste_ash_%s_v01.png" % ("a" if alt else "b")
 	return "btv_tile_ash_ground_a_v01.png"

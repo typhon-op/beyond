@@ -16,21 +16,29 @@ Screenshots team-only: `shots-v5/landmarks-before-after.jpg`,
 - mx landmarks: 32–64px v01 scaled 3.5–4x, and `btv_mx_` was missing
   from the v01→v04 routing lists, so they could never upgrade.
 
-## Worst five — fixed
-1. Poison pools — tiled 64px cells, painted v05 variants (`_v5_tile_pool`).
-2. Shade pools — same tiling.
-3. Quicksand — same tiling.
-4. mx landmarks (9) — `_v04` generated at 4x (glaze/noise/rim,
+## Worst five — fixed (audit-ranked)
+1. Hazard pools invisible: callers resized after chunk registration,
+   chunk manager overwrote scale (~8px pools); outer/ink hazards had
+   no visual. Now `_v5_tile_pool` tiles 64px v05-variant cells
+   registered with correct scale/modulate; outer poison/shade/
+   quicksand + all ink pools tiled too.
+2. Mob death shrink-pop: death_1..3 were 32-48px v01 vs 128px body.
+   Generated 90 death frames v04 (30 species, flatten/fade from
+   death master, `tools/make_v5_death_hub.py`); routing prefers v04.
+3. mx landmarks (9) — `_v04` generated at 4x (glaze/noise/rim,
    `tools/make_v5_art.py`), `btv_mx_` added to v04 routing in
    `_sprite`/`_tex`, same footprint/anchor.
-5. almarid المارِد + qabid_alramad قابض الرماد — closing underlay,
-   rim, grade (next tier after L4 worst five; originals `shots-v5/before/`).
+4. Outer ground identity: salt -> copper-salt v05 family, reed
+   alternate marsh water, drowned alternate drowned water
+   (`_mx_tile_file`); was parent-region ground tile-for-tile.
+5. Hub first-screen props (bank chest/board/desk) v04 4x glaze.
+   Plus almarid + qabid underlay/rim/grade (next tier after L4).
 
 ## Honest limits
 - Landmark silhouettes are still simple shapes; v04 is smoother
   painted surface, not new anatomy. Redraw is the real fix.
 - Outer-region ground identity and tile-grid seams remain.
-- Binary art (9 landmark v04 + 42 boss frames) is local until the
+- Binary art (9 landmark + 90 death + 3 hub v04 + 42 boss frames) is local until the
   assets-archive repack; code routing is guarded by existence check,
   so the branch stays correct without it.
 - Not premium/final until Lucas device verdict.
