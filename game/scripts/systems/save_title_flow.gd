@@ -655,6 +655,10 @@ func _fr_build_hud(layer: CanvasLayer) -> void:
 	tome_btn.position = Vector2(1080, 500); tome_btn.size = Vector2(132, 84)
 	tome_btn.pressed.connect(func() -> void: _st_cycle_tome()); layer.add_child(tome_btn)
 	touch_buttons["tome"] = tome_btn
+	var class_btn = _style_btn(Button.new(), 19); class_btn.text = "مهارة"
+	class_btn.position = Vector2(1144, 604); class_btn.size = Vector2(104, 104)
+	class_btn.pressed.connect(func() -> void: try_class_skill()); layer.add_child(class_btn)
+	touch_buttons["class_skill"] = class_btn
 	# Touch-layout edit banner + done (not HUD-collected; toggled explicitly).
 	fr_edit_banner = _hud_label(layer, Vector2(400, 18), Vector2(800, 44), 26, Color("#F2B544"))
 	fr_edit_banner.text = "حرّك الأزرار بإصبعك — تُحفظ تلقائيًا"

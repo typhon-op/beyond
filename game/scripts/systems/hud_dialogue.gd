@@ -82,6 +82,13 @@ func _h03_tick() -> void:
 		_apply_minimap_visibility(game_started)
 		# bonus pill/drawer/tracker/region/badge: their own ticks re-show as needed.
 
+	if touch_buttons.has("class_skill"):
+		var cb := touch_buttons["class_skill"] as Button
+		cb.disabled = class_skill_cd > 0.0
+		var clbl := "مهارة" if class_skill_cd <= 0.0 else "مهارة %d" % int(ceil(class_skill_cd))
+		cb.tooltip_text = clbl
+		if cb.has_meta("ctl_label"):
+			(cb.get_meta("ctl_label") as Label).text = clbl
 	_l1_tick() # L1 goal banner size/fade
 
 

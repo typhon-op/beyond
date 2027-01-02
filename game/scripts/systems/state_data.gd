@@ -48,6 +48,10 @@ const WEAPONS := {
 	"wpn_cold_sword": {"name_ar": "سيف الحديد البارد", "type": "slashing", "dmg": 11, "acc": 2, "reach": 44.0, "buildup": 20},
 	"wpn_ash_spear": {"name_ar": "رمح خشب الرماد", "type": "piercing", "dmg": 9, "acc": 4, "reach": 56.0, "buildup": 15},
 	"wpn_darkwood_bow": {"name_ar": "قوس خشب الظلّ", "type": "piercing", "dmg": 17, "acc": 6, "reach": 340.0, "buildup": 25, "ranged": true, "range": 340.0, "ammo": "ammo_arrow"},
+	"wpn_reed_bow": {"name_ar": "قوس القصب المملّح", "type": "piercing", "dmg": 26, "acc": 8, "reach": 350.0, "buildup": 30, "ranged": true, "range": 350.0, "ammo": "ammo_arrow"},
+	"wpn_sandglass_bow": {"name_ar": "قوس زجاج الرمل", "type": "piercing", "dmg": 38, "acc": 10, "reach": 360.0, "buildup": 35, "ranged": true, "range": 360.0, "ammo": "ammo_arrow"},
+	"wpn_frost_bow": {"name_ar": "قوس الصقيع الحديدي", "type": "piercing", "dmg": 50, "acc": 12, "reach": 370.0, "buildup": 40, "ranged": true, "range": 370.0, "ammo": "ammo_arrow"},
+	"wpn_void_bow": {"name_ar": "قوس الفراغ", "type": "piercing", "dmg": 62, "acc": 14, "reach": 380.0, "buildup": 50, "ranged": true, "range": 380.0, "ammo": "ammo_arrow"},
 	"wpn_diver_spear": {"name_ar": "رمح الغوّاص", "type": "piercing", "dmg": 23, "acc": 7, "reach": 64.0, "buildup": 30},
 	"wpn_crossing_hammer": {"name_ar": "مطرقة العبور", "type": "blunt", "dmg": 15, "acc": 3, "reach": 48.0, "buildup": 35},
 	"wpn_shadow_dagger": {"name_ar": "خنجر الظلّ", "type": "piercing", "dmg": 26, "acc": 9, "reach": 46.0, "buildup": 35},
@@ -1402,7 +1406,9 @@ var ui_ground_layer: Node2D
 
 var ui_shadow_count := 0
 
-const UI_COMBAT_IDS := ["attack", "dodge", "heavy", "interact"]
+const UI_COMBAT_IDS := ["attack", "dodge", "heavy", "interact", "class_skill"]
+
+var class_skill_cd := 0.0 # S05, declared here so HUD tick (earlier in chain) can read it
 
 const UI_DRAWER_IDS := ["mount", "pet", "tome"]
 

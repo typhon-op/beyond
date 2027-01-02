@@ -18,7 +18,7 @@ var inventory: Dictionary = {
 	# Region A items
 	"mat_darkwood": 0, "mat_poison_herb": 0, "mat_shadow_silk": 0, "mat_glowcap": 0,
 	"item_antidote": 0, "tome_poison": 0, "armor_shadow_cloak": 0, "helm_veil": 0,
-	"lantern_brass_up": 0, "wpn_darkwood_bow": 0, "ammo_arrow": 0, "mat_salted_copper": 0, "mat_reed": 0,
+	"lantern_brass_up": 0, "wpn_darkwood_bow": 0, "wpn_reed_bow": 0, "wpn_sandglass_bow": 0, "wpn_frost_bow": 0, "wpn_void_bow": 0, "ammo_arrow": 0, "mat_salted_copper": 0, "mat_reed": 0,
 	"fish_copper": 0, "mat_salt": 0, "mat_mud_pearl": 0, "armor_marsh_boots": 0,
 	"armor_salted_copper": 0, "helm_diver_mask": 0, "food_salt_cure": 0, "wpn_diver_spear": 0, "tool_copper_rod": 0, "tool_iron_pickaxe": 0,
 	"tool_iron_axe": 0, "map_valley": 0, "key_rusty": 0,

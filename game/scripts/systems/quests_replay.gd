@@ -1147,6 +1147,7 @@ func _ctl_premium_layout(layer: CanvasLayer) -> void:
 		"heavy": [Vector2(1458, 610), Vector2(118, 118), "res://assets/sprites/btv_wpn_builder_hammer_v04.png", "ضربة الحديد", Color("#F2B544")],
 		"interact": [Vector2(1324, 652), Vector2(106, 106), "res://assets/sprites/btv_icon_lantern_v01.png", "تفاعل", Color("#9FE8C8")],
 		"potion": [Vector2(1210, 748), Vector2(94, 94), "res://assets/sprites/btv_icon_potion_v01.png", "جرعة", Color("#FF6B5E")],
+		"class_skill": [Vector2(1196, 656), Vector2(104, 104), "res://assets/sprites/btv_wpn_shadow_bow_v04.png", "مهارة", Color("#B48CE8")],
 		"swap": [Vector2(1204, 636), Vector2(94, 94), "res://assets/sprites/btv_wpn_mirage_spear_v04.png", "تبديل", Color("#B9C4CC")],
 		"tome": [Vector2(1498, 486), Vector2(84, 84), "res://assets/sprites/btv_wpn_tome_lightning_v04.png", "كتاب", Color("#6A4A8C")],
 		"pet": [Vector2(1498, 394), Vector2(84, 84), "res://assets/sprites/btv_icon_fruit_ash_v01.png", "رفيق", Color("#C47F42")],
@@ -1758,7 +1759,7 @@ func _p14_tick() -> void:
 				if child is CanvasItem:
 					(child as CanvasItem).modulate.a = 1.0
 	# Calm rest layout: stick + combat arc + potion + drawer + pause.
-	for id in ["attack", "dodge", "heavy", "interact", "pause"]:
+	for id in ["attack", "dodge", "heavy", "interact", "class_skill", "pause"]:
 		if touch_buttons.has(id):
 			(touch_buttons[id] as Button).visible = hud_on
 	if touch_buttons.has("tome"):

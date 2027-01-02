@@ -392,7 +392,7 @@ func _weapon_icon_path(wid: String) -> String:
 		"wpn_ash_spear": "mirage_spear", "wpn_diver_spear": "mirage_spear",
 		"wpn_mirage_spear": "mirage_spear", "wpn_reed_spear": "reed_spear",
 		"wpn_storm_pen": "mirage_spear", "wpn_well_quill": "mirage_spear",
-		"wpn_darkwood_bow": "shadow_bow", "wpn_shadow_dagger": "shadow_bow",
+		"wpn_darkwood_bow": "shadow_bow", "wpn_reed_bow": "shadow_bow", "wpn_sandglass_bow": "shadow_bow", "wpn_frost_bow": "shadow_bow", "wpn_void_bow": "shadow_bow", "wpn_shadow_dagger": "shadow_bow",
 		"wpn_staff_ash": "staff_ash", "wpn_staff_ember": "staff_ember",
 		"wpn_staff_frost": "staff_frost", "wpn_staff_lightning": "staff_lightning",
 		"wpn_staff_poison": "staff_poison", "wpn_staff_void": "staff_void",

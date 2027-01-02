@@ -1742,6 +1742,42 @@
       "source_en": "Made at Qatir's from shadow wood and gloom silk."
     },
     {
+      "id": "wpn_reed_bow",
+      "name_ar": "قوس القصب المملّح",
+      "name_en": "Salted Reed Bow",
+      "description_ar": "قوس من قصب السبخة مقوّى بنحاس مملّح. ينحني ولا ينكسر، وسهامه تعرف طريقها فوق الماء الراكد.",
+      "description_en": "A bow of marsh reed stiffened with salted copper. It bends and does not break, and its arrows know their way over still water.",
+      "source_ar": "يُصنع عند قطير من قصب السبخة والنحاس المملّح.",
+      "source_en": "Made at Qatir's from marsh reed and salted copper."
+    },
+    {
+      "id": "wpn_sandglass_bow",
+      "name_ar": "قوس زجاج الرمل",
+      "name_en": "Sandglass Bow",
+      "description_ar": "قوس من خشب النخل مطعّم بزجاج رملي يلمع في الصهد. وتره يغنّي قبل أن ينطلق السهم.",
+      "description_en": "A palm-wood bow inlaid with sandglass that glitters in the heat. Its string sings before the arrow flies.",
+      "source_ar": "يُصنع عند قطير من خشب النخل والزجاج الرملي.",
+      "source_en": "Made at Qatir's from palm wood and sandglass."
+    },
+    {
+      "id": "wpn_frost_bow",
+      "name_ar": "قوس الصقيع الحديدي",
+      "name_en": "Frost-Iron Bow",
+      "description_ar": "قوس من خشب صقيعي وبلّور جليد، بارد في اليد كأنه قطعة من المرتفعات نفسها. سهامه تخترق الدرع والبرد معًا.",
+      "description_en": "A bow of frost wood and ice crystal, cold in the hand like a piece of the heights themselves. Its arrows pierce armor and cold alike.",
+      "source_ar": "يُصنع عند قطير من الخشب الصقيعي وبلّور الجليد.",
+      "source_en": "Made at Qatir's from frost wood and ice crystal."
+    },
+    {
+      "id": "wpn_void_bow",
+      "name_ar": "قوس الفراغ",
+      "name_en": "Void Bow",
+      "description_ar": "قوس من خشب العدم وخيط الفراغ، أسود لا ظلّ له. سهمه لا يُسمع إلا بعد أن يصل.",
+      "description_en": "A bow of nothingness wood and void thread, black and shadowless. Its arrow is heard only after it lands.",
+      "source_ar": "يُصنع عند قطير من خشب العدم وخيط الفراغ.",
+      "source_en": "Made at Qatir's from nothingness wood and void thread."
+    },
+    {
       "id": "wpn_diver_spear",
       "name_ar": "رمح الغوّاص",
       "name_en": "Diver's Spear",

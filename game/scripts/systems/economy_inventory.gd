@@ -111,8 +111,7 @@ func _strike_monster(m: Dictionary, mult: float, guaranteed: bool) -> bool:
 	return true
 
 
-# ---------- S05 class skill (follows weapon; highest unlocked, 6s cd) ----------
-var class_skill_cd := 0.0
+# ---------- S05 class skill (follows weapon; highest unlocked, 6s cd; cd var in state_data) ----------
 func try_class_skill() -> bool:
 	if hero_dead or paused or class_skill_cd > 0.0:
 		return false
@@ -622,7 +621,11 @@ func _ra_craft_forest() -> bool:
 		progression.add_item("mat_poison_herb", -1); progression.add_item("food_ash_fish", -1)
 		progression.add_item("item_antidote", 2); _gain_xp("cooking", 30)
 		_update_hud("صنعتَ ترياقين."); play_sfx("craft"); autosave(); return true
-	_update_hud("مواد ناقصة: فطر/نحاس، خشب ظلّ+حرير، أو عشب سمّ.")
+	if progression.count("mat_ash_wood") >= 1 and progression.count("mat_cold_iron_ore") >= 1:
+		progression.add_item("mat_ash_wood", -1); progression.add_item("mat_cold_iron_ore", -1)
+		progression.add_item("ammo_arrow", 10); _gain_xp("carving", 30)
+		_update_hud("صنعتَ ١٠ سهام ظلّ."); play_sfx("craft"); autosave(); return true
+	_update_hud("مواد ناقصة: فطر/نحاس، خشب ظلّ+حرير، عشب سمّ، أو خشب رماد+حديد للسهام.")
 	return false
 
 
@@ -634,6 +637,10 @@ func _ra_craft_marsh() -> bool:
 		progression.add_item("mat_salted_copper", -6); progression.add_item("mat_salt", -2)
 		progression.add_item("armor_salted_copper", 1); _gain_xp("smithing", 100)
 		_update_hud("صنعتَ درع النحاس المملّح!"); play_sfx("craft"); autosave(); return true
+	if progression.count("wpn_reed_bow") == 0 and progression.count("mat_reed") >= 5 and progression.count("mat_salted_copper") >= 2:
+		progression.add_item("mat_reed", -5); progression.add_item("mat_salted_copper", -2)
+		progression.add_item("wpn_reed_bow", 1); progression.add_item("ammo_arrow", 20); progression.equipped_weapon = "wpn_reed_bow"
+		_gain_xp("carving", 110); _update_hud("صنعتَ قوس القصب المملّح!"); play_sfx("craft"); autosave(); return true
 	if progression.count("fish_copper") >= 1 and progression.count("mat_salt") >= 1:
 		progression.add_item("fish_copper", -1); progression.add_item("mat_salt", -1)
 		progression.add_item("food_salt_cure", 1); _qst_event("craft", "food_salt_cure", 1); _gain_xp("cooking", 45)
@@ -780,6 +787,10 @@ func _rb_craft_desert() -> bool:
 		progression.add_item("mat_sandglass", -5); progression.add_item("mat_palm_wood", -2)
 		progression.add_item("wpn_sandglass_sword", 1); progression.equipped_weapon = "wpn_sandglass_sword"
 		_gain_xp("smithing", 120); _update_hud("صنعتَ سيف زجاج رملي!"); play_sfx("craft"); autosave(); return true
+	if progression.count("wpn_sandglass_bow") == 0 and progression.count("mat_palm_wood") >= 4 and progression.count("mat_sandglass") >= 3:
+		progression.add_item("mat_palm_wood", -4); progression.add_item("mat_sandglass", -3)
+		progression.add_item("wpn_sandglass_bow", 1); progression.add_item("ammo_arrow", 20); progression.equipped_weapon = "wpn_sandglass_bow"
+		_gain_xp("carving", 160); _update_hud("صنعتَ قوس زجاج الرمل!"); play_sfx("craft"); autosave(); return true
 	if progression.count("item_mirage_lens") == 0 and progression.count("mat_sandglass") >= 2:
 		progression.add_item("mat_sandglass", -2); progression.add_item("item_mirage_lens", 1)
 		_gain_xp("carving", 50); _update_hud("صنعتَ عدسة سراب! السراب يلمع أخضر، والماء الحقيقي أزرق."); play_sfx("craft"); autosave(); return true
@@ -806,6 +817,10 @@ func _rb_craft_heights() -> bool:
 		progression.add_item("mat_frost_iron", -8); progression.add_item("mat_ice_crystal", -2)
 		progression.add_item("armor_frost_iron", 1); _gain_xp("smithing", 200)
 		_update_hud("صنعتَ درع حديد صقيعي!"); play_sfx("craft"); autosave(); return true
+	if progression.count("wpn_frost_bow") == 0 and progression.count("mat_frost_wood") >= 4 and progression.count("mat_ice_crystal") >= 2:
+		progression.add_item("mat_frost_wood", -4); progression.add_item("mat_ice_crystal", -2)
+		progression.add_item("wpn_frost_bow", 1); progression.add_item("ammo_arrow", 20); progression.equipped_weapon = "wpn_frost_bow"
+		_gain_xp("carving", 220); _update_hud("صنعتَ قوس الصقيع الحديدي!"); play_sfx("craft"); autosave(); return true
 	if progression.count("fish_ice") >= 1:
 		progression.add_item("fish_ice", -1); progression.add_item("food_frost_soup", 1)
 		_gain_xp("cooking", 60); _update_hud("طبختَ حساء صقيعيًا. مقاومة برد."); play_sfx("craft"); autosave(); return true
@@ -966,6 +981,10 @@ func _rc_craft(which: String) -> bool:
 			progression.add_item("mat_void_iron", -5); progression.add_item("mat_void_wood", -2)
 			progression.add_item("wpn_void_blade", 1); progression.equipped_weapon = "wpn_void_blade"
 			_gain_xp("smithing", 450); _update_hud("صنعتَ نصل الفراغ!"); play_sfx("craft"); autosave(); return true
+		if progression.count("wpn_void_bow") == 0 and progression.count("mat_void_wood") >= 4 and progression.count("mat_void_thread") >= 2:
+			progression.add_item("mat_void_wood", -4); progression.add_item("mat_void_thread", -2)
+			progression.add_item("wpn_void_bow", 1); progression.add_item("ammo_arrow", 20); progression.equipped_weapon = "wpn_void_bow"
+			_gain_xp("carving", 420); _update_hud("صنعتَ قوس الفراغ!"); play_sfx("craft"); autosave(); return true
 		if progression.count("armor_void") == 0 and progression.count("mat_void_iron") >= 6 and progression.count("mat_void_thread") >= 3:
 			progression.add_item("mat_void_iron", -6); progression.add_item("mat_void_thread", -3)
 			progression.add_item("armor_void", 1); _gain_xp("smithing", 420)
@@ -1399,7 +1418,7 @@ func _st_cycle_tome() -> String:
 func _bow_try_shoot() -> bool: # K07 real bow: arrow ammo, locked-target aim
 	var w := weapon()
 	if progression.count("ammo_arrow") <= 0:
-		_update_hud("لا سهام. اشترِ سهام الظلّ من شُعَاع.")
+		_update_hud("لا سهام. اشترِها من شُعَاع أو اصنعها عند قطير: خشب رماد + حديد بارد.")
 		play_sfx("tome_empty")
 		attack_timer = 0.45
 		return false
