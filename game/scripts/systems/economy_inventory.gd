@@ -57,7 +57,7 @@ func _gain_xp(skill: String, amount: int) -> void:
 			_mult += 0.10
 		amount = int(round(float(amount) * _mult))
 	if skill in ["melee", "magic"]:
-		var xp_mult := 1.0 + _pet_bonus("xp") + (0.10 if progression.equipped_helm == "crown_void" else 0.0) + (0.10 if progression.set_active("throne", 4) else 0.0)
+		var xp_mult := 1.0 + _pet_bonus("xp") + (0.10 if progression.equipped_helm == "crown_void" else 0.0) + progression.set_xp_bonus()
 		amount = int(round(float(amount) * xp_mult))
 	var gained := progression.add_xp(skill, amount)
 	var stat_gained := progression.sync_stat_points()

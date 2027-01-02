@@ -32,7 +32,7 @@ func damage_hero(raw_dmg: int, acc: int) -> bool:
 		sig_block_ready = false
 		_floater("صدّ درع الشرفة الضربة!", progression.player_pos, Color("#6FC7E8"))
 		return false
-	var dmg := mitigate(float(raw_dmg) * (0.5 if String(settings.get("difficulty","normal")) == "story" else 1.0) * (1.0 + 0.35 * progression.rebirth_cycle), int((progression.defence() + _p2_socket_def()) * (0.9 if progression.endgame_path == "FALLEN" else 1.0)))
+	var dmg := mitigate(float(raw_dmg) * progression.set_taken_mult() * (0.5 if String(settings.get("difficulty","normal")) == "story" else 1.0) * (1.0 + 0.35 * progression.rebirth_cycle), int((progression.defence() + _p2_socket_def()) * (0.9 if progression.endgame_path == "FALLEN" else 1.0)))
 	progression.hero_hp -= dmg
 	play_sfx("hero_hurt", true)
 	if progression.equipped_weapon == "wpn_mirror_kingslayer": sig_stored_damage = int(round(float(dmg) * 0.10))

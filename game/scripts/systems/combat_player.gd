@@ -36,14 +36,14 @@ func weapon() -> Dictionary:
 
 func hero_damage() -> int: # expected raw (pre-mitigation) for HUD/tests
 	if String(weapon().get("type", "")) == "magic":
-		return int(round(_st_cast_raw(progression.equipped_tome) + float(progression.stat_value("spirit")) * 0.5)) + _p2_socket_dmg()
+		return int(round((_st_cast_raw(progression.equipped_tome) + float(progression.stat_value("spirit")) * 0.5) * progression.set_damage_mult())) + _p2_socket_dmg() # set bonus dmg
 	var tier := clampi(int(progression.upgrades.get(progression.equipped_weapon, 0)), 0, 10)
 	var mult: float = 1.0 + [0.0,0.08,0.16,0.25,0.35,0.50,0.58,0.66,0.75,0.85,0.96][tier] # Stage6 D2 +6..+10 real
 	var mark := 1.15 if progression.endgame_path == "FALLEN" else 1.0
 	# D2: ranged weapons scale with marksmanship as the hero screen promises
 	# (+0.5/point); was strength-only, so a pure archer gained nothing.
 	var class_stat := progression.stat_value("marksmanship") if bool(weapon().get("ranged", false)) else progression.stat_value("strength")
-	return int(round((float(weapon()["dmg"]) + progression.strength() * 0.6 + float(class_stat) * 0.5) * mult * mark * cf_swing_mult)) + _p2_socket_dmg()
+	return int(round((float(weapon()["dmg"]) + progression.strength() * 0.6 + float(class_stat) * 0.5) * mult * mark * cf_swing_mult * progression.set_damage_mult())) + _p2_socket_dmg() # set bonus dmg
 
 
 func hit_chance(acc: int, eva: int) -> int:

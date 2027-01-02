@@ -342,7 +342,7 @@ func _ra_in_light(pos: Vector2) -> bool:
 
 
 func _ra_speed_mult() -> float:
-	var mult := 1.0
+	var mult := progression.set_speed_mult() # set bonus speed
 	if ra_hero_slow > 0.0: mult *= 0.55
 	for z in ra_web_zones:
 		if z.has_point(progression.player_pos): mult *= 0.6

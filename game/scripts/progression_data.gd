@@ -143,21 +143,42 @@ const GEAR_DEF := {
 	"trinket_tide_rod": {"set": "drowned", "slot": "trinket", "defence": 6},
 }
 const SET_DEFS := {
-	"valley": {"name_ar": "طقم رماد الجسر", "bonus2_ar": "+١٠٪ ضرر ضد المحميّين بالدروع", "bonus4_ar": "التفادي المثالي يُسخّن الحديد: الضربة الثقيلة تكسر الدروع بنصف العدّاد"},
-	"forest": {"name_ar": "طقم ستار النسّاج", "bonus2_ar": "نصف قطر الضوء +٢٥٪", "bonus4_ar": "في الضوء ضرر +١٥٪، وفي العتمة نافذة تفادٍ أوسع"},
-	"marsh": {"name_ar": "طقم النحاس المملّح", "bonus2_ar": "مدة السمّ −٤٠٪", "bonus4_ar": "الطين لا يُبطئك، والتفادي فيه يترك طُعمًا"},
-	"desert": {"name_ar": "طقم ظلّ المارِد", "bonus2_ar": "العطش −٤٠٪", "bonus4_ar": "في الظلّ تجدّد العدّاد +٥٠٪ وسرعة بعد مغادرته"},
-	"heights": {"name_ar": "طقم الحديد الصقيعي", "bonus2_ar": "الصقيع −٥٠٪", "bonus4_ar": "انزلاق الجليد أطول ومحصّن، والثقيلة تُشعل قرب الفتحات"},
-	"ruins": {"name_ar": "طقم الأرشيف", "bonus2_ar": "ضرر البرق −٣٥٪", "bonus4_ar": "قرب القضبان تُشحن ضربتك التالية بالبرق"},
-	"throne": {"name_ar": "طقم تاج الفراغ", "bonus2_ar": "الخوف −٥٠٪", "bonus4_ar": "التفادي المثالي يترك صدع فراغ مؤذيًا"},
-	"waste": {"name_ar": "طقم قلب الجذر", "bonus2_ar": "ضرر عاصفة الرماد نصف", "bonus4_ar": "الملاجئ تشفيك وكيس رمادك يظهر عبر الجدران"},
-	"nebula": {"name_ar": "طقم فانوس السديم", "bonus2_ar": "تفادٍ +٢", "bonus4_ar": "ضوء الفانوس يكشف الكنوز من ضعف المسافة"},
-	"salt": {"name_ar": "طقم أمير الملح", "bonus2_ar": "الحرارة والعطش −٤٠٪", "bonus4_ar": "المحلول الملحي يجعل ضرباتك تكسّر الدروع"},
-	"reed": {"name_ar": "طقم سيّدة القصب", "bonus2_ar": "سرعة في السبخة والقصب +١٥٪", "bonus4_ar": "برك الطُعم والصيد تشفيك قليلًا"},
-	"anvil": {"name_ar": "طقم حدّاد القمم", "bonus2_ar": "الصقيع −٥٠٪", "bonus4_ar": "الضربة الثقيلة على درع تُعيد ربع العدّاد"},
-	"canyon": {"name_ar": "طقم كاتب الآبار", "bonus2_ar": "الملء من الآبار +٥٠٪", "bonus4_ar": "قطع تعويذة عدو يمنحك جرعة مجانية"},
-	"balcony": {"name_ar": "طقم المقعد البارد", "bonus2_ar": "صدّ ضربة مميزة مرة في القتال", "bonus4_ar": "الثبات ثانيتين يجعل الضربة التالية عليك صفرًا"},
-	"drowned": {"name_ar": "طقم قاضي المدّ", "bonus2_ar": "ضرر البرق −٣٥٪ وبطء الماء نصف", "bonus4_ar": "البرق القريب يقفز لأقرب عدو"},
+	"valley": {"name_ar": "طقم رماد الجسر", "bonus2_ar": "ضرر +١٠٪", "bonus4_ar": "ضرر +١٠٪ إضافية"},
+	"forest": {"name_ar": "طقم ستار النسّاج", "bonus2_ar": "زمن انتظار التفادي −١٠٪", "bonus4_ar": "ضرر +١٥٪"},
+	"marsh": {"name_ar": "طقم النحاس المملّح", "bonus2_ar": "ضرر القتال عليك −١٠٪", "bonus4_ar": "صحة قصوى +٢٠"},
+	"desert": {"name_ar": "طقم ظلّ المارِد", "bonus2_ar": "سرعة حركة +٨٪", "bonus4_ar": "زمن انتظار التفادي −١٥٪"},
+	"heights": {"name_ar": "طقم الحديد الصقيعي", "bonus2_ar": "ضرر القتال عليك −١٠٪", "bonus4_ar": "ضرر +١٠٪"},
+	"ruins": {"name_ar": "طقم الأرشيف", "bonus2_ar": "ضرر سحر +١٥٪", "bonus4_ar": "ضرر +١٠٪"},
+	"throne": {"name_ar": "طقم تاج الفراغ", "bonus2_ar": "ضرر القتال عليك −١٠٪", "bonus4_ar": "خبرة قتال +١٠٪"},
+	"waste": {"name_ar": "طقم قلب الجذر", "bonus2_ar": "صحة قصوى +٢٥", "bonus4_ar": "ضرر القتال عليك −١٠٪"},
+	"nebula": {"name_ar": "طقم فانوس السديم", "bonus2_ar": "زمن انتظار التفادي −١٥٪", "bonus4_ar": "سرعة حركة +٨٪"},
+	"salt": {"name_ar": "طقم أمير الملح", "bonus2_ar": "صحة قصوى +١٥", "bonus4_ar": "ضرر +١٢٪"},
+	"reed": {"name_ar": "طقم سيّدة القصب", "bonus2_ar": "سرعة حركة +١٢٪", "bonus4_ar": "صحة قصوى +١٥"},
+	"anvil": {"name_ar": "طقم حدّاد القمم", "bonus2_ar": "ضرر +١٠٪", "bonus4_ar": "ضرر القتال عليك −١٢٪"},
+	"canyon": {"name_ar": "طقم كاتب الآبار", "bonus2_ar": "خبرة قتال +١٠٪", "bonus4_ar": "ضرر سحر +١٥٪"},
+	"balcony": {"name_ar": "طقم المقعد البارد", "bonus2_ar": "ضرر القتال عليك −١٢٪", "bonus4_ar": "صحة قصوى +٢٠"},
+	"drowned": {"name_ar": "طقم قاضي المدّ", "bonus2_ar": "ضرر سحر +١٢٪", "bonus4_ar": "سرعة حركة +١٠٪"},
+}
+# Set bonuses are real (2027-01-02 audit fix): bonus2_ar/bonus4_ar above must
+# match SET_EFFECTS exactly. Effects are cumulative: 4pc keeps the 2pc effect
+# and adds its own, on top of set_defence_bonus (+3 at 2pc, +6 at 4pc).
+# Keys: dmg / taken / speed / dodge_cd / magic / xp are fractions, hp is flat.
+const SET_EFFECTS := {
+	"valley": {"2": {"dmg": 0.10}, "4": {"dmg": 0.10}},
+	"forest": {"2": {"dodge_cd": 0.10}, "4": {"dmg": 0.15}},
+	"marsh": {"2": {"taken": 0.10}, "4": {"hp": 20}},
+	"desert": {"2": {"speed": 0.08}, "4": {"dodge_cd": 0.15}},
+	"heights": {"2": {"taken": 0.10}, "4": {"dmg": 0.10}},
+	"ruins": {"2": {"magic": 0.15}, "4": {"dmg": 0.10}},
+	"throne": {"2": {"taken": 0.10}, "4": {"xp": 0.10}},
+	"waste": {"2": {"hp": 25}, "4": {"taken": 0.10}},
+	"nebula": {"2": {"dodge_cd": 0.15}, "4": {"speed": 0.08}},
+	"salt": {"2": {"hp": 15}, "4": {"dmg": 0.12}},
+	"reed": {"2": {"speed": 0.12}, "4": {"hp": 15}},
+	"anvil": {"2": {"dmg": 0.10}, "4": {"taken": 0.12}},
+	"canyon": {"2": {"xp": 0.10}, "4": {"magic": 0.15}},
+	"balcony": {"2": {"taken": 0.12}, "4": {"hp": 20}},
+	"drowned": {"2": {"magic": 0.12}, "4": {"speed": 0.10}},
 }
 var hero_hp: int = 100
 var ash_pile_seals: int = 0
@@ -411,7 +432,7 @@ func max_hp() -> int:
 	var hp := 100 + 5 * (hero_level() - 1) + 3 * stat_value("vitality")
 	if active_pet == "pet_throne_hound":
 		hp += 15
-	return hp + enchant_bonus("health")
+	return hp + enchant_bonus("health") + set_hp_bonus()
 
 func accuracy(skill: String = "melee") -> int:
 	# P1-6: per-skill accuracy. Staff paths pass "magic"; melee callers keep the
@@ -497,6 +518,21 @@ func set_defence_bonus() -> int:
 		elif n >= 2: b += 3
 	return b
 
+func set_effect(key: String) -> float:
+	# Sum of one SET_EFFECTS key over every worn set (2pc, plus 4pc at 4).
+	var total := 0.0
+	for set_id in SET_EFFECTS:
+		var n := set_count(set_id)
+		if n >= 2: total += float(SET_EFFECTS[set_id]["2"].get(key, 0.0))
+		if n >= 4: total += float(SET_EFFECTS[set_id]["4"].get(key, 0.0))
+	return total
+
+func set_damage_mult() -> float: return 1.0 + set_effect("dmg")
+func set_taken_mult() -> float: return maxf(0.5, 1.0 - set_effect("taken"))
+func set_speed_mult() -> float: return 1.0 + set_effect("speed")
+func set_xp_bonus() -> float: return set_effect("xp")
+func set_hp_bonus() -> int: return int(set_effect("hp"))
+
 func worn_sets_ar() -> String:
 	var parts: Array = []
 	for set_id in SET_DEFS:
@@ -504,6 +540,7 @@ func worn_sets_ar() -> String:
 		if n > 0:
 			var d: Dictionary = SET_DEFS[set_id]
 			var line := "%s %d/4" % [String(d["name_ar"]), n]
+			if n >= 2: line += " · دفاع +%d" % (6 if n >= 4 else 3)
 			if n >= 2: line += " · قطعتان: " + String(d["bonus2_ar"])
 			if n >= 4: line += " · أربع: " + String(d["bonus4_ar"])
 			parts.append(line)
@@ -537,9 +574,9 @@ func worn_weight() -> String:
 		return "none"
 	return armor_weight(equipped_armor)
 func dodge_cooldown_mult() -> float:
-	return {"heavy": 1.25, "leather": 1.0, "cloth": 0.90, "none": 0.95}[worn_weight()]
+	return {"heavy": 1.25, "leather": 1.0, "cloth": 0.90, "none": 0.95}[worn_weight()] * maxf(0.5, 1.0 - set_effect("dodge_cd"))
 func magic_damage_mult() -> float:
-	return {"heavy": 0.95, "leather": 1.05, "cloth": 1.15, "none": 1.0}[worn_weight()]
+	return {"heavy": 0.95, "leather": 1.05, "cloth": 1.15, "none": 1.0}[worn_weight()] * (1.0 + set_effect("magic"))
 
 # ---------- S05 classes follow the weapon; switching is free ----------
 const CLASS_DEFS := {
