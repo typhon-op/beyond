@@ -14,8 +14,10 @@ pluck, bronze bells (inharmonic partials), bowed low strings, flame pads
 Layered stems (pad / low strings / ostinato / lead / bells / drums / texture)
 are rendered separately, given circular echo + circular-convolution hall
 reverb (tails wrap, so loops are seamless), then mastered to an RMS target
-with a peak cap. Structure per loop: intro -> motif -> answer -> peak ->
-loop return, so intensity arcs inside the loop and resolves to the tonic.
+with a peak cap. A3 (2027-01-02): 8 sections, ~90s+: intro -> motif -> answer -> peak ->
+QUIET GAP (pad/strings/texture only) -> second section (inverted motif) ->
+answer -> peak return. Exploration tracks also rest between plays in-game
+(world_regions a3 gap); boss tracks loop seamlessly.
 
 Scope: ONLY game/assets/audio/mus_*.ogg (9 region/hub loops, 8 boss themes,
 1 shared boss fallback). No game code, no sfx_/amb_ files.
@@ -111,7 +113,7 @@ PIECES = {
    answer=[(0,7,1),(1,4,.5),(1.5,3,.5),(2,2,1),(3,3,1),(4,1,1),(5,2,1),(6,0,2),
            (8,2,1),(9,3,1),(10,4,2),(12,2,1),(13,1,1),(14,0,2)],
    ost=[0,0,2,0,1,0,3,2], drums="D..tD..tD..tD.tt"),
- "boss_forest": dict(kind="boss", root=53, scale=PHRYG, bpm=96, beats=3.5, bars=20,
+ "boss_forest": dict(kind="boss", root=53, scale=PHRYG, bpm=96, beats=3.5, bars=24,  # A3: clears 90s
    prog=[0, 1, 0, 4, 5, 1, 3, 4], lead="oud", inten=0.85, tex=("leaf", 700, 3000, 0.06),
    motif=[(0,0,1),(1,1,.5),(1.5,2,.5),(2,3,1),(3,2,1),(4,4,1.5),(5.5,3,.5),
           (6,2,1),(7,1,1),(8,0,1),(9,1,1),(10,2,2),(12,0,2)],
@@ -327,7 +329,7 @@ def band_noise(rng, n, lo, hi, dur):
 def render(name, cfg):
     seed = 20270101 + sum((i + 1) * ord(c) for i, c in enumerate(name)) * 7919
     v = Voice(seed); rng = np.random.default_rng(seed + 1)
-    beat = 60.0 / cfg["bpm"]; bar = beat * cfg["beats"]; bars = cfg["bars"]
+    beat = 60.0 / cfg["bpm"]; bar = beat * cfg["beats"]; bars = cfg["bars"] * 2  # A3: 90s+
     dur = bar * bars; n = int(round(SR * dur))
     scale, root = cfg["scale"], cfg["root"]
     def deg_midi(d, octv=0):
@@ -336,8 +338,9 @@ def render(name, cfg):
     assert len(cfg["ost"]) == int(cfg["beats"] * 2), (name, "ost")
     stems = {k: np.zeros((n, 2)) for k in
              ("pad", "strings", "ost", "lead", "bells", "drums", "tex")}
-    section = bars // 4
-    def sec_of(b): return min(3, b // section)
+    section = bars // 8
+    def sec_of(b): return min(7, b // section)
+    def lvl_of(b): return (0, 1, 2, 3, 0, 1, 2, 3)[sec_of(b)]  # sec4 = quiet gap
     def chord_deg(b): return cfg["prog"][(b // 2) % len(cfg["prog"])]
     inten = cfg["inten"]
 
@@ -347,7 +350,7 @@ def render(name, cfg):
         for j, off in enumerate((0, 2, 4)):
             wrap_add(stems["pad"], v.pad(deg_midi(d + off, 1), span + 2.4),
                      at - 1.2, pan=(-0.35, 0.0, 0.35)[j], gain=0.20)
-        if sec_of(b) >= 2:  # added colour tone in answer/peak
+        if lvl_of(b) >= 2:  # added colour tone in answer/peak
             wrap_add(stems["pad"], v.pad(deg_midi(d + 6, 1), span + 2.4),
                      at - 1.2, pan=0.15, gain=0.09)
         wrap_add(stems["strings"], v.strings(deg_midi(d, -1), span + 0.8),
@@ -356,7 +359,7 @@ def render(name, cfg):
                  at - 0.4, pan=0.1, gain=0.16)
     # cello counterline: chord third/fifth per bar from the answer on
     for b in range(bars):
-        if sec_of(b) < 2: continue
+        if lvl_of(b) < 2: continue
         d = chord_deg(b) + (2 if b % 2 == 0 else 4)
         wrap_add(stems["strings"], v.strings(deg_midi(d, 0), bar + 0.6),
                  b * bar - 0.3, pan=0.22, gain=0.20)
@@ -364,7 +367,8 @@ def render(name, cfg):
     # --- oud ostinato: eighth notes, density/gain by section ---
     steps = int(cfg["beats"] * 2)
     for b in range(bars):
-        s = sec_of(b); d = chord_deg(b)
+        s = lvl_of(b); d = chord_deg(b)
+        if sec_of(b) == 4: continue  # A3 quiet gap
         for i, off in enumerate(cfg["ost"]):
             if off is None: continue
             if s == 0 and i % 2 == 1 and inten < 0.8: continue
@@ -404,9 +408,14 @@ def render(name, cfg):
     phrase(cfg["motif"], section, 0, 0.62)
     phrase(cfg["answer"], section * 2, 0, 0.66)
     phrase(cfg["motif"], section * 3, 1, 0.72, bell_double=True)
+    # A3 second section: inverted motif (new theme, same scale), answer, peak
+    inv = [(pos, 4 - deg, length) for pos, deg, length in cfg["motif"]]
+    phrase(inv, section * 5, 0, 0.60)
+    phrase(cfg["answer"], section * 6, 0, 0.66)
+    phrase(cfg["motif"], section * 7, 1, 0.72, bell_double=True)
     # sparse bronze bells on chord tones (answer/peak bar starts)
     for b in range(bars):
-        if sec_of(b) >= 2 and b % 2 == 0:
+        if lvl_of(b) >= 2 and b % 2 == 0:
             wrap_add(stems["bells"], v.bell(deg_midi(chord_deg(b), 2), 3.2),
                      b * bar, pan=-0.3 if b % 4 == 0 else 0.3, gain=0.20)
     if cfg["kind"] == "boss":  # entrance toll at loop head = boss identity
@@ -416,7 +425,8 @@ def render(name, cfg):
     # --- frame drums: pattern per bar, filtered by section ---
     dsteps = int(cfg["beats"] * 4)
     for b in range(bars):
-        s = sec_of(b)
+        s = lvl_of(b)
+        if sec_of(b) == 4: continue  # A3 quiet gap: no drums
         for i, c in enumerate(cfg["drums"]):
             if c == ".": continue
             if s == 0 and not (c == "D" and i == 0): continue
@@ -448,6 +458,13 @@ def render(name, cfg):
     dry = sum(stems.values())
     wet_in = sum(stems[k] * sends[k] for k in stems)
     mix = dry + circ_reverb(wet_in, rng) * 0.42
+    # A3 quiet gap: section 4 drops to pad/strings/texture at low gain
+    gap_gain = 0.42 if cfg["kind"] == "region" else 0.60
+    env_g = np.ones(n); g0, g1 = int(4 * section * bar * SR), int(5 * section * bar * SR)
+    env_g[g0:g1] = gap_gain; ramp = int(1.5 * SR)
+    env_g[g0 - ramp:g0] = np.linspace(1, gap_gain, ramp)
+    env_g[g1:g1 + ramp] = np.linspace(gap_gain, 1, ramp)
+    mix = mix * env_g[:, None]
 
     # --- master: gentle glue, RMS target (boss hotter; game adds +1.5dB) ---
     mix = np.tanh(mix * 0.85) / np.tanh(0.85)

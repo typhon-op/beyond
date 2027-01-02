@@ -11,6 +11,9 @@ extends "res://scripts/systems/core_util.gd"
 # explore is neutral. Offset rides on top of the user's music slider.
 var a4_music_state := "explore"
 var a4_music_offset_db := 0.0
+# A3: exploration music rests between plays (ambience continues); boss loops.
+var a3_gap_t := -1.0
+var a3_gap_len := 10.0
 
 func _a4_music_target() -> Array:
 	if dialogue_box and dialogue_box.visible:
@@ -33,6 +36,7 @@ func _a4_music_tick(delta: float) -> void:
 	if absf(a4_music_offset_db - target) > 0.01:
 		a4_music_offset_db = move_toward(a4_music_offset_db, target, maxf(delta, 0.0) * 8.0)
 		_a4_apply_music_bus()
+	_a3_gap_tick(delta)
 	_a5_phase_layer_tick(delta)
 
 # A5 boss phase music layer (Bridge Keeper first): a procedural anvil/chain
@@ -104,6 +108,24 @@ func _a5_phase_layer_tick(delta: float) -> void:
 	if target_db <= -40.0 and a5_phase_player.volume_db <= -39.0 and a5_phase_player.playing:
 		a5_phase_player.stop()
 
+func _a3_gap_tick(delta: float) -> void:
+	if music_current < 0 or music_region == "boss" or music_region == "":
+		return
+	var player: AudioStreamPlayer = music_players[music_current]
+	if a3_gap_t >= 0.0:
+		if a4_music_state == "combat":  # fight starts: music returns now
+			a3_gap_t = -1.0
+			if not player.playing and player.stream:
+				player.play()
+			return
+		a3_gap_t -= maxf(delta, 0.0)
+		if a3_gap_t <= 0.0:
+			a3_gap_t = -1.0
+			if not player.playing and player.stream:
+				player.play()
+	elif not player.playing and player.stream:
+		a3_gap_t = a3_gap_len  # track ended: quiet gap, ambience only
+
 func _set_ambience(new_region: String, instant := false) -> void:
 	if not audio_ready or new_region == amb_region:
 		return
@@ -149,7 +171,9 @@ func _set_music(new_region: String, instant := false) -> void:
 			mus_file = "boss_" + boss_region
 	var stream: AudioStream = _stream("res://assets/audio/mus_%s_loop.ogg" % mus_file)
 	if stream is AudioStreamOggVorbis:
-		(stream as AudioStreamOggVorbis).loop = true
+		# A3: boss loops seamlessly; exploration plays once, then quiet gap
+		(stream as AudioStreamOggVorbis).loop = mus_file.begins_with("boss")
+	a3_gap_t = -1.0
 	incoming.stream = stream
 	# A05: one shared boss composition, pitched per fight region so each
 	# boss/warden arena reads differently; explore loops always reset to 1.0.
