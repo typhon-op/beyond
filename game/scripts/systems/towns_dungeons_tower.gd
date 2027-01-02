@@ -2374,12 +2374,20 @@ func _p21_in_safe_zone(pos: Vector2) -> bool:
 
 
 const F2_SAFE_RADIUS := 360.0
+var f2_shrine_positions: Array = [] # cached once; shrine positions are fixed
 func _f2_in_safe_zone(pos: Vector2) -> bool:
 	# F2: idle hero at start / any shrine must take no enemy damage.
-	if pos.distance_to(Vector2(400, 680)) <= F2_SAFE_RADIUS:
-		return true
-	for id in _mx_all_shrines():
-		if pos.distance_to(_mx_all_shrines()[id]["pos"]) <= F2_SAFE_RADIUS:
+	# Perf: called twice per active monster per physics frame. The old body
+	# rebuilt the 41-entry _mx_all_shrines() dict on every loop iteration
+	# (~0.88ms/call -> boss-fight physics avg 18ms). Cache positions once.
+	if f2_shrine_positions.is_empty():
+		f2_shrine_positions.append(Vector2(400, 680))
+		var all := _mx_all_shrines()
+		for id in all:
+			f2_shrine_positions.append(all[id]["pos"])
+	var r2 := F2_SAFE_RADIUS * F2_SAFE_RADIUS
+	for sp in f2_shrine_positions:
+		if pos.distance_squared_to(sp) <= r2:
 			return true
 	return false
 

@@ -278,15 +278,37 @@ func _obstacles() -> Array:
 	return obs
 
 
+func _collide_circle(c: Vector2, r: float) -> void:
+	# Same push-out math/order as the old _obstacles() loop, but squared
+	# distance early-out and no per-frame array of ~700 sub-arrays built.
+	var diff: Vector2 = progression.player_pos - c
+	var d2 := diff.length_squared()
+	if d2 >= r * r:
+		return
+	var d := sqrt(d2)
+	if d > 0.01:
+		progression.player_pos = c + diff / d * r
+	else:
+		progression.player_pos = c + Vector2(r, 0)
+
+
 func _resolve_collision() -> void:
-	for obs in _obstacles():
-		var c: Vector2 = obs[0]
-		var r: float = obs[1]
-		var d := progression.player_pos.distance_to(c)
-		if d < r and d > 0.01:
-			progression.player_pos = c + (progression.player_pos - c).normalized() * r
-		elif d <= 0.01:
-			progression.player_pos = c + Vector2(r, 0)
+	_collide_circle(flame_pos, 34.0)
+	_collide_circle(anvil_pos, 30.0)
+	_collide_circle(npc_pos, 26.0)
+	_collide_circle(qatir_pos, 26.0)
+	_collide_circle(barbour_pos, 26.0)
+	_collide_circle(shuaa_pos, 26.0)
+	_collide_circle(bank_pos, 28.0)
+	_collide_circle(board_pos, 24.0)
+	_collide_circle(shrine_valley_pos, 30.0)
+	if boss_active and boss.get("alive", false):
+		_collide_circle(boss["pos"], 34.0)
+	for n in nodes:
+		_collide_circle(n["pos"], 20.0 if String(n["type"]) == "node_ash_tree" else 26.0)
+	for m in monsters:
+		if m["alive"]:
+			_collide_circle(m["pos"], 22.0)
 	progression.player_pos = _fxc_resolve(progression.player_pos, 12.0) # _fxc_ hook: houses/stalls/props
 
 
