@@ -1084,7 +1084,7 @@ func _vs_upgrade_weapon(force_roll := -1.0) -> bool:
 		_update_hud("السلاح في أعلى ترقية (+10)."); return false
 	var costs := [[2,0,20],[3,1,40],[4,2,80],[0,2,150],[0,4,300],[0,6,450],[2,8,650],[4,10,900],[6,14,1300],[8,20,2000]]
 	var c: Array = costs[tier]
-	var odds := _upgrade_odds(tier)
+	var odds := minf(1.0, _upgrade_odds(tier) + _pet_bonus("forge")) # Stage6 D2 ember fox
 	var fails := int(progression.upgrade_fails.get(w, 0))
 	if fails >= 5: odds = 1.0 # pity
 	if progression.count("mat_cold_iron_ore") < int(c[0]) or progression.count("mat_ember_iron") < int(c[1]) or progression.count("seal_fals") < int(c[2]):

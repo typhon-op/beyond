@@ -403,6 +403,7 @@ func _vs_open_shop2() -> void:
 		var e: Array = entry
 		acts.append(["اشترِ %s — %d فلس" % [e[1], int(e[2])], func() -> void: _vs_buy(String(e[0]), int(e[2])); _vs_open_shop2()])
 	acts.append(["عصيّ وكتب السحر...", func() -> void: _vs_open_shop3()])
+	acts.append(["دروع وأطقم...", func() -> void: _vs_open_gear_shop(0)])
 	acts.append(["رجوع", func() -> void: _vs_open_shop()])
 	_vs_open_service("التاجر شُعَاع", "أختامك: %d" % progression.count("seal_fals"), acts)
 
@@ -414,6 +415,20 @@ func _vs_open_shop3() -> void:
 		acts.append(["اشترِ %s — %d فلس" % [e[1], int(e[2])], func() -> void: _vs_buy(String(e[0]), int(e[2])); _vs_open_shop3()])
 	acts.append(["رجوع", func() -> void: _vs_open_shop2()])
 	_vs_open_service("التاجر شُعَاع — السحر", "شُعَاع: «العصا بلا كتاب عصا. والكتاب بلا عصا ورق. خذ الاثنين.»\nأختامك: %d" % progression.count("seal_fals"), acts)
+
+
+func _vs_open_gear_shop(page: int) -> void: # Stage6 D1: every GEAR_DEF piece obtainable
+	var ids: Array = ProgressionData.GEAR_DEF.keys()
+	ids.sort()
+	var acts: Array = []
+	for gid in ids.slice(page * 10, page * 10 + 10):
+		var id := String(gid)
+		var price := 100 + int(ProgressionData.GEAR_DEF[id]["defence"]) * 40
+		acts.append(["اشترِ %s (دفاع %d) — %d فلس" % [_inv_name(id), int(ProgressionData.GEAR_DEF[id]["defence"]), price], func() -> void: _vs_buy(id, price); _vs_open_gear_shop(page)])
+	if page * 10 + 10 < ids.size(): acts.append(["المزيد...", func() -> void: _vs_open_gear_shop(page + 1)])
+	if page > 0: acts.append(["السابق...", func() -> void: _vs_open_gear_shop(page - 1)])
+	acts.append(["رجوع", func() -> void: _vs_open_shop2()])
+	_vs_open_service("التاجر شُعَاع — الدروع والأطقم", "أختامك: %d" % progression.count("seal_fals"), acts)
 
 
 func _vs_open_board(region_id := "") -> void:

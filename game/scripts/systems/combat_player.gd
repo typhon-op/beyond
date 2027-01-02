@@ -37,8 +37,8 @@ func weapon() -> Dictionary:
 func hero_damage() -> int: # expected raw (pre-mitigation) for HUD/tests
 	if String(weapon().get("type", "")) == "magic":
 		return int(round(_st_cast_raw(progression.equipped_tome) + float(progression.stat_value("spirit")) * 0.5)) + _p2_socket_dmg()
-	var tier := clampi(int(progression.upgrades.get(progression.equipped_weapon, 0)), 0, 5)
-	var mult: float = 1.0 + [0.0,0.08,0.16,0.25,0.35,0.50][tier]
+	var tier := clampi(int(progression.upgrades.get(progression.equipped_weapon, 0)), 0, 10)
+	var mult: float = 1.0 + [0.0,0.08,0.16,0.25,0.35,0.50,0.58,0.66,0.75,0.85,0.96][tier] # Stage6 D2 +6..+10 real
 	var mark := 1.15 if progression.endgame_path == "FALLEN" else 1.0
 	# D2: ranged weapons scale with marksmanship as the hero screen promises
 	# (+0.5/point); was strength-only, so a pure archer gained nothing.
@@ -687,7 +687,7 @@ func _st_boss_element(key: String) -> String:
 
 func _st_cast_raw(tome_id: String) -> float:
 	var w := weapon()
-	var tier := clampi(int(progression.upgrades.get(progression.equipped_weapon, 0)), 0, 5)
+	var tier := clampi(int(progression.upgrades.get(progression.equipped_weapon, 0)), 0, 10)
 	var power := float(w.get("dmg", 5)) * (1.0 + 0.08 * float(tier))
 	var tome_power := float(TOMES.get(tome_id, TOMES["tome_ember"])["power"])
 	var raw := (power + tome_power + float(progression.skill_level("magic")) * 0.6) * _st_match_mult(tome_id) * _st_soft_req_mult(tome_id)
