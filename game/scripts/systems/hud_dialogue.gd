@@ -15,7 +15,7 @@ func _boss_say(key: String, field: String, extra := "") -> String:
 
 
 func _show_region(name_ar: String) -> void:
-	hud_region.text = name_ar
+	hud_region.text = _ui(name_ar)
 	hud_region.modulate.a = 1.0
 	region_title_timer = 1.7
 	if game_started:
@@ -30,24 +30,24 @@ func _update_hud(status := "") -> void:
 		hud_hp_bar.size.x = 362.0 * frac # L1 card width
 		hud_hp_text.text = "%d / %d" % [progression.hero_hp, progression.max_hp()]
 		hud_meter_bar.size.x = 362.0 * clampf(meter / 100.0, 0.0, 1.0)
-		hud_meter_text.text = "الحديد %d%%" % int(meter)
+		hud_meter_text.text = _tr("الحديد %d%%", "Iron %d%%") % int(meter)
 		heavy_btn.disabled = meter < 100.0
 		var w: Dictionary = weapon()
 		var tome_line := ""
 		if String(w.get("type", "")) == "magic":
-			tome_line = " · %s ×%d %s" % [_item_name(progression.equipped_tome), progression.count(progression.equipped_tome), "مطابق" if _st_match_mult() > 1.0 else ""]
-		hud_inv.text = "السلاح: %s%s%s\nقتال: %d · سحر: %d · تعدين: %d · حدادة: %d\nالأختام: %s" % [
-			w["name_ar"], tome_line, (" · " + progression.equipped_title) if progression.equipped_title != "" else "",
+			tome_line = " · %s ×%d %s" % [_item_name(progression.equipped_tome), progression.count(progression.equipped_tome), _tr("مطابق", "matched") if _st_match_mult() > 1.0 else ""]
+		hud_inv.text = _tr("السلاح: %s%s%s\nقتال: %d · سحر: %d · تعدين: %d · حدادة: %d\nالأختام: %s", "Weapon: %s%s%s\nMelee: %d · Magic: %d · Mining: %d · Smithing: %d\nSeals: %s") % [
+			_locf(w, "name_ar"), tome_line, (" · " + _ui(progression.equipped_title)) if progression.equipped_title != "" else "",
 			progression.skill_level("melee"), progression.skill_level("magic"),
 			progression.skill_level("mining"), progression.skill_level("smithing"),
-			ProgressionData.format_seals_ar(progression.seal_total())]
+			_seals_text(progression.seal_total())]
 		if hud_weapon_icon:
 			hud_weapon_icon.texture = _tex(_weapon_icon_path(progression.equipped_weapon))
 		_st_refresh_hotbar()
 		for item_id in icon_labels:
 			(icon_labels[item_id] as Label).text = str(progression.count(item_id))
 	if status != "" and hud_status:
-		hud_status.text = status
+		hud_status.text = _ui(status)
 
 
 # H03: in combat show only health, meter, potions, boss bar and buttons.
@@ -68,6 +68,7 @@ func _h03_tick() -> void:
 		if hud_region: hud_region.visible = false
 		if hud_region_bg: hud_region_bg.visible = false
 		if stat_badge: stat_badge.visible = false
+		if idea_pips: idea_pips.visible = false # declutter: seal pips are explore-only
 		if name_hud_pill: name_hud_pill.visible = false
 		if name_hud_label: name_hud_label.visible = false
 		if ui_clock_pill: ui_clock_pill.visible = false
@@ -79,6 +80,7 @@ func _h03_tick() -> void:
 	elif h03_combat_hud:
 		h03_combat_hud = false
 		if pol2_status_vbox: pol2_status_vbox.visible = false # L1: stats/materials stay on hero screen
+		if idea_pips: idea_pips.visible = game_started
 		_apply_minimap_visibility(game_started)
 		# bonus pill/drawer/tracker/region/badge: their own ticks re-show as needed.
 
@@ -98,7 +100,7 @@ func _h03_tick() -> void:
 func _l1_tick() -> void:
 	# older ticks (_mo/_vr) reset card geometry; L1 runs last and wins
 	if ctl_hud_backing:
-		ctl_hud_backing.position = Vector2(1046, 12); ctl_hud_backing.size = Vector2(542, 128)
+		ctl_hud_backing.position = Vector2(1046, 12); ctl_hud_backing.size = Vector2(542, 104 if fx_in_combat else 128)
 	if pol2_status_vbox:
 		pol2_status_vbox.visible = false
 	if name_hud_pill:
@@ -130,7 +132,7 @@ func _l1_tick() -> void:
 	# shows only in the hub and on the full map (never in combat).
 	if idea_bonus_label:
 		var bonus := _idea_bonus_region()
-		idea_bonus_label.text = "المنطقة المباركة اليوم: %s" % String(IDEA_BONUS_AR[bonus])
+		idea_bonus_label.text = _tr("المنطقة المباركة اليوم: %s", "Today's blessed region: %s") % _ui(String(IDEA_BONUS_AR[bonus]))
 		idea_bonus_label.add_theme_font_size_override("font_size", 27)
 		var here := _fr_parent_region(amb_region) if amb_region != "" else "hub"
 		var show_bonus: bool = game_started and not fx_in_combat and (here == "hub" or map_full_open)
@@ -147,6 +149,16 @@ func _l1_tick() -> void:
 			if show_bonus and map_full_open and hud_layer:
 				hud_layer.move_child(hubfix_bonus_pill, -1)
 				hud_layer.move_child(idea_bonus_label, -1)
+	if idea_pips and game_started and not fx_in_combat:
+		idea_pips.visible = true
+		idea_pips.text = _ui(idea_pips.text)
+		idea_pips.position = Vector2(1058, 108); idea_pips.size = Vector2(120, 26)
+		idea_pips.add_theme_font_size_override("font_size", 20) # secondary floor >=18
+	if ui_drawer_toggle:
+		ui_drawer_toggle.add_theme_font_size_override("font_size", 18)
+	# bottom single-owner: toast wins over interact prompt (no stacked bars)
+	if prompt_label and hud_status and hud_status.visible and hud_status.text != "":
+		prompt_label.visible = false
 	if not p24_tracker_label or not is_instance_valid(p24_tracker_label):
 		return
 	p24_tracker_panel.position = Vector2(1086, 148); p24_tracker_panel.size = Vector2(486, 54)
@@ -166,8 +178,13 @@ func _l1_tick() -> void:
 		p24_tracker_label.set_meta("l1_since", now)
 	var age := float(now - int(p24_tracker_label.get_meta("l1_since", now))) / 1000.0
 	var a := 1.0 if age < 5.0 else 0.5
-	p24_tracker_panel.modulate.a = 1.0 # V1: backing stays solid
+	p24_tracker_panel.modulate.a = 1.0 # V1: backing stays solid while visible
 	p24_tracker_label.modulate.a = a
+	# declutter: stale tracker collapses until its text changes (goal updates re-show)
+	var stale: bool = age >= 12.0 and p24_tracker_label.text != ""
+	if stale and not fx_in_combat and not service_open and not paused:
+		p24_tracker_panel.visible = false
+		p24_tracker_label.visible = false
 
 
 func _gain_meter(amount: float) -> void:
@@ -193,7 +210,7 @@ func swap_weapon() -> void:
 	var i := owned.find(progression.equipped_weapon)
 	play_sfx("weapon_swap")
 	progression.equipped_weapon = owned[(i + 1) % owned.size()]
-	_update_hud("السلاح: %s" % weapon()["name_ar"])
+	_update_hud(_tr("السلاح: %s", "Weapon: %s") % _locf(weapon(), "name_ar"))
 
 
 func _show_exit_confirm() -> void:
@@ -237,14 +254,14 @@ func _vs_open_service(title: String, body: String, actions: Array) -> void:
 	service_open = true
 	service_panel.modulate.a = 1.0; service_title.modulate.a = 1.0; service_body.modulate.a = 1.0
 	service_panel.visible = true; service_title.visible = true; service_body.visible = true
-	service_title.text = title; service_body.text = body
+	service_title.text = _ui(title); service_body.text = _ui(body)
 	for b in service_buttons:
 		if is_instance_valid(b): (b as Button).queue_free() # shot cycle: freed cast guard
 	service_buttons.clear()
 	var y := 330.0 if actions.size() <= 6 else 300.0
 	var step := 62.0 if actions.size() <= 6 else 54.0
 	for a in actions.slice(0, 8):
-		var b := _style_btn(Button.new(), 21); b.text = String(a[0])
+		var b := _style_btn(Button.new(), 21); b.text = _ui(String(a[0]))
 		b.position = Vector2(520, y); b.size = Vector2(560, 54 if actions.size() <= 6 else 48)
 		var cb: Callable = a[1]
 		if a.size() > 2 and float(a[2]) > 0.0:
@@ -256,7 +273,7 @@ func _vs_open_service(title: String, body: String, actions: Array) -> void:
 			b.pressed.connect(func() -> void: cb.call())
 		hud_layer.add_child(b); service_buttons.append(b)
 		y += step
-	var close_b := _style_btn(Button.new(), 21); close_b.text = "إغلاق"
+	var close_b := _style_btn(Button.new(), 21); close_b.text = _tr("إغلاق", "Close")
 	close_b.position = Vector2(520, 736); close_b.size = Vector2(560, 54)
 	close_b.pressed.connect(func() -> void: _vs_close_service())
 	hud_layer.add_child(close_b); service_buttons.append(close_b)

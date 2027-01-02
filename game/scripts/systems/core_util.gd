@@ -415,7 +415,7 @@ func _depth_z(y: float) -> int:
 func _label(text: String, pos: Vector2, size_px := 22, color := Color("#D8D2C4"), parent: Node = null) -> Label:
 	var l := Label.new()
 	l.z_index = 4000
-	l.text = text
+	l.text = _ui(text)
 	l.position = pos
 	l.size = Vector2(400, 40)
 	l.add_theme_font_size_override("font_size", size_px)
@@ -512,6 +512,108 @@ func _tr(ar: String, en: String) -> String:
 	return en if _lang() == "en" else ar
 
 
+# English UI sweep: central chrome dictionary. Display funnels (_popup,
+# _floater, _label, _update_hud status, service panels) pass text through
+# _ui(), so common HUD/shop/prompt strings localize in English mode without
+# touching every producer. Arabic stays default/source of truth; hero name
+# and story text are NOT translated here (story uses *_en twins via _locf).
+const UI_EN := {
+	"رجوع": "Back", "متابعة": "Continue", "حفظ": "Save", "تحميل": "Load",
+	"إغلاق": "Close", "نعم": "Yes", "لا": "No", "تأكيد": "Confirm",
+	"إلغاء": "Cancel", "خروج": "Exit", "الإعدادات": "Settings",
+	"المساعدة": "Help", "مساعدة": "Help", "أدوات": "Tools",
+	"أدوات (إخفاء)": "Tools (hide)", "الحقيبة": "Bag", "المهارات": "Skills",
+	"البطل": "Hero", "مذكرات": "Journal", "أهداف": "Goals",
+	"تبديل السلاح": "Swap Weapon", "القائمة الرئيسية": "Main Menu",
+	"لعبة جديدة": "New Game", "ما وراء الحِجاب": "Beyond the Veil",
+	"تفاعل": "Interact", "هجوم": "Attack", "تفادٍ": "Dodge",
+	"ثقيل": "Heavy", "ضربة الحديد": "Iron Strike", "جرعة": "Potion",
+	"الخريطة": "Map", "القوة": "Power", "ضرر": "Damage", "دفاع": "Defence",
+	"عادي": "Common", "نادر": "Rare", "أسطوري": "Legendary",
+	"محارب": "Warrior", "ساحر": "Mage", "رامٍ": "Archer",
+	"كتاب": "Tome", "مطابق": "matched", "تخطي »": "Skip »", "تخطّي": "Skip",
+	"أخطأت": "Miss", "صعقة!": "Stun!", "انكسر الدرع!": "Shield broken!",
+	"أختامك لا تكفي.": "Not enough seals.",
+	"هذا المقام لم يُشعل بعد.": "This shrine is not lit yet.",
+	"سقط صدى الملك. غنائم وأختام.": "The king's echo fell. Loot and seals.",
+	"تراجعتَ. عاد الملك إلى محكمته.": "You retreated. The king returned to his court.",
+	"صحتك كاملة.": "Your health is full.",
+	"لا جرعات معك. اشترِ من اللهب الأزرق.": "No potions. Buy from the blue flame.",
+	"عند موقد الجمر": "At the ember brazier",
+	"إعادة توزيع المزايا": "Respec perks",
+	"سفر إلى عَتَبَة الرَّماد": "Travel to Ash Threshold",
+	"سفر إلى مقام بعيد...": "Travel to a far shrine...",
+	"سفر إلى مقام...": "Travel to a shrine...",
+	"مقام برج الحجاب": "Veil Tower shrine",
+	"يضعف أمام الضربات الثقيلة": "Weak to heavy strikes",
+	"يضعف أمام الضربات القاطعة": "Weak to slashing strikes",
+	"يضعف أمام الضربات الثاقبة": "Weak to piercing strikes",
+	"عصا وكتب (سحر)": "Staff and tomes (magic)",
+	"عَتَبَة الرَّماد": "Ash Threshold", "وادي الجَمْر": "Valley of Embers",
+	"غابة العُتْمَة": "Forest of Gloom", "سَبْخَة النُّحاس": "Copper Salt-Marsh",
+	"صحراء الصَّهْد": "Desert of al-Sahd", "مرتفعات الحديد": "Iron Heights",
+	"أطلال المدينة الغارقة": "Ruins of the Drowned City",
+	"عرش الحِجاب": "Throne of the Veil", "أرض البوار": "Land of Ruin",
+	"حارس الجسر": "Bridge Keeper", "نسّاج الظلّ": "Shadow Weaver",
+	"الغوّاص": "The Diver", "المارِد": "The Marid", "البنّاء": "The Builder",
+	"كاتب العهد": "Scribe of the Covenant", "الملك السابع": "The Seventh King",
+	"قلب الجذر": "Rootheart", "الملك المتكبّر": "The Proud King",
+	"قابض الرماد": "Grasper of Ash", "حارس السديم": "Nebula Warden",
+	"أمير الملح": "Prince of Salt", "سيّدة القصب": "Lady of the Reeds",
+	"حدّاد القمم": "Smith of the Peaks", "كاتب الآبار": "Scribe of the Wells",
+	"حارس الشرفة": "Balcony Warden", "قاضي المدّ": "Judge of the Tide",
+	"جذر البوار": "Root of Ruin", "الثابت": "The Steadfast",
+	"الساقط": "The Fallen",
+	"اشترِ": "Buy", "بِع": "Sell", "بِع كل الخردة": "Sell all junk",
+	"اصنع": "Craft", "طوّر": "Upgrade", "اسحر": "Enchant",
+	"استرح": "Rest", "اطبخ": "Cook", "كل": "Eat", "اشرب": "Drink",
+	"افتح": "Open", "خذ": "Take", "اجمع": "Gather", "عدّن": "Mine",
+	"اقطع": "Chop", "اصطد": "Fish", "تحدّث": "Talk",
+	"المتجر": "Shop", "الحدّاد": "Blacksmith", "المقام": "Shrine",
+	"لوحة المهام": "Task board", "البنك": "Bank", "الختم": "Seal",
+	"فلس": "fals", "فلس الختم": "seal fals", "درهم الختم": "seal dirham",
+	"حلقة الجمر": "ember ring", "مستوى": "Level", "الرتبة": "Rank",
+	"الصحة": "Health", "الحديد": "Iron", "السلاح": "Weapon",
+	"قتال": "Melee", "سحر": "Magic", "تعدين": "Mining",
+	"حدادة": "Smithing", "الأختام": "Seals", "شظايا": "Shards",
+	"مقفل": "Locked", "مفتوح": "Open", "جديد": "New",
+	"اكتملت المهمة": "Quest complete", "مهمة جديدة": "New quest",
+	"حفظ تلقائي": "Autosaved", "تم الحفظ": "Saved",
+	"لا يمكن الآن": "Not now", "بعيد جدًا": "Too far",
+	"الحقيبة ممتلئة": "Bag is full", "لا شيء هنا": "Nothing here",
+}
+
+# Format templates seen at display funnels: [arabic regex, english $1..]
+const UI_EN_PATTERNS := [
+	["^حصلتَ على (.+)!$", "You got $1!"],
+	["^السلاح: (.+)$", "Weapon: $1"],
+	["^اشترِ (.+) — ([0-9]+) فلس$", "Buy $1 — $2 fals"],
+	["^بِع (.+) — ([0-9]+) فلس$", "Sell $1 — $2 fals"],
+	["^شربتَ جرعة\\. \\+([0-9]+) صحة\\.$", "You drank a potion. +$1 health."],
+	["^المنطقة المباركة اليوم: (.+)$", "Today's blessed region: $1"],
+	["^وكر (.+) · مستوى ([0-9]+) · (.+)$", "Lair of $1 · Level $2 · $3"],
+	["^شظايا: ([0-9]+)/٦$", "Shards: $1/6"],
+	["^الحديد ([0-9]+)%$", "Iron $1%"],
+]
+
+
+func _ui(text: String) -> String:
+	if _lang() != "en" or text == "":
+		return text
+	if UI_EN.has(text):
+		return String(UI_EN[text])
+	for p in UI_EN_PATTERNS:
+		var re := RegEx.new()
+		if re.compile(String(p[0])) == OK:
+			var m := re.search(text)
+			if m:
+				var out := String(p[1])
+				for i in range(1, m.get_group_count() + 1):
+					out = out.replace("$%d" % i, _ui(m.get_string(i)))
+				return out
+	return text
+
+
 # D3: localized field from a data entry. Callers keep asking for the *_ar
 # field; English mode returns the *_en twin when present, else Arabic.
 func _locf(entry: Dictionary, field: String) -> String:
@@ -553,6 +655,8 @@ func _apply_language() -> void:
 	if p14_help_title: p14_help_title.text = _tr("المساعدة — التحكم", "Help — Controls")
 	if p14_help_body: p14_help_body.text = P14_HELP_TEXT_EN if _lang() == "en" else P14_HELP_TEXT
 	if p14_help_close_btn: p14_help_close_btn.text = _tr("رجوع", "Back")
+	if hud_hp_bar and game_started:
+		call("_update_hud") # defined later in chain (hud_dialogue); direct call breaks parse
 
 
 func _fps_cap_value() -> int:
@@ -587,7 +691,7 @@ func _circle_points(r: float) -> PackedVector2Array:
 
 
 func _popup(text: String) -> void:
-	popup_label.text = text
+	popup_label.text = _ui(text)
 	popup_label.modulate.a = 1.0
 	popup_timer = 1.6
 
@@ -648,6 +752,7 @@ func _floater(text: String, pos: Vector2, color := Color("#D8D2C4")) -> void:
 		return
 	if not bool(settings.get("particles", true)) and text in ["!", "صعقة!"]:
 		return
+	text = _ui(text) # after the صعقة! filter check above
 	var l: Label
 	if not floater_pool.is_empty():
 		l = floater_pool.pop_back()
