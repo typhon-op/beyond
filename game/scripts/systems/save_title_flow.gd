@@ -34,6 +34,7 @@ func _sync_boss_portrait() -> void:
 	_p21_tick() # P2-1 rebuilt towns: buildings/services/guards/safe zones
 	_cf_tick(get_process_delta_time()) # P1-5 combat feel
 	_h03_tick() # H03: combat HUD = health/meter/potions/boss/buttons only
+	_a4_music_tick(get_process_delta_time()) # A4: combat up / dialogue duck
 	if not boss_portrait or not boss_bar:
 		return
 	var show := boss_bar.visible and game_started
@@ -810,7 +811,7 @@ func _fr_interact() -> String:
 			var parts: Array = []
 			for item in FR_SECRETS[id]["loot"]:
 				progression.add_item(item, int(FR_SECRETS[id]["loot"][item]))
-				parts.append("%s ×%d" % [_item_name(item), int(FR_SECRETS[id]["loot"][item])])
+				parts.append("%s ×%d" % [ITEM_AR.get(item, item), int(FR_SECRETS[id]["loot"][item])])
 			(fr_secret_sprites[id] as Sprite2D).visible = false
 			play_sfx("shard_pickup")
 			_update_hud("وجدتَ %s: %s" % [FR_SECRETS[id]["name_ar"], "، ".join(parts)])

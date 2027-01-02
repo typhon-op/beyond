@@ -7,6 +7,33 @@ extends "res://scripts/systems/core_util.gd"
 
 
 
+# A4 combat/dialogue music layering: dialogue ducks music, combat lifts it,
+# explore is neutral. Offset rides on top of the user's music slider.
+var a4_music_state := "explore"
+var a4_music_offset_db := 0.0
+
+func _a4_music_target() -> Array:
+	if dialogue_box and dialogue_box.visible:
+		return ["dialogue", -6.0]
+	if fx_in_combat or boss_active or ra_boss_active != "" or rb_boss_active != "" or rc_boss_active != "" or fr_warden_active != "":
+		return ["combat", 3.0]
+	return ["explore", 0.0]
+
+func _a4_apply_music_bus() -> void:
+	var idx := AudioServer.get_bus_index("Music")
+	if idx >= 0:
+		AudioServer.set_bus_volume_db(idx, -8.0 + linear_to_db(maxf(0.001, float(settings.get("music", 0.8)))) + a4_music_offset_db)
+
+func _a4_music_tick(delta: float) -> void:
+	if not audio_ready:
+		return
+	var t := _a4_music_target()
+	a4_music_state = String(t[0])
+	var target := float(t[1])
+	if absf(a4_music_offset_db - target) > 0.01:
+		a4_music_offset_db = move_toward(a4_music_offset_db, target, maxf(delta, 0.0) * 8.0)
+		_a4_apply_music_bus()
+
 func _set_ambience(new_region: String, instant := false) -> void:
 	if not audio_ready or new_region == amb_region:
 		return
@@ -141,7 +168,8 @@ func _apply_settings() -> void:
 	for pair in [["Music", "music", -8.0], ["SFX", "sfx", -2.0], ["UI", "sfx", -6.0], ["Ambience", "ambience", -10.0]]:
 		var idx := AudioServer.get_bus_index(pair[0])
 		if idx >= 0:
-			AudioServer.set_bus_volume_db(idx, float(pair[2]) + linear_to_db(maxf(0.001, float(settings.get(pair[1], 0.8)))))
+			var extra := a4_music_offset_db if pair[0] == "Music" else 0.0 # A4 layering rides on slider
+			AudioServer.set_bus_volume_db(idx, float(pair[2]) + linear_to_db(maxf(0.001, float(settings.get(pair[1], 0.8)))) + extra)
 
 
 func _obstacles() -> Array:
@@ -1103,7 +1131,7 @@ func _td_item_rarity(item: String) -> String:
 func _td_item_name(item: String) -> String:
 	if WEAPONS.has(item):
 		return String(WEAPONS[item]["name_ar"])
-	return String(_item_name(item))
+	return String(ITEM_AR.get(item, item))
 
 
 func _td_collect(drop: Dictionary) -> void:
