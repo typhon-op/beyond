@@ -33,6 +33,76 @@ func _a4_music_tick(delta: float) -> void:
 	if absf(a4_music_offset_db - target) > 0.01:
 		a4_music_offset_db = move_toward(a4_music_offset_db, target, maxf(delta, 0.0) * 8.0)
 		_a4_apply_music_bus()
+	_a5_phase_layer_tick(delta)
+
+# A5 boss phase music layer (Bridge Keeper first): a procedural anvil/chain
+# loop fades in over the valley boss theme at phase 2 and intensifies
+# (louder + faster) at phase 3. No binary asset; dialogue ducking still
+# applies because the layer rides the Music bus.
+var a5_phase_player: AudioStreamPlayer
+var a5_phase_layer_phase := 0
+
+func _a5_phase_layer_stream() -> AudioStreamWAV:
+	# 3.2s seamless loop: frame-drum/anvil tolls on each 0.8s beat over a
+	# chain-rattle bed; every hit decays inside its beat so the loop wraps
+	# without a click. Original procedural audio, no external sample.
+	var rate := 22050
+	var frames := int(rate * 3.2)
+	var data := PackedByteArray()
+	data.resize(frames * 2)
+	var seed_v := 777001
+	var lp := 0.0
+	for i in frames:
+		var t := float(i) / rate
+		var beat := fmod(t, 0.8)
+		var beat_i := int(t / 0.8)
+		seed_v = (seed_v * 1103515245 + 12345) & 0x7fffffff
+		var noise := float(seed_v % 2000) / 1000.0 - 1.0
+		lp = lp * 0.60 + noise * 0.40
+		var accent := 1.0 if beat_i % 2 == 0 else 0.62
+		var toll := (sin(TAU * 147.0 * beat) * 0.40 + sin(TAU * 147.0 * 2.76 * beat) * 0.20 + sin(TAU * 147.0 * 5.40 * beat) * 0.08) * exp(-7.0 * beat) * accent
+		var drum := sin(TAU * 64.0 * beat) * 0.34 * exp(-11.0 * beat) * accent
+		var chain := lp * 0.10 * (0.5 + 0.5 * sin(TAU * 6.25 * t))
+		var v := int(clampf(toll + drum + chain, -1.0, 1.0) * 32767.0)
+		data[i * 2] = v & 0xff
+		data[i * 2 + 1] = (v >> 8) & 0xff
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = rate
+	wav.data = data
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = frames
+	return wav
+
+func _a5_phase_layer_tick(delta: float) -> void:
+	# Bridge Keeper is the `boss` dict (other story bosses use ra/rb/rc).
+	var phase := 0
+	if boss_active and boss.get("alive", false):
+		phase = int(boss.get("phase", 1))
+	var target_db := -40.0
+	if phase == 2:
+		target_db = -16.0
+	elif phase >= 3:
+		target_db = -11.0
+	if a5_phase_player == null:
+		if target_db <= -40.0:
+			a5_phase_layer_phase = phase
+			return
+		a5_phase_player = AudioStreamPlayer.new()
+		a5_phase_player.bus = "Music"
+		a5_phase_player.volume_db = -40.0
+		a5_phase_player.stream = _a5_phase_layer_stream()
+		add_child(a5_phase_player)
+	if phase != a5_phase_layer_phase:
+		a5_phase_layer_phase = phase
+		a5_phase_player.pitch_scale = 1.18 if phase >= 3 else 1.0
+		if target_db > -40.0 and not a5_phase_player.playing:
+			a5_phase_player.play()
+	if absf(a5_phase_player.volume_db - target_db) > 0.01:
+		a5_phase_player.volume_db = move_toward(a5_phase_player.volume_db, target_db, maxf(delta, 0.0) * 12.0)
+	if target_db <= -40.0 and a5_phase_player.volume_db <= -39.0 and a5_phase_player.playing:
+		a5_phase_player.stop()
 
 func _set_ambience(new_region: String, instant := false) -> void:
 	if not audio_ready or new_region == amb_region:
