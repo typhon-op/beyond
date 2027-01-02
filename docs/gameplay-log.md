@@ -72,3 +72,24 @@ Audit: H04 rings existed but tint cap 0.34 was majority state (30s/hour clock, s
 - Goal banner 24px, fades to 45% after 5s unchanged.
 - Tests: audit_l1_hud_test failures=0, audit_h03_test failures=0; smoke L1 checks updated (dusk alpha failure is L3 light change, not L1).
 - Screenshots team-only shots-l1/before-phone.jpg, after-phone.jpg (1200x540 from 2400x1080).
+
+## C1/V1/V3/V4/V5 (2027-01-02, improvement plan Stage 1-2)
+- C1: boss card 2.2s already intended/fixed in audit_fix_remaining (visible 1.1s, hidden after 2.2s); verified, no change needed.
+- V1: key HUD text 27 design px (~12sp 6-inch): HP/meter/status/prompt/boss/goal/blessing; goal backing solid alpha 0.96 gold border, panel no longer fades (label fades to 0.5 after 5s); card 128 tall, tracker below it.
+- V3: actor ground rings width 5, dark under-ring 9/0.65, new soft contact shadow ellipse under hero/enemies/bosses.
+- V4: blessing line «المنطقة المباركة اليوم: X», hub + full map only, never combat/boss bar; pill widened for 27px.
+- V5: hazard pools tiled v05 variants (was stretched flat rect); mx landmarks v04 + routing; almarid/qabid underlay/rim/grade. Doc docs/v5-art-sweep.md, sheets shots-v5/ team-only.
+- Tests: audit_l1_hud (V1/V4 floors raised), audit_l3_light (ring width/shadow), audit_fix_remaining, audit_overlap, smoke.
+
+## G4 warden arena rules (2027-01-02, improvement plan Stage 4)
+- Audit: wardens already had BM zone patterns + once-per-phase signatures + weakness objects, but shared movement/melee/projectile AI. Added ONE persistent arena rule per warden (`_g4_warden_tick` in towns_dungeons_tower.gd, hinted once per fight ar+en, visible ground polygon, dodge avoids slow, pauses in stagger punish window, cleared on death/retreat/reset):
+  - nebula ظلمة السديم: moving starlight disc r140 safe ground, darkness slows outside, lit mirrors are safe pools, 2s grace.
+  - salt قشرة الملح: crust builds 4.0/3.7/3.4s by phase, slows, dodge cracks it, 1.5s first-cycle grace, capped gauge.
+  - reed فيضان القصب: flooded columns, one dry safe column ping-pongs adjacent every 4s, water slows (no damage).
+  - anvil حرارة المسبك: heat builds 10s within 180px, cools 3x outside, full = mitigated burn + 90px eject; hit-and-run.
+  - canyon أثر الحبر: ink trail r26, aged (>2.5s) crossing slows, consumed on cross, 2.5s ICD, 12s expiry.
+  - balcony جاذبية الشرفة: 30px/s north pull, shelter only by intact (unlit) cold seats r90, 2s grace.
+  - drowned مدّ القاضي: tide line sine amplitude 125px, below-line water slows, safe ground migrates.
+  - waste_deep جذور متكاثرة: root patches r68 ellipse grow at hero every 5s (first 2.5s), cap 5 then wither-clear with breather, standing in patch slows.
+- 8 design subs (one per warden) validated/tuned numbers; incorporated grace/caps/ellipse/shelter-tradeoff/eject fixes.
+- Test audit_g4_wardens_test: all 8 rules deterministic, failures=0. Known gaps: slow is shared x0.55 (ra_hero_slow), reed mud-zone stacking in west columns, no phone feel verdict.

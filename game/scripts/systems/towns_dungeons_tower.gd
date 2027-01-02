@@ -1892,6 +1892,215 @@ func _fr_dungeon_exit() -> void:
 	_p22_exit() # P2-2: only called when unlocked
 
 
+# ================= G4 WARDEN ARENA RULES (_g4_) =================
+# Improvement plan Stage 4 G4: each of the 8 wardens gets ONE persistent
+# arena rule that changes what the player does, on top of the shared AI,
+# the BM zone pattern and the once-per-phase signature. Rules are fair:
+# always visible (ground polygon), hinted once per fight, dodge avoids the
+# slow, and none of them gates progress or replaces the weakness objects.
+const G4_WARDEN_RULES := {
+	"nebula": {"mech_ar": "ظلمة السديم", "hint_ar": "الظلمة تبطئك — ابقَ داخل قرص نور النجوم المتحرّك", "hint_en": "Darkness slows you — stay inside the moving starlight disc"},
+	"salt": {"mech_ar": "قشرة الملح", "hint_ar": "قشرة الملح تتكوّن عليك — تفادَ لتكسرها قبل أن تبطئك", "hint_en": "Salt crust forms on you — dodge to crack it before it slows you"},
+	"reed": {"mech_ar": "فيضان القصب", "hint_ar": "عمود الماء يتنقّل — اخرج من العمود المغمور حتى لا تبطأ", "hint_en": "The flooded column moves — leave it or the water slows you"},
+	"anvil": {"mech_ar": "حرارة المسبك", "hint_ar": "حرارة المسبك تشتدّ قرب الحدّاد — اضرب وابتعد لتبرد", "hint_en": "Forge heat builds near the Smith — strike, then step out to cool"},
+	"canyon": {"mech_ar": "أثر الحبر", "hint_ar": "حبرك يبقى خلفك — لا تعبر أثرك القديم حتى لا تبطأ", "hint_en": "Your ink trail remains — do not cross your old trail or you slow"},
+	"balcony": {"mech_ar": "جاذبية الشرفة", "hint_ar": "الشرفة تسحبك شمالًا — احتمِ قرب المقاعد الباردة", "hint_en": "The balcony pulls you north — shelter by the cold seats"},
+	"drowned": {"mech_ar": "مدّ القاضي", "hint_ar": "خطّ المدّ يتحرّك — ابقَ فوق الماء حتى لا تبطأ", "hint_en": "The tide line moves — stay above the water or you slow"},
+	"waste_deep": {"mech_ar": "جذور متكاثرة", "hint_ar": "الجذور تنبت حيث تقف وتتراكم — غيّر مكانك باستمرار", "hint_en": "Roots grow where you stand and pile up — keep relocating"},
+}
+
+func _g4_clear(key: String) -> void:
+	var b: Dictionary = fr_wardens.get(key, {})
+	if b.is_empty():
+		return
+	for poly in b.get("g4_polys", []):
+		if is_instance_valid(poly):
+			(poly as Polygon2D).queue_free()
+	b["g4_polys"] = []
+	b["g4_state"] = ""
+
+func _g4_disc_pts(center: Vector2, radius: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in range(28):
+		var a := TAU * float(i) / 28.0
+		pts.append(center + Vector2(cos(a), sin(a) * 0.72) * radius)
+	return pts
+
+func _g4_rect_pts(rect: Rect2) -> PackedVector2Array:
+	return PackedVector2Array([rect.position, rect.position + Vector2(rect.size.x, 0), rect.position + rect.size, rect.position + Vector2(0, rect.size.y)])
+
+func _g4_set_polys(b: Dictionary, shapes: Array, color: Color) -> void:
+	var polys: Array = b.get("g4_polys", [])
+	while polys.size() > shapes.size():
+		var extra = polys.pop_back()
+		if is_instance_valid(extra):
+			(extra as Polygon2D).queue_free()
+	while polys.size() < shapes.size():
+		var poly := Polygon2D.new()
+		poly.z_index = 3890 # under BM telegraph zones (3900), over ground
+		add_child(poly)
+		polys.append(poly)
+	for i in range(shapes.size()):
+		var poly := polys[i] as Polygon2D
+		poly.polygon = shapes[i]
+		poly.color = color
+		poly.visible = true
+	b["g4_polys"] = polys
+
+func _g4_slow() -> void:
+	if dodge_timer <= 0.0:
+		ra_hero_slow = maxf(ra_hero_slow, 0.25)
+
+func _g4_warden_tick(key: String, delta: float) -> void:
+	var b: Dictionary = fr_wardens.get(key, {})
+	if b.is_empty() or not b.get("alive", false) or fr_warden_active != key or hero_dead:
+		_g4_clear(key)
+		return
+	var def: Dictionary = FR_WARDENS[key]
+	var arena: Rect2 = def["arena"]
+	var p := progression.player_pos
+	var phase := int(b.get("phase", 1))
+	var pace := 1.0 + 0.15 * float(phase - 1) # later phases press a little harder
+	if not bool(b.get("g4_seen", false)):
+		b["g4_seen"] = true
+		b["g4_t"] = 0.0
+		b["g4_meter"] = -1.5 if key == "salt" else 0.0 # salt first-cycle grace
+		b["g4_trail"] = []
+		b["g4_patches"] = []
+		_popup("%s — %s: %s" % [def["name_ar"], G4_WARDEN_RULES[key]["mech_ar"], _tr(String(G4_WARDEN_RULES[key]["hint_ar"]), String(G4_WARDEN_RULES[key]["hint_en"]))])
+	if float(b.get("stagger", 0.0)) > 0.0:
+		b["g4_state"] = "punish_window" # clean punish window: rule pauses
+		return
+	b["g4_t"] = float(b.get("g4_t", 0.0)) + delta * pace
+	var t := float(b["g4_t"])
+	b["g4_state"] = "safe"
+	match key:
+		"nebula": # moving safe ground in darkness; lit mirrors are safe pools
+			var center := arena.get_center() + Vector2(cos(t * 0.45) * 130.0, sin(t * 0.45) * 105.0)
+			var shapes0: Array = [_g4_disc_pts(center, 140.0)]
+			var in_light := p.distance_to(center) <= 140.0
+			for o in fr_weak_objects.get(key, []):
+				if o["lit"]:
+					shapes0.append(_g4_disc_pts(o["pos"], 95.0))
+					if p.distance_to(o["pos"]) <= 95.0:
+						in_light = true
+			_g4_set_polys(b, shapes0, Color(0.85, 0.88, 1.0, 0.20))
+			b["g4_safe_pos"] = center
+			if not in_light and t > 2.0: # 2s entry grace to read the hint
+				b["g4_state"] = "dark_slow"
+				_g4_slow()
+		"salt": # crust builds until the hero dodges
+			var threshold: float = [4.0, 3.7, 3.4][phase - 1]
+			if dodge_timer > 0.0:
+				b["g4_meter"] = minf(float(b.get("g4_meter", 0.0)), 0.0)
+			else:
+				b["g4_meter"] = minf(float(b.get("g4_meter", 0.0)) + delta, threshold)
+			var meter := float(b["g4_meter"])
+			var crust_col := Color(0.92, 0.62, 0.20, 0.30) if meter >= threshold * 0.75 else Color(0.96, 0.93, 0.82, 0.10 + 0.05 * maxf(meter, 0.0))
+			_g4_set_polys(b, [_g4_disc_pts(p, 38.0 + maxf(meter, 0.0) * 11.0)], crust_col)
+			if meter >= threshold:
+				b["g4_state"] = "crust"
+				_g4_slow()
+		"reed": # one flooded column cycles across the arena
+			var col_w := arena.size.x / 5.0
+			var safe_col: int = [2, 3, 4, 3, 2, 1, 0, 1][int(t / 4.0) % 8] # ping-pong, adjacent only
+			var rects: Array = []
+			for ci in range(5):
+				if ci != safe_col:
+					rects.append(_g4_rect_pts(Rect2(arena.position.x + ci * col_w, arena.position.y, col_w, arena.size.y)))
+			_g4_set_polys(b, rects, Color(0.10, 0.55, 0.50, 0.20))
+			b["g4_safe_col"] = safe_col
+			if int((p.x - arena.position.x) / col_w) != safe_col:
+				b["g4_state"] = "flooded"
+				_g4_slow()
+		"anvil": # forge heat: hit-and-run
+			var near := p.distance_to(b["pos"]) <= 180.0 and String(b.get("state", "idle")) not in ["signature", "recover"]
+			b["g4_meter"] = clampf(float(b.get("g4_meter", 0.0)) + (delta if near else -delta * 3.0), 0.0, 10.0)
+			var heat := float(b["g4_meter"])
+			_g4_set_polys(b, [_g4_disc_pts(b["pos"], 180.0)], Color(0.98, 0.45, 0.12, 0.05 + 0.025 * heat))
+			b["g4_state"] = "heat" if near else "cooling"
+			if heat >= 10.0:
+				b["g4_meter"] = 0.0
+				b["g4_state"] = "burn"
+				_floater(_tr("احترقتَ بحرارة المسبك!", "Forge heat burns you!"), p, Color("#E67E22"))
+				progression.hero_hp -= mitigate(16.0, int(progression.defence())) # environmental: no dodge/acc roll
+				_update_hud()
+				if progression.hero_hp <= 0:
+					_die()
+				else: # eject makes hit-and-run self-enforcing
+					var away := (p - (b["pos"] as Vector2)).normalized()
+					if away == Vector2.ZERO: away = Vector2.DOWN
+					progression.player_pos = Vector2(clampf(p.x + away.x * 90.0, arena.position.x + 30.0, arena.position.x + arena.size.x - 30.0), clampf(p.y + away.y * 90.0, arena.position.y + 30.0, arena.position.y + arena.size.y - 30.0))
+		"canyon": # ink trail: do not cross your own old path
+			var trail: Array = b.get("g4_trail", [])
+			b["g4_meter"] = float(b.get("g4_meter", 0.0)) + delta
+			if float(b["g4_meter"]) >= 0.4 and (trail.is_empty() or p.distance_to(trail[trail.size() - 1]["pos"]) > 48.0):
+				b["g4_meter"] = 0.0
+				trail.append({"pos": p, "age": 0.0})
+				while trail.size() > 24:
+					trail.pop_front()
+			var shapes: Array = []
+			var kept: Array = []
+			for mark in trail:
+				mark["age"] = float(mark["age"]) + delta
+				if float(mark["age"]) > 12.0:
+					continue
+				kept.append(mark)
+				if float(mark["age"]) > 2.5:
+					shapes.append(_g4_disc_pts(mark["pos"], 26.0))
+					if p.distance_to(mark["pos"]) <= 26.0 and dodge_timer <= 0.0 and float(b.get("g4_icd", 0.0)) <= 0.0:
+						b["g4_state"] = "ink_slow"
+						b["g4_icd"] = 2.5
+						_g4_slow()
+						mark["age"] = 99.0 # crossing consumes/smears the ink open
+			b["g4_icd"] = maxf(0.0, float(b.get("g4_icd", 0.0)) - delta)
+			b["g4_trail"] = kept
+			_g4_set_polys(b, shapes, Color(0.20, 0.35, 0.85, 0.26))
+		"balcony": # north pull unless sheltered by a cold seat
+			var sheltered := false
+			var shapes2: Array = []
+			for o in fr_weak_objects.get(key, []):
+				if o["lit"]:
+					continue # broken seat = lost cover (tradeoff)
+				shapes2.append(_g4_disc_pts(o["pos"], 90.0))
+				if p.distance_to(o["pos"]) <= 90.0:
+					sheltered = true
+			_g4_set_polys(b, shapes2, Color(0.75, 0.85, 0.98, 0.16))
+			if sheltered:
+				b["g4_state"] = "sheltered"
+			else:
+				b["g4_state"] = "pulled"
+				if dodge_timer <= 0.0:
+					progression.player_pos.y = clampf(p.y - (30.0 * delta if t > 2.0 else 0.0), arena.position.y + 30.0, arena.position.y + arena.size.y - 30.0)
+		"drowned": # rising tide line sweeps the arena
+			var tide_y := arena.get_center().y + sin(t * 0.45) * 125.0
+			var rect2 := Rect2(arena.position.x, tide_y, arena.size.x, arena.position.y + arena.size.y - tide_y)
+			_g4_set_polys(b, [_g4_rect_pts(rect2)], Color(0.15, 0.45, 0.95, 0.22))
+			b["g4_tide_y"] = tide_y
+			if p.y > tide_y:
+				b["g4_state"] = "tide_slow"
+				_g4_slow()
+		"waste_deep": # root patches grow where the hero stood and accumulate
+			var patches: Array = b.get("g4_patches", [])
+			b["g4_meter"] = float(b.get("g4_meter", 0.0)) + delta * pace
+			if float(b["g4_meter"]) >= (2.5 if patches.is_empty() else 5.0):
+				b["g4_meter"] = 0.0
+				if patches.size() >= 5:
+					patches.clear() # wither together, clean breather before regrowth
+					_floater(_tr("ذبلت الجذور القديمة", "The old roots wither"), p, Color("#8BC34A"))
+				else:
+					patches.append({"pos": p, "age": 0.0})
+			var shapes3: Array = []
+			for patch in patches:
+				patch["age"] = float(patch["age"]) + delta
+				shapes3.append(_g4_disc_pts(patch["pos"], 68.0))
+				var rel: Vector2 = p - (patch["pos"] as Vector2)
+				if float(patch["age"]) > 0.8 and (rel.x * rel.x) / (68.0 * 68.0) + (rel.y * rel.y) / (49.0 * 49.0) <= 1.0:
+					b["g4_state"] = "root_slow"
+					_g4_slow()
+			b["g4_patches"] = patches
+			_g4_set_polys(b, shapes3, Color(0.45, 0.30, 0.12, 0.28))
+
 func _fr_warden_physics(delta: float) -> void:
 	# A05 audio safety net: warden kill clears fr_warden_active in economy
 	# code with no music restore; if boss music plays but no boss is active
@@ -1913,6 +2122,7 @@ func _fr_warden_physics(delta: float) -> void:
 					o["lit"] = false
 					(o["spr"] as Sprite2D).modulate = Color.WHITE
 		if not b.get("alive", false):
+			_g4_clear(key) # G4 arena rule visuals end with the warden
 			continue
 		var def: Dictionary = FR_WARDENS[key]
 		var arena: Rect2 = def["arena"]
@@ -1928,6 +2138,7 @@ func _fr_warden_physics(delta: float) -> void:
 			play_sfx("boss_intro_" + _fr_parent_region(key))
 			_set_music("boss") # A05: wardens had intro sting but explore music
 		if fr_warden_active != key:
+			_g4_clear(key)
 			continue
 		if not arena.grow(180.0).has_point(progression.player_pos):
 			fr_warden_active = ""
@@ -1938,6 +2149,7 @@ func _fr_warden_physics(delta: float) -> void:
 			continue
 		boss_bar.size.x = 576.0 * clampf(float(b["hp"]) / float(maxi(1, int(b["max_hp"]))), 0.0, 1.0)
 		boss_bar.color = Color("#6FC7E8") if int(b["shield"]) > 0 else Color("#C0392B")
+		_g4_warden_tick(key, delta) # G4: one persistent arena rule per warden
 		# P1-7 signature attack: exactly once in each phase, telegraphed.
 		if String(b["state"]) != "signature" and float(b["stagger"]) <= 0.0:
 			b["sig_timer"] = maxf(0.0, float(b.get("sig_timer", 1.4)) - delta)
