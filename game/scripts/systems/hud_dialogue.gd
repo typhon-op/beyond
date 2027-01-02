@@ -85,12 +85,13 @@ func _h03_tick() -> void:
 	_l1_tick() # L1 goal banner size/fade
 
 
-# L1 goal banner: big (24) when it changes, fades/shrinks after 5s so it
-# stops competing with play. Tracker is created lazily, so style it here.
+# L1/V1 goal banner: 27 design px (~12sp on 6-inch 2400x1080 phone),
+# solid backing panel; label fades after 5s, backing stays solid.
+# Tracker is created lazily, so style it here. Runs last and wins.
 func _l1_tick() -> void:
 	# older ticks (_mo/_vr) reset card geometry; L1 runs last and wins
 	if ctl_hud_backing:
-		ctl_hud_backing.position = Vector2(1046, 12); ctl_hud_backing.size = Vector2(542, 104)
+		ctl_hud_backing.position = Vector2(1046, 12); ctl_hud_backing.size = Vector2(542, 128)
 	if pol2_status_vbox:
 		pol2_status_vbox.visible = false
 	if name_hud_pill:
@@ -100,27 +101,65 @@ func _l1_tick() -> void:
 	if pol2_status_vbox:
 		pol2_status_vbox.position = Vector2(1130, 200) # L1: hidden stats box parked clear of card
 	if hud_hp_text and hud_meter_text:
-		# Labels expand to the Arabic font line-height (HP 48, meter 33 at
-		# L1 sizes), so stack by real minimum height: no rect overlap.
-		hud_meter_text.add_theme_font_size_override("font_size", 20)
+		# V1: key readouts 27 design px (~12sp). Labels expand to the
+		# Arabic font line-height, so stack by real minimum height.
+		hud_hp_text.add_theme_font_size_override("font_size", 27)
+		hud_meter_text.add_theme_font_size_override("font_size", 27)
 		var hp_h := hud_hp_text.get_combined_minimum_size().y
 		hud_hp_text.position = Vector2(1130, 14); hud_hp_text.size = Vector2(366, hp_h)
 		hud_meter_text.position = Vector2(1130, 15.0 + hp_h)
 		hud_meter_text.size = Vector2(366, hud_meter_text.get_combined_minimum_size().y)
-	if idea_bonus_label and idea_bonus_label.visible:
-		idea_bonus_label.add_theme_font_size_override("font_size", 20)
+	if hud_status:
+		hud_status.add_theme_font_size_override("font_size", 27)
+		hud_status.position = Vector2(500, 738); hud_status.size = Vector2(600, 46)
+	if ui_subtitle_scrim:
+		ui_subtitle_scrim.position = Vector2(480, 732); ui_subtitle_scrim.size = Vector2(640, 56)
+	if prompt_label:
+		prompt_label.add_theme_font_size_override("font_size", 27)
+		prompt_label.position = Vector2(500, 682); prompt_label.size = Vector2(600, 46)
+	if boss_name_label:
+		boss_name_label.add_theme_font_size_override("font_size", 27)
+	# V4 blessing line: wording cannot read as current location, and it
+	# shows only in the hub and on the full map (never in combat).
+	if idea_bonus_label:
+		var bonus := _idea_bonus_region()
+		idea_bonus_label.text = "المنطقة المباركة اليوم: %s" % String(IDEA_BONUS_AR[bonus])
+		idea_bonus_label.add_theme_font_size_override("font_size", 27)
+		var here := _fr_parent_region(amb_region) if amb_region != "" else "hub"
+		var show_bonus: bool = game_started and not fx_in_combat and (here == "hub" or map_full_open)
+		if boss_bar and boss_bar.visible:
+			show_bonus = false
+		idea_bonus_label.visible = show_bonus
+		if hubfix_bonus_pill:
+			hubfix_bonus_pill.visible = show_bonus
+			hubfix_bonus_pill.size = Vector2(460, 48)
+			idea_bonus_label.size = Vector2(452, 44)
+			idea_bonus_label.position = hubfix_bonus_pill.position + Vector2(4, 2)
+			if ui_drawer_toggle:
+				ui_drawer_toggle.position.y = hubfix_bonus_pill.position.y + 54.0
+			if show_bonus and map_full_open and hud_layer:
+				hud_layer.move_child(hubfix_bonus_pill, -1)
+				hud_layer.move_child(idea_bonus_label, -1)
 	if not p24_tracker_label or not is_instance_valid(p24_tracker_label):
 		return
-	p24_tracker_panel.position = Vector2(1086, 124); p24_tracker_panel.size = Vector2(486, 46)
-	p24_tracker_label.position = Vector2(1096, 130); p24_tracker_label.size = Vector2(466, 36)
-	p24_tracker_label.add_theme_font_size_override("font_size", 24)
+	p24_tracker_panel.position = Vector2(1086, 148); p24_tracker_panel.size = Vector2(486, 54)
+	if not p24_tracker_panel.has_meta("v1_solid"):
+		p24_tracker_panel.set_meta("v1_solid", true)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.05, 0.05, 0.07, 0.96) # V1 solid backing
+		sb.border_color = Color(0.85, 0.65, 0.30, 0.95)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(12)
+		p24_tracker_panel.add_theme_stylebox_override("panel", sb)
+	p24_tracker_label.position = Vector2(1096, 152); p24_tracker_label.size = Vector2(466, 46)
+	p24_tracker_label.add_theme_font_size_override("font_size", 27)
 	var now := Time.get_ticks_msec()
 	if String(p24_tracker_label.get_meta("l1_text", "")) != p24_tracker_label.text:
 		p24_tracker_label.set_meta("l1_text", p24_tracker_label.text)
 		p24_tracker_label.set_meta("l1_since", now)
 	var age := float(now - int(p24_tracker_label.get_meta("l1_since", now))) / 1000.0
-	var a := 1.0 if age < 5.0 else 0.45
-	p24_tracker_panel.modulate.a = a
+	var a := 1.0 if age < 5.0 else 0.5
+	p24_tracker_panel.modulate.a = 1.0 # V1: backing stays solid
 	p24_tracker_label.modulate.a = a
 
 

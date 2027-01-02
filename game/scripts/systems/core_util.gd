@@ -275,7 +275,7 @@ func _tex(path: String) -> Texture2D:
 		if texture_cache.has(path):
 			return texture_cache[path]
 	else:
-		if "_v01.png" in path and ("btv_boss_" in path or "btv_tile_" in path or "btv_vfx_" in path or "btv_fx_" in path or "btv_wpn_" in path or "btv_char_" in path or "btv_npc_" in path or "btv_mon_" in path or "btv_pet_" in path or "btv_mount_" in path or "btv_prop_" in path or "btv_icon_" in path):
+		if "_v01.png" in path and ("btv_boss_" in path or "btv_tile_" in path or "btv_vfx_" in path or "btv_fx_" in path or "btv_wpn_" in path or "btv_char_" in path or "btv_npc_" in path or "btv_mon_" in path or "btv_pet_" in path or "btv_mount_" in path or "btv_prop_" in path or "btv_icon_" in path or "btv_mx_" in path):
 			var v04 := path.replace("_v01.png", "_v04.png")
 			if ResourceLoader.exists(v04): path = v04
 		if "_v02.png" in path and ("btv_char_" in path or "btv_npc_" in path or "btv_mon_" in path or "btv_pet_" in path or "btv_mount_" in path):

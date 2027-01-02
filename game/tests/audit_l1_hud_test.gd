@@ -11,12 +11,12 @@ func _run() -> void:
 		await process_frame
 	main.start_new_game()
 	for i in 90: await process_frame
-	# L1: key HUD text >=24 design px (~11-12sp on 2400x1080 6-inch phone)
-	check(main.hud_hp_text.get_theme_font_size("font_size") >= 24, "L1 HP text readable")
-	check(main.hud_meter_text.get_theme_font_size("font_size") >= 18, "L1 meter text readable")
-	check(main.hud_status.get_theme_font_size("font_size") >= 24, "L1 status text readable")
-	check(main.prompt_label.get_theme_font_size("font_size") >= 24, "L1 prompt text readable")
-	check(main.boss_name_label.get_theme_font_size("font_size") >= 24, "L1 boss name readable")
+	# V1: key HUD text >=27 design px (~12sp on 2400x1080 6-inch phone)
+	check(main.hud_hp_text.get_theme_font_size("font_size") >= 27, "L1 HP text readable")
+	check(main.hud_meter_text.get_theme_font_size("font_size") >= 27, "L1 meter text readable")
+	check(main.hud_status.get_theme_font_size("font_size") >= 27, "L1 status text readable")
+	check(main.prompt_label.get_theme_font_size("font_size") >= 27, "L1 prompt text readable")
+	check(main.boss_name_label.get_theme_font_size("font_size") >= 27, "L1 boss name readable")
 	# declutter: stats/materials/name off card, on hero screen
 	check(not main.pol2_status_vbox.visible, "L1 stats/materials card hidden")
 	check(not main.name_hud_label.visible, "L1 name pill hidden")
@@ -27,11 +27,25 @@ func _run() -> void:
 	# goal banner: 24px, full alpha on change, fades after 5s
 	main._p24_refresh_tracker()
 	main._l1_tick()
-	check(main.p24_tracker_label.get_theme_font_size("font_size") >= 24, "L1 goal banner readable")
+	check(main.p24_tracker_label.get_theme_font_size("font_size") >= 27, "L1 goal banner readable")
 	check(main.p24_tracker_label.modulate.a > 0.9, "L1 goal banner full alpha when new")
 	main.p24_tracker_label.set_meta("l1_since", Time.get_ticks_msec() - 6000)
 	main._l1_tick()
 	check(main.p24_tracker_label.modulate.a < 0.6, "L1 goal banner fades after 5s")
+	check(main.p24_tracker_panel.modulate.a > 0.9, "V1 goal backing stays solid")
+	var sb = main.p24_tracker_panel.get_theme_stylebox("panel")
+	check(sb is StyleBoxFlat and sb.bg_color.a >= 0.95, "V1 goal backing alpha solid")
+	# V4 blessing: wording + hub/map only
+	main.amb_region = "hub"; main.map_full_open = false; main.fx_in_combat = false
+	main._l1_tick()
+	check(main.idea_bonus_label.visible, "V4 blessing shows in hub")
+	check(main.idea_bonus_label.text.begins_with("المنطقة المباركة اليوم:"), "V4 blessing wording")
+	check(main.idea_bonus_label.get_theme_font_size("font_size") >= 27, "V1 blessing text readable")
+	main.amb_region = "valley"; main._l1_tick()
+	check(not main.idea_bonus_label.visible, "V4 blessing hidden outside hub")
+	main.map_full_open = true; main._l1_tick()
+	check(main.idea_bonus_label.visible, "V4 blessing shows on map")
+	main.map_full_open = false; main.amb_region = "hub"
 	# combat still health/meter/potions/buttons
 	main.fx_in_combat = true
 	main._h03_tick()

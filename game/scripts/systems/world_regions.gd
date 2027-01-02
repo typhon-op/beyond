@@ -121,7 +121,7 @@ func _sprite(path: String, pos: Vector2, scale2 := 2.0, z := 0) -> Sprite2D:
 				_td_tile_dressing(path, pos, th)
 			return td_sp
 	# Premium sprite integration: higher-res art, same footprint.
-	if "_v01.png" in path and ("btv_boss_" in path or "btv_tile_" in path or "btv_vfx_" in path or "btv_fx_" in path or "btv_char_" in path or "btv_npc_" in path or "btv_mon_" in path or "btv_pet_" in path or "btv_mount_" in path or "btv_prop_" in path or "btv_icon_" in path):
+	if "_v01.png" in path and ("btv_boss_" in path or "btv_tile_" in path or "btv_vfx_" in path or "btv_fx_" in path or "btv_char_" in path or "btv_npc_" in path or "btv_mon_" in path or "btv_pet_" in path or "btv_mount_" in path or "btv_prop_" in path or "btv_icon_" in path or "btv_mx_" in path):
 		var v04 := path.replace("_v01.png", "_v04.png")
 		if ResourceLoader.exists(v04):
 			path = v04; scale2 *= 0.5 if "nova_ring" in path else 0.25
@@ -749,6 +749,9 @@ func _fr_reset_wardens() -> void:
 		var defeated: bool = String(def["id"]) in progression.defeated_bosses
 		var echo: bool = defeated and bool(progression.mx2_warden_echo_ready.get(key, false))
 		var hp = int(round(float(def["hp"]) * (0.85 if echo else 1.0) * (1.0 + 0.6 * progression.rebirth_cycle)))
+		if fr_wardens.has(key): # G4 visuals belong to the old fight instance
+			for _g4poly in fr_wardens[key].get("g4_polys", []):
+				if is_instance_valid(_g4poly): (_g4poly as Polygon2D).queue_free()
 		if fr_wardens.has(key) and is_instance_valid(fr_wardens[key].get("spr")):
 			(fr_wardens[key]["spr"] as Sprite2D).queue_free()
 		var spr = _sprite("res://assets/sprites/%s_idle_v03.png" % def["file"], def["pos"] - Vector2(96, 192), 0.75) if ResourceLoader.exists("res://assets/sprites/%s_idle_v03.png" % def["file"]) else _sprite("res://assets/sprites/%s_idle_v01.png" % def["file"], def["pos"] - Vector2(64, 128), 3.0)
@@ -1131,7 +1134,7 @@ func _td_item_rarity(item: String) -> String:
 func _td_item_name(item: String) -> String:
 	if WEAPONS.has(item):
 		return String(WEAPONS[item]["name_ar"])
-	return String(ITEM_AR.get(item, item))
+	return String(_item_name(item))
 
 
 func _td_collect(drop: Dictionary) -> void:

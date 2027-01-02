@@ -22,8 +22,8 @@ func _run() -> void:
 	check(main.fr_day_overlay.color.a <= 0.19, "L3 start-of-game alpha lightened (was 0.292)")
 	# rings: width/alpha/dark under-ring
 	main._h04_tick_rings()
-	check(main.h04_hero_ring != null and main.h04_hero_ring.width >= 4.0 and main.h04_hero_ring.default_color.a >= 0.9, "L3 hero ring thick/bright")
-	check(main.h04_hero_ring.get_child_count() >= 1, "L3 hero ring dark under-ring")
+	check(main.h04_hero_ring != null and main.h04_hero_ring.width >= 5.0 and main.h04_hero_ring.default_color.a >= 0.9, "L3 hero ring thick/bright")
+	check(main.h04_hero_ring.get_child_count() >= 2, "V3 hero ring contact shadow + dark under-ring")
 	# enemy ring visible at deepest dusk in every region (16)
 	var regions := {
 		"hub": Vector2(400, 680), "valley": Vector2(1600, 300),
@@ -46,7 +46,7 @@ func _run() -> void:
 		main._h04_tick_rings()
 		var mid = (m["poly"] as Node).get_instance_id()
 		var ring = main.h04_rings.get(mid)
-		check(ring != null and ring.visible and ring.default_color.a >= 0.9 and ring.width >= 4.0, "L3 enemy ring visible at dusk in " + reg)
+		check(ring != null and ring.visible and ring.default_color.a >= 0.9 and ring.width >= 5.0, "L3 enemy ring visible at dusk in " + reg)
 	# boss ring (Bridge Keeper dict) + warden-style dict
 	main.progression.player_pos = Vector2(1600, 300)
 	if main.boss.is_empty():

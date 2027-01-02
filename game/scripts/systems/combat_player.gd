@@ -210,6 +210,19 @@ func _v01_tick(delta: float) -> void:
 	if v01_step_t > 150.0:
 		v01_step += 1; v01_step_t = 0.0; _v01_show()
 
+# V5: hazard pools were one 32px sprite stretched over the whole rect
+# (flat rectangle). Tile 64px cells instead; _sprite picks the painted
+# v05 variants per cell, so the pool reads as ground, not a decal.
+func _v5_tile_pool(rect: Rect2, tile_v01: String) -> void:
+	var cx := rect.position.x
+	while cx < rect.position.x + rect.size.x:
+		var cy := rect.position.y
+		while cy < rect.position.y + rect.size.y:
+			_sprite("res://assets/sprites/" + tile_v01, Vector2(cx, cy), 2.0, -60)
+			cy += 64.0
+		cx += 64.0
+
+
 func _ra_build_world() -> void:
 	# forest tiles north
 	for x in range(0, 2400, 64):
@@ -225,8 +238,7 @@ func _ra_build_world() -> void:
 			elif (x / 64 + y / 64) % 3 == 0: f2 = "btv_tile_copper_salt_ground_v01.png"
 			_sprite("res://assets/sprites/" + f2, Vector2(x, y), 2.0, -100)
 	for pool in ra_poison_pools:
-		var d := _sprite("res://assets/sprites/btv_tile_poison_pool_v01.png", pool.position, 1.0, -60)
-		d.scale = Vector2(pool.size.x / 32.0, pool.size.y / 32.0)
+		_v5_tile_pool(pool, "btv_tile_poison_pool_v01.png")
 	# shrines + props
 	_vs_prop("btv_prop_flame_shrine_v01", ra_shrine_forest)
 	_vs_prop("btv_prop_flame_shrine_v01", ra_shrine_marsh)
@@ -284,11 +296,9 @@ func _rb_build_world() -> void:
 			elif (x / 64 + y / 64) % 4 == 0: f2 = "btv_tile_frost_rock_v01.png"
 			_sprite("res://assets/sprites/" + f2, Vector2(x, y), 2.0, -100)
 	for z in rb_shade_zones:
-		var d := _sprite("res://assets/sprites/btv_tile_shade_pool_v01.png", z.position, 1.0, -60)
-		d.scale = Vector2(z.size.x / 32.0, z.size.y / 32.0)
+		_v5_tile_pool(z, "btv_tile_shade_pool_v01.png")
 	for z in rb_quicksand:
-		var d2 := _sprite("res://assets/sprites/btv_tile_quicksand_v01.png", z.position, 1.0, -60)
-		d2.scale = Vector2(z.size.x / 32.0, z.size.y / 32.0)
+		_v5_tile_pool(z, "btv_tile_quicksand_v01.png")
 	for p in rb_mirage_pools:
 		_sprite("res://assets/sprites/btv_tile_mirage_pool_v01.png", p - Vector2(64, 32), 4.0, -60)
 	_vs_prop("btv_prop_flame_shrine_v01", rb_shrine_desert)
@@ -1359,13 +1369,19 @@ func _h04_ground_ring(radius: float, color: Color) -> Line2D:
 		var a := TAU * float(i) / 32.0
 		pts.append(Vector2(cos(a), sin(a) * 0.42) * radius)
 	ring.points = pts
-	ring.width = 4.0 # L3: width 3 under dusk tint was thin on a phone
+	ring.width = 5.0 # V3: actors must separate from ground at phone width
 	ring.default_color = color
 	ring.antialiased = true
+	var shadow := Polygon2D.new() # V3 soft contact shadow under actor
+	shadow.polygon = pts
+	shadow.color = Color(0.01, 0.01, 0.03, 0.38)
+	shadow.position = Vector2(0, 3)
+	shadow.z_index = -2
+	ring.add_child(shadow)
 	var under := Line2D.new() # L3 dark under-ring: contrast on pale ground too
 	under.points = pts
-	under.width = 7.0
-	under.default_color = Color(0.02, 0.02, 0.04, 0.55)
+	under.width = 9.0
+	under.default_color = Color(0.02, 0.02, 0.04, 0.65)
 	under.antialiased = true
 	under.position = Vector2(0, 2)
 	under.z_index = -1

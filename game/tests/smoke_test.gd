@@ -1333,7 +1333,7 @@ func _run() -> void:
 	Engine.time_scale = 1.0; main.idea_slow_until = 0; main.dodge_timer = 0.0
 	# --- visual polish pass (2026-12-29) ---
 	check(main.hero.modulate.r > 1.05 and main.fr_hero_shadow.color.a <= 0.32, "vp hero visibility + grounded shadow")
-	check(main.idea_pips.position.x >= 1046.0 and main.idea_pips.position.x < 1200.0 and main.hud_meter_text.size.y <= 34.0 and main.hud_meter_text.get_theme_font_size("font_size") >= 18, "vp/L1 HUD pips/meter readable, clear of card overlap")
+	check(main.idea_pips.position.x >= 1046.0 and main.idea_pips.position.x < 1200.0 and main.hud_meter_text.size.y <= 48.0 and main.hud_meter_text.get_theme_font_size("font_size") >= 27, "vp/L1 HUD pips/meter readable, clear of card overlap")
 	check(main.vf2_wash >= 24, "vp hub wash extended with east fade")
 	# --- VF quality match: complete NPCs, top-down mobs, vegetation, HUD ---
 	check(main.vfq_done and main.vfq_veg >= 300, "vfq dense vegetation/rock/moss scatter")
@@ -1456,6 +1456,7 @@ func _run() -> void:
 	var fx_potion_r: Rect2 = (main.hotbar_buttons[0] as Button).get_global_rect()
 	if fx_potion_r.position.y < 790.0 or fx_potion_r.end.y > 856.0: fx_qb_ok = false
 	check(fx_qb_ok, "P1-4 potion inside frame bottom margin, drawer slots in frame")
+	main._h03_tick() # real order: _fx_tick then _h03/_l1 (V1 sizes) wins
 	check(not main.dialogue_box.get_global_rect().intersects(main.prompt_label.get_global_rect()) and not main.prompt_label.get_global_rect().intersects(main.ui_subtitle_scrim.get_global_rect()) and not main.ui_subtitle_scrim.get_global_rect().intersects((main.hotbar_buttons[0] as Button).get_global_rect()), "fx bottom-center stack disjoint dialogue/prompt/subtitle/quickbar")
 	# stale messages: transition flush keeps transition's own toast
 	main.hud_status.text = "رسالة قديمة"; main._fx_tick()
