@@ -370,6 +370,9 @@ const N02_LINES := {
 	"whisper_melee": "الهمّاس: «حديدك البارد لا يخضع لوعودي. لكن يدك التي تحمل المطرقة... من يحملها حين تتعب؟»",
 	"whisper_mage": "الهمّاس: «تقرأ كتب النار بيد من طين. كل صفحة تقرؤها، أقرأ أنا صفحة منك.»",
 	"whisper_archer": "الهمّاس: «تصيب من بعيد ولا تقترب. أنا أيضًا لا أقترب أبدًا. انظر كم نتشابه.»",
+	"whisper_duelist": "الهمّاس: «نصلك يرقص ولا يثبت. علّمني الرقصة، وأعلّمك أين تنتهي.»",
+	"whisper_seal_scribe": "الهمّاس: «تكتب الختم على جلودهم. أنا أكتبه على الأبواب. كلانا يعرف ثمن الحبر.»",
+	"whisper_anvil_warden": "الهمّاس: «تحمل السندان كأنه درع. حين تتعب ذراعك، سأحمله عنك... بثمن صغير.»",
 	"whisper_listened": "الهمّاس: «أصغيتَ مرة. الإصغاء عادة، والعادة باب.»",
 	"whisper_ngplus": "الهمّاس: «أكلتَ، وعدتَ، والعالم نسي. أنا لم أنسَ. هل تريد أن نتظاهر أن هذه أول مرة؟»",
 }
@@ -390,6 +393,9 @@ const N02_LINES_EN := {
 	"whisper_melee": "Al-Hammas: \u201cYour cold iron does not submit to my promises. But your hand that holds the hammer... who holds it when you tire?\u201d",
 	"whisper_mage": "Al-Hammas: \u201cYou read fire books with a hand of clay. Every page you read, I read a page of you.\u201d",
 	"whisper_archer": "Al-Hammas: \u201cYou strike from afar and do not come near. I also never come near. See how alike we are.\u201d",
+	"whisper_duelist": "Al-Hammas: \u201cYour blade dances and never settles. Teach me the dance, and I will teach you where it ends.\u201d",
+	"whisper_seal_scribe": "Al-Hammas: \u201cYou write the seal on their hides. I write it on doors. We both know the price of ink.\u201d",
+	"whisper_anvil_warden": "Al-Hammas: \u201cYou carry the anvil like a shield. When your arm tires, I will carry it for you... for a small price.\u201d",
 	"whisper_listened": "Al-Hammas: \u201cYou listened once. Listening is a habit, and habit is a door.\u201d",
 	"whisper_ngplus": "Al-Hammas: \u201cYou ate, and returned, and the world forgot. I did not forget. Shall we pretend this is the first time?\u201d",
 }
@@ -1676,7 +1682,7 @@ func _vs_boss_update(delta: float) -> void:
 	var phase := int(boss["phase"])
 	match String(boss["state"]):
 		"idle", "chase":
-			spr.texture = _tex("res://assets/sprites/btv_boss_haris_aljisr_move_%d_v01.png" % (1 if int(Time.get_ticks_msec()/280)%2==0 else 2)) if dist > 90.0 else _tex("res://assets/sprites/btv_boss_haris_aljisr_idle_v01.png")
+			spr.texture = _tex("res://assets/sprites/btv_boss_haris_aljisr_%s_v01.png" % _walk_frame2(boss, 34.0)) if dist > 90.0 else _tex("res://assets/sprites/btv_boss_haris_aljisr_idle_v01.png") # anim8 distance+phase
 			var speed := 60.0 * (1.2 if phase == 3 else 1.0) * (1.15 if _vs_anchors_alive() == 0 else 1.0)
 			if dist > 90.0:
 				boss["pos"] = boss["pos"].move_toward(progression.player_pos, speed * delta)
@@ -3539,10 +3545,16 @@ func _sf_tick() -> void:
 			var bp := _boss_portrait_path(line.split(":")[0])
 			if bp != "" and ResourceLoader.exists(bp):
 				dialogue_portrait.texture = _tex(bp); dialogue_portrait.visible = true
-	# bar fills never overflow frames
+	# bar fills never overflow frames; hero HP/meter ease to their targets
+	# (anim8 smoothed bars; text readouts stay instant in _update_hud).
 	if boss_bar and boss_bar_bg and boss_bar.visible:
 		boss_bar.size.x = minf(boss_bar.size.x, boss_bar_bg.size.x - 4.0)
-	# NPC idle cycle (existing idle_2/idle_3 frames)
+	_ui_bar_tick(hud_hp_bar, delta)
+	_ui_bar_tick(hud_meter_bar, delta)
+	# NPC idle cycle (existing idle_2/idle_3 frames), direction-preserving:
+	# a directional idle only cycles to a same-direction idle_2/3 when that
+	# art exists, never back to the plain idle that loses facing. Per-NPC
+	# phase offset so the town does not breathe in lockstep.
 	# R05: frames change only on the 900ms phase; skip string/path/exists
 	# work for every town NPC on all other frames.
 	var phase := int(now / 900) % 3
@@ -3552,22 +3564,54 @@ func _sf_tick() -> void:
 		if spr_v and is_instance_valid(spr_v):
 			var spr := spr_v as Sprite2D
 			if spr.texture:
+				var npc_phase := (phase + absi(hash(String(key))) % 3) % 3
 				var path := spr.texture.resource_path
-				var base := path.get_file().replace("_idle_v04.png", "").replace("_idle_2_v04.png", "").replace("_idle_3_v04.png", "")
-				var suffix := "_idle_v04.png" if phase == 0 else "_idle_%d_v04.png" % (phase + 1)
+				var file := path.get_file()
+				var base := ""
+				var dir_suffix := ""
+				for dir_name in DIR8_NAMES:
+					for stem in ["_idle_%s_v04.png", "_idle_2_%s_v04.png", "_idle_3_%s_v04.png"]:
+						if file.ends_with(stem % String(dir_name)):
+							base = file.substr(0, file.length() - (stem % String(dir_name)).length())
+							dir_suffix = "_" + String(dir_name)
+							break
+					if base != "":
+						break
+				if base == "":
+					base = file.replace("_idle_v04.png", "").replace("_idle_2_v04.png", "").replace("_idle_3_v04.png", "")
+				var suffix := "_idle%s_v04.png" % dir_suffix if npc_phase == 0 else "_idle_%d%s_v04.png" % [npc_phase + 1, dir_suffix]
 				var np := "res://assets/sprites/" + base + suffix
 				if path != np and _res_exists(np): spr.texture = _tex(np)
 	sf_npc_phase = phase
-	# pet/mount move frames + grounding shadows
-	if p2_pet_spr and is_instance_valid(p2_pet_spr) and p2_pet_spr.visible and progression.active_pet != "":
-		var moving := stick_active and stick_vector.length() > 0.15
-		var pf := "attack" if p2_pet_bite_cd > 1.7 else ("attack_2" if p2_pet_bite_cd > 1.45 else (("move_1" if int(now / 260) % 2 == 0 else "move_2") if moving else "idle"))
-		if pf != sf_pet_frame: # R05
-			sf_pet_frame = pf
+	# pet/mount move frames + grounding shadows. anim8: frames and flip
+	# follow each companion's own velocity/distance (tracked in
+	# _p2_physics), so keyboard/gamepad, catch-up and mount speed all read
+	# correctly; attack frames still win for the pet.
+	if p2_pet_spr and is_instance_valid(p2_pet_spr) and p2_pet_spr.visible and progression.active_pet != "" and P2_PETS.has(progression.active_pet):
+		var pet_vel: Vector2 = p2_pet_spr.get_meta("pet_vel", Vector2.ZERO)
+		if absf(pet_vel.x) > 14.0:
+			p2_pet_spr.flip_h = pet_vel.x < 0.0
+		var pet_moving := pet_vel.length() > 24.0
+		var pet_frame := "move_2" if int(float(p2_pet_spr.get_meta("pet_dist", 0.0)) / 22.0) % 2 == 0 else "move_1"
+		var pf := "attack" if p2_pet_bite_cd > 1.7 else ("attack_2" if p2_pet_bite_cd > 1.45 else (pet_frame if pet_moving else "idle"))
+		var pf_key := progression.active_pet + ":" + pf
+		if pf_key != sf_pet_frame: # R05
+			sf_pet_frame = pf_key
 			var pp := "res://assets/sprites/%s.png" % String(P2_PETS[progression.active_pet]["file"]).replace("_idle_v02", "_" + pf + "_v04").replace("_idle_v04", "_" + pf + "_v04")
 			if _res_exists(pp): p2_pet_spr.texture = _tex(pp)
 		_vfq_shadow("sf_pet", p2_pet_spr.position + Vector2(32, 64), 20.0, p2_pet_spr.z_index - 1)
-	if p2_mount_spr and is_instance_valid(p2_mount_spr) and p2_mount_spr.visible:
+	if p2_mount_spr and is_instance_valid(p2_mount_spr) and p2_mount_spr.visible and progression.active_mount != "" and P2_MOUNTS.has(progression.active_mount):
+		var mount_vel: Vector2 = p2_mount_spr.get_meta("mount_vel", Vector2.ZERO)
+		if absf(mount_vel.x) > 14.0:
+			p2_mount_spr.flip_h = mount_vel.x < 0.0
+		var mount_frame := "idle"
+		if mount_vel.length() > 24.0:
+			mount_frame = "move_2" if int(float(p2_mount_spr.get_meta("mount_dist", 0.0)) / 30.0) % 2 == 0 else "move_1"
+		var mount_key := progression.active_mount + ":" + mount_frame
+		if mount_key != String(p2_mount_spr.get_meta("mount_frame_key", "")):
+			p2_mount_spr.set_meta("mount_frame_key", mount_key)
+			var mp := "res://assets/sprites/%s.png" % String(P2_MOUNTS[progression.active_mount]["file"]).replace("_idle_v02", "_" + mount_frame + "_v04").replace("_idle_v04", "_" + mount_frame + "_v04")
+			if _res_exists(mp): p2_mount_spr.texture = _tex(mp)
 		_vfq_shadow("sf_mount", progression.player_pos + Vector2(0, 6), 42.0, p2_mount_spr.z_index - 1)
 
 

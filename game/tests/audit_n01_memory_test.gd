@@ -111,7 +111,7 @@ func _run() -> void:
 	main.boss_active = true
 	main.boss["alive"] = true
 	var expected_class: String = main.hero_class()
-	check(expected_class in ["melee", "mage", "archer"], "n01 hero_class valid (%s)" % expected_class)
+	check(expected_class in ["melee", "mage", "archer", "duelist", "seal_scribe", "anvil_warden"], "n01 hero_class valid (%s)" % expected_class)
 	main._vs_boss_die()
 	check(String(main.narrative.memory["boss_kill_class"].get("boss_bridge_keeper", "")) == expected_class,
 		"n01 bridge kill records class")

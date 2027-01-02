@@ -381,8 +381,10 @@ func hero_level() -> int:
 func stat_value(stat: String) -> int:
 	return clampi(int(hero_stats.get(stat, 0)), 0, int(STAT_CAPS.get(stat, 0)))
 
-# Three classes, never locked: the stat holding the most points names the class.
-const CLASS_STATS := {"strength": "محارب", "spirit": "ساحر", "marksmanship": "رامٍ"}
+# Six classes, never locked: the stat holding the most points names the class
+# on the hero screen; the wielded weapon family names the combat class
+# (class_for_weapon). Both are derived from saved stats/gear, never saved.
+const CLASS_STATS := {"strength": "محارب", "spirit": "ساحر", "marksmanship": "رامٍ", "agility": "مبارز", "fortune": "كاتب الختم", "vitality": "حارس السندان"}
 
 func class_name_ar() -> String:
 	var best := 0
@@ -579,22 +581,64 @@ func magic_damage_mult() -> float:
 	return {"heavy": 0.95, "leather": 1.05, "cloth": 1.15, "none": 1.0}[worn_weight()] * (1.0 + set_effect("magic"))
 
 # ---------- S05 classes follow the weapon; switching is free ----------
+# Reference-improve slice A: 6 classes. The weapon family (plus worn armor
+# weight for blunt) derives the class; nothing class-shaped is saved, so old
+# saves remap safely and switching gear switches class. "stat" is the hero
+# stat that scales weapon damage for the class (combat_player.hero_damage);
+# fortune caps at 25, so it scales at double rate there.
 const CLASS_DEFS := {
-	"melee": {"name_ar": "محارب", "name_en": "Warrior", "dmg_mult": 1.0, "skills": [[5, "whirlwind", "دوّامة الحديد"], [15, "shield_break", "كسر الدرع"], [30, "leap", "وثبة الرماد"]]},
-	"mage": {"name_ar": "ساحر", "name_en": "Mage", "dmg_mult": 1.10, "skills": [[5, "burst", "انفجار الجمر"], [15, "frost_ring", "حلقة الصقيع"], [30, "blink", "ومضة الحجاب"]]},
-	"archer": {"name_ar": "رامٍ", "name_en": "Archer", "dmg_mult": 1.0, "skills": [[5, "triple_shot", "ثلاثة سهام"], [15, "trap", "فخّ الظلّ"], [30, "back_step", "خطوة الوراء"]]},
+	"melee": {"name_ar": "محارب", "name_en": "Warrior", "stat": "strength", "dmg_mult": 1.0, "skills": [[5, "whirlwind", "دوّامة الحديد"], [15, "shield_break", "كسر الدرع"], [30, "leap", "وثبة الرماد"]]},
+	"mage": {"name_ar": "ساحر", "name_en": "Mage", "stat": "spirit", "dmg_mult": 1.10, "skills": [[5, "burst", "انفجار الجمر"], [15, "frost_ring", "حلقة الصقيع"], [30, "blink", "ومضة الحجاب"]]},
+	"archer": {"name_ar": "رامٍ", "name_en": "Archer", "stat": "marksmanship", "dmg_mult": 1.0, "skills": [[5, "triple_shot", "ثلاثة سهام"], [15, "trap", "فخّ الظلّ"], [30, "back_step", "خطوة الوراء"]]},
+	"duelist": {"name_ar": "مبارز", "name_en": "Duelist", "stat": "agility", "dmg_mult": 1.05, "skills": [[5, "crescent_cut", "قطع الهلال"], [15, "riposte_step", "خطوة الردّ"], [30, "veil_dance", "رقصة الحجاب"]]},
+	"seal_scribe": {"name_ar": "كاتب الختم", "name_en": "Seal Scribe", "stat": "fortune", "dmg_mult": 1.0, "skills": [[5, "seal_mark", "علامة الختم"], [15, "ink_snare", "شرك الحبر"], [30, "sealed_verdict", "الحكم المختوم"]]},
+	"anvil_warden": {"name_ar": "حارس السندان", "name_en": "Anvil Warden", "stat": "vitality", "dmg_mult": 0.95, "skills": [[5, "anvil_slam", "ضربة السندان"], [15, "warden_guard", "حراسة السندان"], [30, "foundry_leap", "وثبة المسبك"]]},
 }
 const CLASS_PERKS := {
 	"melee": {5: ["دوّامة أوسع", "دوّامة أسرع عودة"], 15: ["كسر يصعق", "كسر يعيد العدّاد"], 30: ["وثبة أبعد", "وثبة مؤذية"]},
 	"mage": {5: ["انفجار أكبر", "انفجار أرخص كتابًا"], 15: ["حلقة تجمّد أطول", "حلقة أوسع"], 30: ["ومضة أبعد", "ومضة تترك جمرًا"]},
 	"archer": {5: ["سهم رابع أحيانًا", "سهام أسرع"], 15: ["فخّان معًا", "فخّ يسمّم"], 30: ["خطوة أبعد", "خطوة تطلق سهمًا"]},
+	"duelist": {5: ["هلال ينزف أعمق", "هلال أسرع عودة"], 15: ["ردّ أبعد", "ردّ ينزف"], 30: ["رقصة أوسع", "رقصة أسرع عودة"]},
+	"seal_scribe": {5: ["علامة تسمّم أعمق", "علامة أبعد"], 15: ["شرك أطول", "شركان معًا"], 30: ["حكم أوسع", "حكم يعيد العدّاد"]},
+	"anvil_warden": {5: ["ضربة تصعق أطول", "ضربة أوسع"], 15: ["حراسة أشفي", "حراسة أسرع عودة"], 30: ["وثبة أبعد", "وثبة تصعق"]},
 }
-func class_for_weapon(weapon_type: String, ranged: bool) -> String:
+# Per-skill cooldowns (seconds); was one flat 6s for every class skill.
+const CLASS_SKILL_CD := {
+	"whirlwind": 6.0, "shield_break": 10.0, "leap": 8.0,
+	"burst": 6.0, "frost_ring": 9.0, "blink": 8.0,
+	"triple_shot": 8.0, "trap": 9.0, "back_step": 7.0,
+	"crescent_cut": 6.0, "riposte_step": 7.0, "veil_dance": 12.0,
+	"seal_mark": 7.0, "ink_snare": 9.0, "sealed_verdict": 12.0,
+	"anvil_slam": 7.0, "warden_guard": 14.0, "foundry_leap": 11.0,
+}
+func class_for_weapon(weapon_type: String, ranged: bool, weight: String = "") -> String:
 	if weapon_type == "magic":
 		return "mage"
 	if ranged:
 		return "archer"
+	match weapon_type:
+		"slashing":
+			return "duelist"
+		"piercing":
+			return "seal_scribe"
+		"blunt":
+			# Blunt + heavy armor is the tank; blunt otherwise stays warrior.
+			# Empty weight = read the worn armor (callers need not pass it).
+			var w := weight if weight != "" else worn_weight()
+			return "anvil_warden" if w == "heavy" else "melee"
 	return "melee"
+func class_skill_cooldown(skill: String) -> float:
+	# Pet synergy: an active companion shortens every class-skill cooldown
+	# by 1s (floor 2s). Derived from active_pet, so no save change.
+	var cd := float(CLASS_SKILL_CD.get(skill, 6.0))
+	if active_pet != "":
+		cd -= 1.0
+	return maxf(2.0, cd)
+func class_skill_name_ar(cls: String, skill: String) -> String:
+	for s in CLASS_DEFS.get(cls, {}).get("skills", []):
+		if String(s[1]) == skill:
+			return String(s[2])
+	return ""
 func class_skills(cls: String, lvl: int) -> Array:
 	var out: Array = []
 	for s in CLASS_DEFS.get(cls, {}).get("skills", []):

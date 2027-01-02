@@ -519,7 +519,7 @@ func _gain_combat_xp(amount: int) -> void:
 func _hero_screen() -> void:
 	progression.sync_stat_points()
 	var stat_ar := {"marksmanship": "الرماية", "strength": "القوة", "vitality": "الحيوية", "agility": "الرشاقة", "spirit": "الروح", "fortune": "الحظ"}
-	var stat_fx := {"marksmanship": "ضرر القوس +٠٫٥ لكل نقطة", "strength": "ضرر قتال +٠٫٥ لكل نقطة", "vitality": "صحة قصوى +٣ لكل نقطة", "agility": "تفادٍ +٠٫٥٪ وسرعة هجوم +٠٫٢٥٪", "spirit": "ضرر سحر +٠٫٥ وحفظ صفحات", "fortune": "فرصة غنيمة ورفيق +٠٫١٪"}
+	var stat_fx := {"marksmanship": "ضرر القوس +٠٫٥ لكل نقطة", "strength": "ضرر قتال +٠٫٥ لكل نقطة", "vitality": "صحة قصوى +٣ وضرر حارس السندان +٠٫٥ لكل نقطة", "agility": "تفادٍ +٠٫٥٪ وسرعة هجوم +٠٫٢٥٪ وضرر مبارز +٠٫٥", "spirit": "ضرر سحر +٠٫٥ وحفظ صفحات", "fortune": "فرصة غنيمة ورفيق +٠٫١٪ وضرر كاتب الختم +١"}
 	var body := "الصنف: %s\nمستوى البطل %d · نقاط متاحة %d\nقوة %d · رماية %d · حيوية %d · رشاقة %d · روح %d · حظ %d\nالصحة %d/%d · ضرر السلاح %d · الدفاع %d" % [
 		progression.class_name_ar(), progression.hero_level(), progression.stat_points,
 		progression.stat_value("strength"), progression.stat_value("marksmanship"), progression.stat_value("vitality"), progression.stat_value("agility"),

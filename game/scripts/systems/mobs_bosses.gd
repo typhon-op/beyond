@@ -137,9 +137,9 @@ func _sync_monster(m: Dictionary) -> void:
 	elif String(m["state"]) == "telegraph": _frame = "telegraph"
 	elif String(m["state"]) == "dash": _frame = "attack" if _res_exists("res://assets/sprites/btv_mon_%s_attack_v04.png" % m["file"]) else "telegraph"
 	elif String(m["state"]) == "recover" and _res_exists("res://assets/sprites/btv_mon_%s_attack_v04.png" % m["file"]): _frame = "attack"
-	elif _moving or String(m["state"]) in ["chase", "move", "wander", "strafe"]: _frame = "move_2" if int(_now / 280) % 2 == 0 else "move_1"
+	elif _moving or String(m["state"]) in ["chase", "move", "wander", "strafe"]: _frame = _walk_frame2(m) # anim8: distance + per-entity phase, no global-clock lockstep
 	if m["alive"]: m["anim_death_msec"] = 0
-	var _tp := _dir_frame_path("btv_mon_%s" % m["file"], _frame, _orient)
+	var _tp := _dir_frame_path8("btv_mon_%s" % m["file"], _frame, String(m.get("orient8", _orient)), _orient)
 	spr.texture = _tex(_tp if _res_exists(_tp) else "res://assets/sprites/btv_mon_%s_idle_v01.png" % m["file"])
 	# Directional idle/move art faces its way; other frames flip for left.
 	spr.flip_h = _orient == "left" and not ("_%s_v04.png" % _orient in _tp)
@@ -274,8 +274,8 @@ func _p17_sync_warden(key: String) -> void:
 	elif String(b.get("state", "idle")) in ["signature", "recover"]: frame = "attack" # A03: melee strike resolves into recover
 	elif String(b.get("state", "idle")) == "telegraph": frame = "telegraph"
 	elif fr_warden_active == key and (b["pos"] as Vector2).distance_to(progression.player_pos) > 105.0:
-		frame = "move_2" if int(Time.get_ticks_msec() / 300) % 2 == 0 else "move_1"
-	var path := _dir_frame_path(String(def["file"]), frame, orient)
+		frame = _walk_frame2(b, 34.0) # anim8: distance-based, per-warden phase
+	var path := _dir_frame_path8(String(def["file"]), frame, String(b.get("orient8", orient)), orient)
 	if not ResourceLoader.exists(path):
 		path = "res://assets/sprites/%s_idle_v03.png" % String(def["file"])
 	spr.texture = _tex(path)

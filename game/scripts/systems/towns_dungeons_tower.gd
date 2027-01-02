@@ -470,7 +470,7 @@ func _ra_boss_update(key: String, delta: float) -> void:
 		progression.player_pos = progression.player_pos.move_toward(b["pos"], 42.0 * delta)
 	match String(b["state"]):
 		"idle", "chase":
-			spr.texture = _tex("res://assets/sprites/%s_move_%d_v01.png" % [def["file"], 1 if int(Time.get_ticks_msec()/280)%2==0 else 2]) if dist > 95.0 else _tex("res://assets/sprites/%s_idle_v01.png" % def["file"]) # A03 idle when stationary
+			spr.texture = _tex("res://assets/sprites/%s_%s_v01.png" % [def["file"], _walk_frame2(b, 34.0)]) if dist > 95.0 else _tex("res://assets/sprites/%s_idle_v01.png" % def["file"]) # A03 idle when stationary
 			# nassaj P3 lights-out: hunts by sound; still/slow hero breaks tracking
 			var hero_loud: bool = hero_moving and not _ra_in_light(progression.player_pos)
 			if key == "nassaj" and phase == 3 and not hero_loud:
@@ -685,7 +685,7 @@ func _rb_boss_update(key: String, delta: float) -> void:
 		rb_thirst = clampf(rb_thirst + 7.0 * delta * (1.0 - _pet_bonus("thirst")), 0.0, 100.0)
 	match String(b["state"]):
 		"idle", "chase":
-			spr.texture = _tex("res://assets/sprites/%s_move_%d_v01.png" % [def["file"], 1 if int(Time.get_ticks_msec()/280)%2==0 else 2]) if dist > 105.0 else _tex("res://assets/sprites/%s_idle_v01.png" % def["file"]) # A03
+			spr.texture = _tex("res://assets/sprites/%s_%s_v01.png" % [def["file"], _walk_frame2(b, 34.0)]) if dist > 105.0 else _tex("res://assets/sprites/%s_idle_v01.png" % def["file"]) # A03
 			if dist > 105.0:
 				b["pos"] = b["pos"].move_toward(progression.player_pos, float(def["speed"]) * (1.25 if phase == 3 else 1.0) * delta)
 				b["pos"].x = clampf(b["pos"].x, arena.position.x + 40, arena.position.x + arena.size.x - 40)
@@ -945,7 +945,7 @@ func _rc_boss_update(key: String, delta: float) -> void:
 				b["shield"] = int(b["shield"]) + 80
 				_floater("اكتمل العقد!", b["pos"], Color("#F2E28A"))
 		"idle", "chase":
-			spr.texture = _tex("res://assets/sprites/%s_move_%d_v01.png" % [def["file"], 1 if int(Time.get_ticks_msec()/280)%2==0 else 2]) if dist > 110.0 else _tex("res://assets/sprites/%s_idle_v01.png" % def["file"]) # A03
+			spr.texture = _tex("res://assets/sprites/%s_%s_v01.png" % [def["file"], _walk_frame2(b, 34.0)]) if dist > 110.0 else _tex("res://assets/sprites/%s_idle_v01.png" % def["file"]) # A03
 			if dist > 110.0:
 				b["pos"] = b["pos"].move_toward(progression.player_pos, float(def["speed"]) * (1.25 if phase == 3 else 1.0) * delta)
 				b["pos"].x = clampf(b["pos"].x, arena.position.x + 40, arena.position.x + arena.size.x - 40)
@@ -1708,8 +1708,8 @@ func _p2_vt_boss_ai(delta: float) -> void:
 	if float(b["flash"]) > 0.0: _vt_frame = "hurt"
 	elif Time.get_ticks_msec() - int(b.get("anim_atk_msec", -10000)) < 380: _vt_frame = "attack" # A03 strike frame
 	elif float(b.get("telegraph", 0.0)) > 0.0: _vt_frame = "telegraph"
-	elif (b["pos"] as Vector2).distance_to(progression.player_pos) > 90.0: _vt_frame = "move_2" if int(Time.get_ticks_msec() / 300) % 2 == 0 else "move_1"
-	var _vt_path := _dir_frame_path(String(b.get("file", "btv_boss_haris_aljisr")), _vt_frame, _vt_orient)
+	elif (b["pos"] as Vector2).distance_to(progression.player_pos) > 90.0: _vt_frame = _walk_frame2(b, 34.0) # anim8
+	var _vt_path := _dir_frame_path8(String(b.get("file", "btv_boss_haris_aljisr")), _vt_frame, String(b.get("orient8", _vt_orient)), _vt_orient)
 	if ResourceLoader.exists(_vt_path): spr.texture = _tex(_vt_path)
 	spr.flip_h = _vt_orient == "left" and not ("_%s_v04.png" % _vt_orient in _vt_path)
 	spr.position = (b["pos"] as Vector2) - Vector2(96, 192)

@@ -299,10 +299,17 @@ func _tex(path: String) -> Texture2D:
 	return tex
 
 
-# ---------- 4-orientation sprites (Lucas: every boss/NPC/mob) ----------
+# ---------- 8-orientation sprites, cardinal fallback (Yassine, anim8) ----------
 # Directional art exists for idle/move_1/move_2 (monsters+bosses) and idle
-# (NPCs): <base>_<frame>_<up|down|left|right>_v04.png. Attack/telegraph/
+# (NPCs): <base>_<frame>_<up|down|left|right>_v04.png. Diagonal art
+# (<base>_<frame>_<up_left|up_right|down_left|down_right>_v04.png, hero
+# poses *_<dir>_v05.png) is plumbed but not painted yet: every lookup tries
+# the 8-dir name first and falls back to the exact cardinal the old 4-dir
+# code chose, so missing diagonal art is zero-regression. Attack/telegraph/
 # hurt/death have no directional variants, so those flip for left only.
+const DIR8_NAMES := ["right", "down_right", "down", "down_left",
+	"left", "up_left", "up", "up_right"] # index = 45-degree sector from +x
+const DIR8_HYSTERESIS_RAD := 0.16 # ~9 degrees past a sector edge before switching
 func _orient_from_delta(delta: Vector2, prev: String) -> String:
 	if delta.length() < 0.20:
 		return prev if prev in ["up", "down", "left", "right"] else "down"
@@ -318,13 +325,110 @@ func _orient_from_delta(delta: Vector2, prev: String) -> String:
 	return "right" if absf(delta.x) >= absf(delta.y) and delta.x > 0.0 else ("left" if absf(delta.x) >= absf(delta.y) else ("down" if delta.y > 0.0 else "up"))
 
 
+func _dir8_from_delta(delta: Vector2, prev: String) -> String:
+	# 8-way facing with sector hysteresis: a stick wobbling on a 45-degree
+	# boundary keeps the previous sector until it is clearly past the edge,
+	# so diagonal/cardinal art never flickers frame to frame.
+	if delta.length() < 0.20:
+		return prev if prev in DIR8_NAMES else "down"
+	var ang := delta.angle()
+	if prev in DIR8_NAMES:
+		var prev_ang := float(DIR8_NAMES.find(prev)) * PI / 4.0
+		if absf(angle_difference(prev_ang, ang)) <= PI / 8.0 + DIR8_HYSTERESIS_RAD:
+			return prev
+	var sector := int(round(ang / (PI / 4.0))) % 8
+	if sector < 0:
+		sector += 8
+	return String(DIR8_NAMES[sector])
+
+
+func _cardinal_of_dir8(dir8: String) -> String:
+	# Diagonal -> its vertical cardinal, matching the old dominant-axis
+	# choice on an exact diagonal (abs x == abs y picked up/down).
+	match dir8:
+		"up", "up_left", "up_right":
+			return "up"
+		"left":
+			return "left"
+		"right":
+			return "right"
+		_:
+			return "down"
+
+
+func _dir8_tex_path(template: String, dir8: String, cardinal: String) -> String:
+	# template holds one %s for the direction. Prefer painted diagonal art;
+	# until it exists, return the cardinal path the 4-dir code would use.
+	if dir8 != cardinal and dir8 in DIR8_NAMES:
+		var dp := template % dir8
+		if _res_exists(dp):
+			return dp
+	return template % cardinal
+
+
+func _hero_facing() -> Array:
+	# [cardinal, dir8] for the hero, both hysteresis-filtered from
+	# hero_facing and stored on the hero sprite (no new save/state vars).
+	# Cardinal matches the old dominant-axis choice except near a diagonal,
+	# where it now holds the previous axis instead of flickering.
+	var prev_cardinal := "down"
+	var prev_dir8 := "down"
+	if hero and is_instance_valid(hero):
+		prev_cardinal = String(hero.get_meta("hero_orient", "down"))
+		prev_dir8 = String(hero.get_meta("hero_orient8", prev_cardinal))
+	var cardinal := _orient_from_delta(hero_facing, prev_cardinal)
+	var dir8 := _dir8_from_delta(hero_facing, prev_dir8)
+	if hero and is_instance_valid(hero):
+		hero.set_meta("hero_orient", cardinal)
+		hero.set_meta("hero_orient8", dir8)
+	return [cardinal, dir8]
+
+
+func _hero_advance_walk(dist_px: float) -> int:
+	# Distance-based hero walk frame (0..3): ~19px per frame matches the
+	# old 8fps cycle at HERO_SPEED 155, and scales with mount/slow/root.
+	var total := dist_px
+	if hero and is_instance_valid(hero):
+		total += float(hero.get_meta("hero_walk_dist", 0.0))
+		hero.set_meta("hero_walk_dist", total)
+	return int(total / 19.0) % 4
+
+
+func _entity_phase(e: Dictionary) -> float:
+	# Stable per-entity animation phase in [0,1), seeded once from spawn
+	# identity/position so a crowd never steps in lockstep on a global clock.
+	if e.has("anim_phase"):
+		return float(e["anim_phase"])
+	var seed_text := "%s|%s|%s" % [String(e.get("type", e.get("file", ""))),
+		str(e.get("spawn", e.get("pos", Vector2.ZERO))), String(e.get("id", ""))]
+	var phase := float(absi(hash(seed_text)) % 1000) / 1000.0
+	e["anim_phase"] = phase
+	return phase
+
+
+func _walk_frame2(e: Dictionary, stride_px := 26.0) -> String:
+	# Distance-based 2-frame walk: frame advances per stride travelled
+	# (plus the entity phase), not per wall-clock tick, so slow/fast movers
+	# keep feet planted and neighbours stay out of sync.
+	var dist := float(e.get("anim_dist", 0.0)) + _entity_phase(e) * stride_px * 2.0
+	return "move_2" if int(dist / stride_px) % 2 == 0 else "move_1"
+
+
 func _track_orientation(e: Dictionary) -> String:
-	# Updates e["orient"]/e["prev_pos"]/e["face_left"] from movement since
-	# the last sync; returns the current orientation.
+	# Updates e["orient"] (cardinal, unchanged semantics), e["orient8"],
+	# e["anim_dist"] (travelled px, for distance-based walk frames),
+	# e["prev_pos"]/e["face_left"] from movement since the last sync;
+	# returns the cardinal orientation.
 	var pos: Vector2 = e.get("pos", Vector2.ZERO)
 	var prev_pos: Vector2 = e.get("prev_pos", pos)
-	var orient := _orient_from_delta(pos - prev_pos, String(e.get("orient", "down")))
+	var delta := pos - prev_pos
+	var orient := _orient_from_delta(delta, String(e.get("orient", "down")))
 	e["orient"] = orient
+	e["orient8"] = _dir8_from_delta(delta, String(e.get("orient8", orient)))
+	# Teleports (schedule/arena resets) must not spin the walk cycle.
+	if delta.length() <= 240.0:
+		e["anim_dist"] = float(e.get("anim_dist", 0.0)) + delta.length()
+	_entity_phase(e)
 	e["prev_pos"] = pos
 	e["face_left"] = orient == "left"
 	return orient
@@ -342,6 +446,16 @@ func _dir_frame_path(base: String, frame: String, orient: String) -> String:
 	return "res://assets/sprites/%s_%s_v01.png" % [base, frame]
 
 
+func _dir_frame_path8(base: String, frame: String, dir8: String, cardinal: String) -> String:
+	# 8-dir first, then the exact cardinal path, then plain frame. With no
+	# diagonal art painted this returns precisely _dir_frame_path's result.
+	if frame in ["idle", "move_1", "move_2"] and dir8 != cardinal and dir8 in DIR8_NAMES:
+		var dp := "res://assets/sprites/%s_%s_%s_v04.png" % [base, frame, dir8]
+		if _res_exists(dp):
+			return dp
+	return _dir_frame_path(base, frame, cardinal)
+
+
 func _apply_orientation(spr: Sprite2D, e: Dictionary) -> void:
 	# Post-process a boss sprite whose texture was set by its AI state:
 	# swap idle/move to the directional variant, flip other frames for left.
@@ -351,9 +465,20 @@ func _apply_orientation(spr: Sprite2D, e: Dictionary) -> void:
 	var path := spr.texture.resource_path
 	var file := path.get_file().trim_suffix(".png")
 	for frame in ["move_1", "move_2", "idle"]:
+		# Plain frame, or an already-directional frame from last sync: the
+		# latter must re-swap when facing changes (it previously fell
+		# through to flip-only and kept the stale direction).
+		var base := ""
 		if file.ends_with("_" + frame + "_v04") or file.ends_with("_" + frame + "_v01"):
-			var base := file.substr(0, file.length() - frame.length() - 5)
-			var dp := _dir_frame_path(base, frame, orient)
+			base = file.substr(0, file.length() - frame.length() - 5)
+		else:
+			for dir_name in DIR8_NAMES:
+				var suffix: String = "_" + String(frame) + "_" + String(dir_name) + "_v04"
+				if file.ends_with(suffix):
+					base = file.substr(0, file.length() - suffix.length())
+					break
+		if base != "":
+			var dp := _dir_frame_path8(base, frame, String(e.get("orient8", orient)), orient)
 			if dp != path and _res_exists(dp):
 				spr.texture = _tex(dp)
 			spr.flip_h = false # directional art already faces its way
@@ -363,22 +488,79 @@ func _apply_orientation(spr: Sprite2D, e: Dictionary) -> void:
 
 func _npc_orient(spr: Sprite2D, delta: Vector2) -> void:
 	# NPC idle art is directional; derive the base from the live texture once.
+	# Idle fix: a sprite spawned with a directional idle (e.g. _idle_left)
+	# keeps that facing when delta is zero instead of snapping to "down".
 	if spr == null or spr.texture == null:
 		return
 	if not spr.has_meta("npc_base"):
 		var file := spr.texture.resource_path.get_file().trim_suffix(".png")
-		for suffix in ["_idle_up_v04", "_idle_down_v04", "_idle_left_v04", "_idle_right_v04", "_idle_v04", "_idle_v05", "_idle_v01"]:
+		for dir_name in DIR8_NAMES:
+			var suffix := "_idle_" + String(dir_name) + "_v04"
 			if file.ends_with(suffix):
 				spr.set_meta("npc_base", file.substr(0, file.length() - suffix.length()))
+				spr.set_meta("npc_orient", _cardinal_of_dir8(String(dir_name)))
+				spr.set_meta("npc_orient8", String(dir_name))
 				break
+		if not spr.has_meta("npc_base"):
+			for suffix in ["_idle_v04", "_idle_v05", "_idle_v01"]:
+				if file.ends_with(suffix):
+					spr.set_meta("npc_base", file.substr(0, file.length() - suffix.length()))
+					break
 		if not spr.has_meta("npc_base"):
 			return
 	var orient := _orient_from_delta(delta, String(spr.get_meta("npc_orient", "down")))
+	var orient8 := _dir8_from_delta(delta, String(spr.get_meta("npc_orient8", orient)))
 	spr.set_meta("npc_orient", orient)
-	var dp := "res://assets/sprites/%s_idle_%s_v04.png" % [String(spr.get_meta("npc_base")), orient]
+	spr.set_meta("npc_orient8", orient8)
+	var dp := _dir_frame_path8(String(spr.get_meta("npc_base")), "idle", orient8, orient)
 	if _res_exists(dp):
 		spr.texture = _tex(dp)
 	spr.flip_h = false
+
+
+# ---------- UI motion (Yassine, anim8): fade/slide + smoothed bars ----------
+# Modal panels (service/pause) deliberately open full-alpha instantly
+# (smoke gate), so motion applies to non-modal surfaces (dialogue) and to
+# bar widths, never to modal visibility/alpha.
+func _ui_fade_slide_in(controls: Array, slide_px := 14.0, dur := 0.18) -> void:
+	for c_v in controls:
+		var c := c_v as Control
+		if c == null or not c.is_inside_tree():
+			continue
+		if not c.has_meta("ui_home_pos"):
+			c.set_meta("ui_home_pos", c.position)
+		var home: Vector2 = c.get_meta("ui_home_pos")
+		if c.has_meta("ui_tween"):
+			var old := c.get_meta("ui_tween") as Tween
+			if old and old.is_valid():
+				old.kill()
+		c.position = home + Vector2(0.0, slide_px)
+		c.modulate.a = 0.0
+		var tw := c.create_tween().set_parallel(true)
+		tw.tween_property(c, "position", home, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(c, "modulate:a", 1.0, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		c.set_meta("ui_tween", tw)
+
+
+func _ui_bar_set_target(bar: Control, target_w: float) -> void:
+	# First set snaps (boot/layout); later sets are targets _ui_bar_tick
+	# eases toward, so damage drains and healing fills instead of jumping.
+	if bar == null:
+		return
+	if not bar.has_meta("ui_bar_target"):
+		bar.size.x = target_w
+	bar.set_meta("ui_bar_target", target_w)
+
+
+func _ui_bar_tick(bar: Control, delta: float) -> void:
+	if bar == null or not bar.has_meta("ui_bar_target"):
+		return
+	var target := float(bar.get_meta("ui_bar_target"))
+	if absf(bar.size.x - target) < 0.5:
+		bar.size.x = target
+		return
+	var rate := 14.0 if target > bar.size.x else 7.0 # fill fast, drain readable
+	bar.size.x = lerpf(bar.size.x, target, 1.0 - exp(-rate * delta))
 
 
 func _weapon_icon_path(wid: String) -> String:

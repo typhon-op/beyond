@@ -875,6 +875,15 @@ func _p2_physics(delta: float) -> void:
 	else:
 		p2_mount_stamina = minf(100.0, p2_mount_stamina + 10.0 * delta)
 	if p2_mount_spr and p2_mount_spr.visible:
+		# anim8: mount velocity/distance from actual hero travel (this tick
+		# runs before hero movement, so the delta is last frame's stride);
+		# _sf_tick turns it into move frames + flip. Teleports don't count.
+		var mount_prev: Vector2 = p2_mount_spr.get_meta("mount_prev_pos", progression.player_pos)
+		var mount_delta := progression.player_pos - mount_prev
+		p2_mount_spr.set_meta("mount_prev_pos", progression.player_pos)
+		p2_mount_spr.set_meta("mount_vel", mount_delta / maxf(delta, 0.001) if mount_delta.length() <= 240.0 else Vector2.ZERO)
+		if mount_delta.length() <= 240.0:
+			p2_mount_spr.set_meta("mount_dist", float(p2_mount_spr.get_meta("mount_dist", 0.0)) + mount_delta.length())
 		p2_mount_spr.position = progression.player_pos - Vector2(48, 70)
 		p2_mount_spr.z_index = _depth_z(progression.player_pos.y) - 1
 	# pet follow + bite + owl warning
@@ -889,10 +898,18 @@ func _p2_physics(delta: float) -> void:
 				_p2_refresh_companions()
 			var target := progression.player_pos + Vector2(-46, 26)
 			var cur := p2_pet_spr.position + Vector2(32, 64)
+			var pet_prev := cur
 			if cur.distance_to(target) > 420.0:
 				cur = target
 			else:
 				cur = cur.move_toward(target, 190.0 * delta)
+			# anim8: pet frames/flip follow the pet's own velocity, not the
+			# stick (keyboard/gamepad movement previously idled the pet, and
+			# a catching-up pet animated while the hero stood still).
+			var pet_delta := cur - pet_prev
+			p2_pet_spr.set_meta("pet_vel", pet_delta / maxf(delta, 0.001) if pet_delta.length() <= 240.0 else Vector2.ZERO)
+			if pet_delta.length() <= 240.0:
+				p2_pet_spr.set_meta("pet_dist", float(p2_pet_spr.get_meta("pet_dist", 0.0)) + pet_delta.length())
 			p2_pet_spr.position = cur - Vector2(32, 64)
 			p2_pet_spr.z_index = _depth_z(cur.y)
 			if pet == "pet_shadow_owl" and p2_pet_warn_cd <= 0.0:

@@ -27,9 +27,9 @@ func _show_region(name_ar: String) -> void:
 func _update_hud(status := "") -> void:
 	if hud_hp_bar:
 		var frac := clampf(float(progression.hero_hp) / float(progression.max_hp()), 0.0, 1.0)
-		hud_hp_bar.size.x = 362.0 * frac # L1 card width
+		_ui_bar_set_target(hud_hp_bar, 362.0 * frac) # L1 card width; anim8 smoothed in _sf_tick
 		hud_hp_text.text = "%d / %d" % [progression.hero_hp, progression.max_hp()]
-		hud_meter_bar.size.x = 362.0 * clampf(meter / 100.0, 0.0, 1.0)
+		_ui_bar_set_target(hud_meter_bar, 362.0 * clampf(meter / 100.0, 0.0, 1.0))
 		hud_meter_text.text = _tr("الحديد %d%%", "Iron %d%%") % int(meter)
 		heavy_btn.disabled = meter < 100.0
 		var w: Dictionary = weapon()
@@ -610,8 +610,13 @@ func _fx_show_line(line: String, blip: String) -> void:
 	play_sfx(blip)
 	fx_dlg_current = line; fx_dlg_age = 0.0; fx_move_t = 0.0
 	dialogue_label.text = line
+	var was_hidden: bool = not dialogue_box.visible
 	dialogue_box.visible = true; dialogue_label.visible = true
 	if dialogue_portrait: dialogue_portrait.visible = true
+	if was_hidden:
+		# anim8: non-modal dialogue fades/slides in; line replacements
+		# while open stay put so queued barks never flicker.
+		_ui_fade_slide_in([dialogue_box, dialogue_label, dialogue_portrait])
 	dialogue_timer = 6.0
 	# bottom-center single owner: dialogue wins over toast + prompt
 	if hud_status: hud_status.visible = false

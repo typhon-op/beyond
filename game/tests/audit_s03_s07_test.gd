@@ -18,11 +18,13 @@ func _run() -> void:
 	check(pd.magic_damage_mult() > heavy_magic and pd.magic_damage_mult() > 1.0, "S03 cloth stronger magic")
 	check(pd.equip_gear("armor_frost_iron"), "S03 no class lockout heavy")
 	# S05 classes follow weapon, skills 5/15/30, perk choice of 2
-	check(pd.class_for_weapon("blunt", false) == "melee", "S05 blunt melee")
+	check(pd.class_for_weapon("blunt", false, "leather") == "melee", "S05 blunt melee (non-heavy; pd wears heavy above)")
 	check(pd.class_for_weapon("magic", false) == "mage", "S05 staff mage")
 	check(pd.class_for_weapon("piercing", true) == "archer", "S05 bow archer")
-	check(pd.class_for_weapon("piercing", false) == "melee", "S05 spear melee")
-	for cls in ["melee", "mage", "archer"]:
+	check(pd.class_for_weapon("piercing", false) == "seal_scribe", "S05 spear seal_scribe (slice A)")
+	check(pd.class_for_weapon("slashing", false) == "duelist", "S05 slashing duelist (slice A)")
+	check(pd.class_for_weapon("blunt", false, "heavy") == "anvil_warden", "S05 blunt+heavy anvil_warden (slice A)")
+	for cls in ["melee", "mage", "archer", "duelist", "seal_scribe", "anvil_warden"]:
 		check(pd.class_skills(cls, 4).is_empty(), "S05 %s none before 5" % cls)
 		check(pd.class_skills(cls, 5).size() == 1, "S05 %s skill at 5" % cls)
 		check(pd.class_skills(cls, 15).size() == 2, "S05 %s skill at 15" % cls)

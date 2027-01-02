@@ -1457,6 +1457,7 @@ func _run() -> void:
 	if fx_potion_r.position.y < 790.0 or fx_potion_r.end.y > 856.0: fx_qb_ok = false
 	check(fx_qb_ok, "P1-4 potion inside frame bottom margin, drawer slots in frame")
 	main._h03_tick() # real order: _fx_tick then _h03/_l1 (V1 sizes) wins
+	await create_timer(0.3).timeout # anim8 dialogue slide-in (0.18s) settles; geometry is at-rest
 	check(not main.dialogue_box.get_global_rect().intersects(main.prompt_label.get_global_rect()) and not main.prompt_label.get_global_rect().intersects(main.ui_subtitle_scrim.get_global_rect()) and not main.ui_subtitle_scrim.get_global_rect().intersects((main.hotbar_buttons[0] as Button).get_global_rect()), "fx bottom-center stack disjoint dialogue/prompt/subtitle/quickbar")
 	# stale messages: transition flush keeps transition's own toast
 	main.hud_status.text = "رسالة قديمة"; main._fx_tick()

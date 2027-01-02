@@ -40,10 +40,14 @@ func hero_damage() -> int: # expected raw (pre-mitigation) for HUD/tests
 	var tier := clampi(int(progression.upgrades.get(progression.equipped_weapon, 0)), 0, 10)
 	var mult: float = 1.0 + [0.0,0.08,0.16,0.25,0.35,0.50,0.58,0.66,0.75,0.85,0.96][tier] # Stage6 D2 +6..+10 real
 	var mark := 1.15 if progression.endgame_path == "FALLEN" else 1.0
-	# D2: ranged weapons scale with marksmanship as the hero screen promises
-	# (+0.5/point); was strength-only, so a pure archer gained nothing.
-	var class_stat := progression.stat_value("marksmanship") if bool(weapon().get("ranged", false)) else progression.stat_value("strength")
-	return int(round((float(weapon()["dmg"]) + progression.strength() * 0.6 + float(class_stat) * 0.5) * mult * mark * cf_swing_mult * progression.set_damage_mult())) + _p2_socket_dmg() # set bonus dmg
+	# D2 + slice A: weapon damage scales with the derived class's stat
+	# (+0.5/point; fortune caps at 25 so seal_scribe gets +1.0/point).
+	# Was strength-only, then marksmanship for bows; now duelist=agility,
+	# seal_scribe=fortune, anvil_warden=vitality, warrior=strength.
+	var stat_id := String(progression.CLASS_DEFS.get(hero_class(), {}).get("stat", "strength"))
+	var per_point := 1.0 if stat_id == "fortune" else 0.5
+	var class_stat := float(progression.stat_value(stat_id)) * per_point
+	return int(round((float(weapon()["dmg"]) + progression.strength() * 0.6 + class_stat) * mult * mark * cf_swing_mult * progression.set_damage_mult())) + _p2_socket_dmg() # set bonus dmg
 
 
 func hit_chance(acc: int, eva: int) -> int:
@@ -1092,12 +1096,19 @@ func _idea_tick() -> void:
 
 
 func _fa_facing_name() -> String:
-	if absf(hero_facing.x) > absf(hero_facing.y):
-		return "right" if hero_facing.x > 0 else "left"
-	return "up" if hero_facing.y < 0 else "down"
+	# anim8: same hysteresis cardinal as locomotion, so attack poses never
+	# flicker axis on a near-diagonal aim.
+	return String(_hero_facing()[0])
 
 
 func _fa_set_tex(path: String) -> void:
+	# anim8: prefer painted diagonal pose art when it exists; the cardinal
+	# path callers build is the exact fallback until then.
+	var facing := _hero_facing()
+	if String(facing[1]) != String(facing[0]):
+		var diag := path.replace("_%s_v05.png" % String(facing[0]), "_%s_v05.png" % String(facing[1]))
+		if diag != path and _res_exists(diag):
+			path = diag
 	if hero and is_instance_valid(hero) and fr_hero_tex_key != path:
 		fr_hero_tex_key = path
 		hero.texture = _tex(path)

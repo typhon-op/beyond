@@ -111,7 +111,7 @@ func _strike_monster(m: Dictionary, mult: float, guaranteed: bool) -> bool:
 	return true
 
 
-# ---------- S05 class skill (follows weapon; highest unlocked, 6s cd; cd var in state_data) ----------
+# ---------- S05 class skill (follows weapon; highest unlocked; per-skill cd) ----------
 func try_class_skill() -> bool:
 	if hero_dead or paused or class_skill_cd > 0.0:
 		return false
@@ -122,34 +122,70 @@ func try_class_skill() -> bool:
 		_popup("مهارة الفئة عند المستوى ٥")
 		return false
 	var skill := String(skills[skills.size() - 1])
-	class_skill_cd = 6.0
+	class_skill_cd = progression.class_skill_cooldown(skill) # per-skill; pet synergy -1s inside
 	var dmg := maxi(1, int(round(float(hero_damage()) * 1.5)))
+	# Alive monsters nearest-first, for single/few-target skills.
+	var near: Array = monsters.filter(func(m): return m["alive"])
+	near.sort_custom(func(a, b): return progression.player_pos.distance_squared_to(a["pos"]) < progression.player_pos.distance_squared_to(b["pos"]))
 	match skill:
 		"whirlwind", "burst", "frost_ring":
 			for m in monsters:
 				if m["alive"] and progression.player_pos.distance_to(m["pos"]) <= 150.0:
 					_apply_damage(m, dmg)
-		"shield_break":
+		"crescent_cut", "anvil_slam":
+			# AoE cut/slam feeding the weapon-family buildup (bleed/stun).
+			var btype := "slashing" if skill == "crescent_cut" else "blunt"
 			for m in monsters:
-				if m["alive"] and progression.player_pos.distance_to(m["pos"]) <= 130.0:
+				if m["alive"] and progression.player_pos.distance_to(m["pos"]) <= 140.0:
+					_apply_damage(m, dmg)
+					_apply_buildup(m, btype, 60.0)
+		"veil_dance":
+			for m in monsters:
+				if m["alive"] and progression.player_pos.distance_to(m["pos"]) <= 180.0:
+					_apply_damage(m, int(round(float(dmg) * 1.33)))
+					_apply_buildup(m, "slashing", 60.0)
+		"shield_break", "sealed_verdict":
+			for m in monsters:
+				if m["alive"] and progression.player_pos.distance_to(m["pos"]) <= 150.0:
 					m["shield"] = 0
 					_apply_damage(m, dmg)
 		"leap", "blink", "back_step":
 			var dir := hero_facing if skill != "back_step" else -hero_facing
 			progression.player_pos += dir * 180.0
+		"riposte_step", "foundry_leap":
+			# Dash, then strike around the landing point.
+			progression.player_pos += hero_facing * (180.0 if skill == "riposte_step" else 160.0)
+			for m in monsters:
+				if m["alive"] and progression.player_pos.distance_to(m["pos"]) <= (120.0 if skill == "riposte_step" else 150.0):
+					_apply_damage(m, dmg)
+					if skill == "foundry_leap":
+						_apply_buildup(m, "blunt", 60.0)
 		"triple_shot":
-			for m in monsters:
-				if m["alive"] and progression.player_pos.distance_to(m["pos"]) <= 340.0:
-					_apply_damage(m, dmg)
+			# Three arrows, three distinct targets when they exist (was: one).
+			var hits := 0
+			for m in near:
+				if hits >= 3:
 					break
-		"trap":
-			for m in monsters:
-				if m["alive"] and progression.player_pos.distance_to(m["pos"]) <= 200.0:
-					m["stun"] = maxf(float(m.get("stun", 0.0)), 2.0)
+				if progression.player_pos.distance_to(m["pos"]) <= 340.0:
 					_apply_damage(m, dmg)
-					break
+					hits += 1
+		"seal_mark":
+			if not near.is_empty() and progression.player_pos.distance_to(near[0]["pos"]) <= 340.0:
+				_apply_damage(near[0], dmg)
+				_apply_buildup(near[0], "piercing", 100.0) # mark: poison stack
+		"trap", "ink_snare":
+			var reach := 200.0 if skill == "trap" else 220.0
+			if not near.is_empty() and progression.player_pos.distance_to(near[0]["pos"]) <= reach:
+				near[0]["stun"] = maxf(float(near[0].get("stun", 0.0)), 2.0)
+				_apply_damage(near[0], dmg)
+		"warden_guard":
+			# Tank stance: mend 10% of max HP (longest cooldown, 14s).
+			var heal := maxi(1, int(round(float(progression.max_hp()) * 0.10)))
+			progression.hero_hp = mini(progression.max_hp(), progression.hero_hp + heal)
+			_floater("+%d" % heal, progression.player_pos, Color("#7FB069"))
+			_update_hud()
 	play_sfx("heavy")
-	_popup(String(progression.CLASS_DEFS[cls]["name_ar"]) + ": مهارة!")
+	_popup(String(progression.CLASS_DEFS[cls]["name_ar"]) + ": " + progression.class_skill_name_ar(cls, skill) + "!")
 	return true
 
 # ---------- S06 balance print (before/after targets, data only) ----------
@@ -159,7 +195,7 @@ func _s06_balance_lines() -> Array:
 	lines.append("S06 hero survives: fresh hp100 / mitigated blower dmg13 vs def5 = %d = %.1f hits (target 6-10)" % [mitigate(13.0, 5), 100.0 / float(mitigate(13.0, 5))])
 	lines.append("S06 boss: Bridge Keeper hp1050, bot 50.7s, new-player target 120-240s (V04)")
 	for lvl in [1, 15, 30, 45, 60]:
-		lines.append("S06 lvl %d kill1000hp melee=%.1fs mage=%.1fs archer=%.1fs" % [lvl, progression.class_kill_time("melee", lvl, 1000.0), progression.class_kill_time("mage", lvl, 1000.0), progression.class_kill_time("archer", lvl, 1000.0)])
+		lines.append("S06 lvl %d kill1000hp melee=%.1fs mage=%.1fs archer=%.1fs duelist=%.1fs seal_scribe=%.1fs anvil_warden=%.1fs" % [lvl, progression.class_kill_time("melee", lvl, 1000.0), progression.class_kill_time("mage", lvl, 1000.0), progression.class_kill_time("archer", lvl, 1000.0), progression.class_kill_time("duelist", lvl, 1000.0), progression.class_kill_time("seal_scribe", lvl, 1000.0), progression.class_kill_time("anvil_warden", lvl, 1000.0)])
 	lines.append("S06 level: worst kills/level <=15 (balance_sim), upgrades beatable at +5, potions shrine-refilled")
 	return lines
 

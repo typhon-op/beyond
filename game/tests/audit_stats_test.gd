@@ -32,7 +32,7 @@ func _run() -> void:
 	check(p.STAT_CAPS.has("marksmanship"), "stats archer stat exists")
 	var c := p.get_script().new() as RefCounted
 	check(c.class_name_ar() == "لم يُحدَّد بعد", "class none at start")
-	for spec in [["strength", "محارب"], ["spirit", "ساحر"], ["marksmanship", "رامٍ"]]:
+	for spec in [["strength", "محارب"], ["spirit", "ساحر"], ["marksmanship", "رامٍ"], ["agility", "مبارز"], ["fortune", "كاتب الختم"], ["vitality", "حارس السندان"]]:
 		c.respec_stats()
 		c.stat_points = 1
 		c.hero_stats[spec[0]] = 1

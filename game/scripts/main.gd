@@ -107,6 +107,7 @@ func _physics_process(delta: float) -> void:
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if stick_active and stick_vector.length() > 0.15:
 		dir = stick_vector
+	var hero_prev_pos := progression.player_pos # anim8: distance-based walk
 	if dodge_timer > 0.0:
 		dodge_timer -= delta
 		progression.player_pos += dodge_dir * DODGE_SPEED * delta
@@ -132,24 +133,30 @@ func _physics_process(delta: float) -> void:
 	hero_moving = dir.length() > 0.0 and dodge_timer <= 0.0
 	hero_anim += delta
 	attack_flash = maxf(0.0, attack_flash - delta)
-	var facing_name := "down"
-	if absf(hero_facing.x) > absf(hero_facing.y):
-		facing_name = "right" if hero_facing.x > 0 else "left"
-	elif hero_facing.y < 0:
-		facing_name = "up"
+	# anim8: hysteresis facing (cardinal + 8-dir); diagonal hero art, when
+	# painted, is picked up by _dir8_tex_path, else exact cardinal fallback.
+	var facing := _hero_facing()
+	var facing_name := String(facing[0])
+	var facing8 := String(facing[1])
 	hurt_flash = maxf(0.0, hurt_flash - delta)
 	var hero_tex := ""
 	if hurt_flash > 0.0:
-		hero_tex = "res://assets/sprites/btv_char_hero_hurt_%s_v05.png" % facing_name
+		hero_tex = _dir8_tex_path("res://assets/sprites/btv_char_hero_hurt_%s_v05.png", facing8, facing_name)
 	elif attack_flash > 0.0:
-		hero_tex = "res://assets/sprites/btv_char_hero_atk1_strike_%s_v05.png" % facing_name
+		hero_tex = _dir8_tex_path("res://assets/sprites/btv_char_hero_atk1_strike_%s_v05.png", facing8, facing_name)
 	elif hero_moving:
 		var seq := [1, 2, 3, 4] # painted stride/passing/opposite/passing
-		hero_tex = "res://assets/sprites/btv_char_hero_walk_%d_%s_v05.png" % [seq[int(hero_anim * 8.0) % 4], facing_name]
+		# Walk frame by ground travelled (post-collision), not wall clock:
+		# pushing a wall holds the stride, mount speed strides faster.
+		var walked := progression.player_pos.distance_to(hero_prev_pos)
+		if walked > 240.0:
+			walked = 0.0 # teleport/clamp jump never spins the cycle
+		var walk_template := "res://assets/sprites/btv_char_hero_walk_%d_" % seq[_hero_advance_walk(walked)] + "%s_v05.png"
+		hero_tex = _dir8_tex_path(walk_template, facing8, facing_name)
 	elif int(hero_anim * 1.6) % 2 == 1:
-		hero_tex = "res://assets/sprites/btv_char_hero_idle_2_%s_v05.png" % facing_name
+		hero_tex = _dir8_tex_path("res://assets/sprites/btv_char_hero_idle_2_%s_v05.png", facing8, facing_name)
 	else:
-		hero_tex = "res://assets/sprites/btv_char_hero_idle_%s_v05.png" % facing_name
+		hero_tex = _dir8_tex_path("res://assets/sprites/btv_char_hero_idle_%s_v05.png", facing8, facing_name)
 	if hero_tex != fr_hero_tex_key:
 		fr_hero_tex_key = hero_tex
 		hero.texture = _tex(hero_tex)
