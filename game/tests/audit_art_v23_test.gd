@@ -23,7 +23,10 @@ func _run() -> void:
 			var path := "res://assets/sprites/btv_pet_%s_%s_v04.png" % [String(pid).replace("pet_", ""), frame]
 			check(ResourceLoader.exists(path), "art pet frame " + path)
 	for wid in main.WEAPONS:
-		check(ResourceLoader.exists("res://assets/sprites/btv_held_%s_v04.png" % String(wid).replace("wpn_", "")), "art held weapon " + wid)
+		var held_path := "res://assets/sprites/btv_held_%s_v04.png" % String(wid).replace("wpn_", "")
+		# Bow tiers share the tinted darkwood held pose until dedicated art lands.
+		var bow_fallback := String(wid).ends_with("_bow") and ResourceLoader.exists("res://assets/sprites/btv_held_darkwood_bow_v04.png")
+		check(ResourceLoader.exists(held_path) or bow_fallback, "art held weapon " + wid)
 	for fam in ["foundry", "cave_forest", "cave_marsh", "ruin_desert", "ruin", "ruin_void", "cave_ash", "cave_east", "ruin_white", "ruin_drowned"]:
 		check(ResourceLoader.exists("res://assets/sprites/btv_prop_lair_door_%s_v04.png" % fam), "art lair door " + fam)
 		check(ResourceLoader.exists("res://assets/sprites/btv_tile_lair_%s_v04.png" % fam), "art lair tile " + fam)

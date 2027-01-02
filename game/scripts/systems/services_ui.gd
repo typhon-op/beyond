@@ -2514,11 +2514,11 @@ func _ui_fixes(layer: CanvasLayer) -> void:
 	_ui_resize_ornate(touch_buttons["swap"], Vector2(972, 176), Vector2(56, 56))
 	# --- 1. mount/companion/book: left-edge collapsible drawer ---
 	ui_drawer_toggle = _style_btn(Button.new(), 18)
-	ui_drawer_toggle.text = "أدوات (إخفاء)"
+	ui_drawer_toggle.text = _tr("أدوات (إخفاء)", "Tools (hide)")
 	ui_drawer_toggle.position = Vector2(24, 448); ui_drawer_toggle.size = Vector2(110, 52)
 	ui_drawer_toggle.pressed.connect(func() -> void:
 		ui_drawer_open = not ui_drawer_open
-		ui_drawer_toggle.text = "أدوات (إخفاء)" if ui_drawer_open else "أدوات")
+		ui_drawer_toggle.text = _tr("أدوات (إخفاء)", "Tools (hide)") if ui_drawer_open else "أدوات")
 	layer.add_child(ui_drawer_toggle)
 	ui_drawer_panel = _ui_panel(layer, Vector2(24, 504), Vector2(232, 96), 0.72, 16)
 	layer.move_child(ui_drawer_panel, (touch_buttons["mount"] as Button).get_index()) # behind drawer buttons

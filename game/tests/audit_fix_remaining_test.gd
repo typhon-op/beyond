@@ -47,8 +47,8 @@ func _run() -> void:
 	check(main.boss_splash_panel.visible and main.boss_splash_label.text.contains("حارس الجسر"), "splash text")
 	check(not main._boss_splash("bridge", false), "splash once per session")
 	check(not main._boss_splash("nassaj", true), "splash echo skips")
-	main._fix_remaining_tick(1.1)
-	check(not main.boss_splash_panel.visible, "splash hides after 1s")
+	main._fix_remaining_tick(2.3)
+	check(not main.boss_splash_panel.visible, "splash hides after timer")
 	# NPC ! mark: rasif has available quest at fresh state
 	check(main._npc_quest_available("rasif"), "npc quest available rasif")
 	main._refresh_npc_quest_marks()

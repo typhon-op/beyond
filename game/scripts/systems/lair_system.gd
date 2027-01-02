@@ -1003,6 +1003,10 @@ func _apply_hero_look() -> void:
 	_apply_hero_gear_colors()
 	var wid := progression.equipped_weapon
 	var held := "res://assets/sprites/btv_held_%s_v04.png" % wid.replace("wpn_", "")
+	if not ResourceLoader.exists(held) and wid.ends_with("_bow"):
+		# New bow tiers share the darkwood held pose, tinted per tier below,
+		# until dedicated held art lands in the asset archive.
+		held = "res://assets/sprites/btv_held_darkwood_bow_v04.png"
 	if not ResourceLoader.exists(held):
 		held = _weapon_icon_path(wid)
 	hero_weapon_spr.texture = _tex(held)
@@ -1017,6 +1021,8 @@ func _apply_hero_look() -> void:
 	var wtier := clampi(int(progression.upgrades.get(wid, 0)), 0, 5)
 	var gem := String(progression.sockets.get(wid, ""))
 	var glow := Color.WHITE
+	if gem == "" and wid.ends_with("_bow"):
+		glow = {"wpn_reed_bow": Color(0.85, 1.15, 0.8), "wpn_sandglass_bow": Color(1.25, 1.05, 0.7), "wpn_frost_bow": Color(0.8, 1.1, 1.4), "wpn_void_bow": Color(1.05, 0.85, 1.45)}.get(wid, Color.WHITE)
 	if gem != "":
 		glow = {"gem_ember": Color(1.4, 0.9, 0.6), "gem_shadow": Color(0.9, 0.8, 1.4), "gem_copper": Color(1.2, 1.0, 0.7), "gem_mirage": Color(1.3, 1.1, 0.7), "gem_frost": Color(0.8, 1.1, 1.4), "gem_storm": Color(1.3, 1.25, 0.8), "gem_void": Color(1.0, 0.85, 1.4)}.get(gem, Color.WHITE)
 	if wtier >= 5:

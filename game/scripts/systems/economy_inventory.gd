@@ -2190,9 +2190,9 @@ func _inv_all_ids() -> Array:
 
 func _inv_name(id: String) -> String:
 	if id == "seal_shards":
-		return "شظايا الختم"
+		return _tr("شظايا الختم", "Seal Shards")
 	if WEAPONS.has(id):
-		return String(WEAPONS[id]["name_ar"])
+		return String(_locf(WEAPONS[id], "name_ar"))
 	if ITEM_AR.has(id):
 		return String(_item_name(id))
 	return String(INV_EXTRA_AR.get(id, id))
