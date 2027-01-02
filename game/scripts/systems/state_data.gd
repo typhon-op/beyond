@@ -795,7 +795,7 @@ const TOMES := {
 	"tome_heat": {"name_ar": "كتاب الصهد", "element": "heat", "power": 14, "magic_lv": 28, "xp": 28, "buy": 45},
 	"tome_frost": {"name_ar": "كتاب الصقيع", "element": "frost", "power": 17, "magic_lv": 38, "xp": 36, "buy": 60},
 	"tome_lightning": {"name_ar": "كتاب البرق", "element": "lightning", "power": 20, "magic_lv": 48, "xp": 46, "buy": 85},
-	"tome_void": {"name_ar": "كتاب الفراغ", "element": "void", "power": 26, "magic_lv": 55, "xp": 60, "buy": 0},
+	"tome_void": {"name_ar": "كتاب الفراغ", "element": "void", "power": 26, "magic_lv": 55, "xp": 60, "buy": 150},
 }
 
 const ST_ELEMENT_AR := {"ash": "رماد", "ember": "جمر", "shadow": "ظلّ", "poison": "سمّ", "heat": "صهد", "frost": "صقيع", "lightning": "برق", "void": "فراغ", "root": "جذر"}

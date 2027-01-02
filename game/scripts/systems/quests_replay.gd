@@ -1009,6 +1009,16 @@ func _jinn_bark() -> String:
 		return bark if bark != "" else String(line.get("ar", ""))
 	return String(line)
 
+func _town_tome_for_region(region: String) -> String:
+	return {"nebula": "tome_shadow", "salt": "tome_heat", "reed": "tome_poison", "anvil": "tome_frost", "canyon": "tome_lightning", "balcony": "tome_void", "drowned": "tome_lightning"}.get(region, "tome_ash")
+
+
+func _town_tome_bundle_price(tome: String) -> int:
+	# 3 tomes at the tome's own buy price. The old flat 40 fals let
+	# players buy 3 void tomes and sell-junk them back for 180.
+	return 3 * int(TOMES[tome]["buy"])
+
+
 func _fr_open_town_npc(tid: String, idx: int) -> void:
 	_qst_event("talk", tid + ":" + str(idx), 1) # P2-6 quest talk
 	var town: Dictionary = FR_TOWNS[tid]
@@ -1025,6 +1035,8 @@ func _fr_open_town_npc(tid: String, idx: int) -> void:
 	var sched = " (في الغسق العميق، لكنه يستقبلك)" if _fr_is_night() else ""
 	var qst_after := _qst_npc_aftermath(tid + ":" + str(idx)) # P2-6 boss aftermath
 	if qst_after != "": payback += "\n" + qst_after
+	var town_tome := _town_tome_for_region(String(town["region"]))
+	var town_tome_price := _town_tome_bundle_price(town_tome)
 	_vs_open_service("%s — %s" % [npc[0], town["name_ar"]], greet + String(npc[1]) + sched + "\nخدمة البلدة الخاصة: %s.\n" % P21_TOWNS[tid]["service_ar"] + _fr_rumor_ar() + payback + "\n" + _jinn_bark() + "\nأختامك: %s" % ProgressionData.format_seals_ar(progression.seal_total()), [
 		[String(P21_TOWNS[tid]["service_ar"]), func() -> void: _p21_unique_service(tid, idx)],
 		["اشترِ جرعة (٢٥ فلسًا)", func() -> void:
@@ -1034,11 +1046,10 @@ func _fr_open_town_npc(tid: String, idx: int) -> void:
 			else:
 				_update_hud("أختامك لا تكفي.")
 			_fr_open_town_npc(tid, idx)],
-		["اشترِ كتاب وقود المنطقة (٤٠ فلسًا)", func() -> void:
-			var tome = {"nebula": "tome_shadow", "salt": "tome_heat", "reed": "tome_poison", "anvil": "tome_frost", "canyon": "tome_lightning", "balcony": "tome_void", "drowned": "tome_lightning"}.get(String(town["region"]), "tome_ash")
-			if progression.count("seal_fals") >= 40:
-				progression.add_item("seal_fals", -40); progression.add_item(tome, 3)
-				_update_hud("اشتريتَ ٣ × %s." % _item_name(tome))
+		["اشترِ ٣ × كتاب وقود المنطقة (%d فلسًا)" % town_tome_price, func() -> void:
+			if progression.count("seal_fals") >= town_tome_price:
+				progression.add_item("seal_fals", -town_tome_price); progression.add_item(town_tome, 3)
+				_update_hud("اشتريتَ ٣ × %s." % _item_name(town_tome))
 			else:
 				_update_hud("أختامك لا تكفي.")
 			_fr_open_town_npc(tid, idx)],
